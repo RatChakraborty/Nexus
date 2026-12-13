@@ -6,12 +6,12 @@ import { FlowDiagram } from "@/components/work/FlowDiagram";
 import { ProjectMeta } from "@/components/work/ProjectMeta";
 import { SectionHighlighter } from "@/components/work/SectionHighlighter";
 import { TalkButton } from "@/components/nexus/TalkButton";
-import { getProject, profile, projectHref, projects } from "@/lib/content/registry";
+import { getProject, profile, projectHref, workProjects } from "@/lib/content/registry";
 import styles from "./case.module.css";
 
 export function generateStaticParams() {
   // Projects with their own page (e.g. /perimeter) have no case study here; next.config redirects them.
-  return projects.filter((p) => !p.page).map((p) => ({ slug: p.slug }));
+  return workProjects.map((p) => ({ slug: p.slug }));
 }
 export const dynamicParams = false;
 
@@ -37,8 +37,8 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
   const { slug } = await params;
   const p = getProject(slug);
   if (!p) notFound();
-  const index = projects.findIndex((x) => x.slug === p.slug);
-  const next = projects[(index + 1) % projects.length];
+  const index = workProjects.findIndex((x) => x.slug === p.slug);
+  const next = workProjects[(index + 1) % workProjects.length];
 
   const toc = [
     ["overview", "Overview"],

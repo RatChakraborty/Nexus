@@ -383,6 +383,24 @@
       "reply": [
         "Perimeter"
       ]
+    },
+    {
+      "id": "exodus",
+      "q": "What was the 15-112 final project?",
+      "path": "/",
+      "slug": "exodus"
+    },
+    {
+      "id": "exodus-game",
+      "q": "Has he made any video games?",
+      "path": "/",
+      "slug": "exodus"
+    },
+    {
+      "id": "exodus-ai",
+      "q": "How do the Markov chain enemies work?",
+      "path": "/",
+      "slug": "exodus"
     }
   ]
 }

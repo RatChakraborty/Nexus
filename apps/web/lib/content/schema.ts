@@ -212,6 +212,8 @@ export const perimeterPageSchema = z
       .array(z.object({ id: z.enum(["allowed", "blocked", "learned"]), label: z.string(), title: z.string(), request: z.string(), verdict: z.string(), caption: z.string() }))
       .length(3),
     principles: z.array(z.tuple([z.string(), z.string()])),
+    market: z.object({ value: z.string(), label: z.string(), note: z.string() }),
+    raise: z.object({ amount: z.string(), uses: z.array(z.string()).min(1), bottleneck: z.string() }),
     building: z.array(z.tuple([z.string(), z.enum(["Built", "In development", "Planned"])])),
     audience: z.array(z.string()),
     audienceNote: z.string(),

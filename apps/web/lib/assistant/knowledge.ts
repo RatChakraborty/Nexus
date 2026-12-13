@@ -75,6 +75,8 @@ export function buildKnowledge(): string {
         `What is being built:\n${bullet(pp.building.map(([k, v]) => `${k}: ${v}`))}`,
         `Who it serves:\n${bullet(pp.audience)}`,
         `Pricing model:\n${bullet(pp.pricing.rows.map(([k, v]) => `${k}: ${v}`))}`,
+        `Market (as stated in the deck, no source given): ${pp.market.value} ${pp.market.label}. ${pp.market.note}`,
+        `Fundraising: planning to raise ${pp.raise.amount}. ${pp.raise.uses.join(" ")} ${pp.raise.bottleneck}`,
         `Pitch deck PDF: ${pp.deck}`,
       );
     }

@@ -179,6 +179,7 @@
   margin: 0.2rem 0 0;
 }
 .note {
+  margin-top: 1rem;
   font-family: var(--font-mono);
   font-size: var(--step--1);
   color: var(--p-blue);
@@ -321,6 +322,23 @@
 .principles dd {
   margin: 0.4rem 0 0;
   max-width: 26ch;
+}
+
+.figure {
+  font-family: var(--font-display);
+  font-size: clamp(4rem, 3rem + 7vw, 9rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  color: var(--p-blue);
+  margin: 0 0 1rem;
+}
+.figure span {
+  font-size: var(--step-2);
+  letter-spacing: 0;
+  color: var(--ink-soft);
+}
+.amount {
+  color: var(--p-blue);
 }
 
 .building {

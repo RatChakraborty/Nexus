@@ -38,11 +38,14 @@ were team projects. Applied:
       SWE = page 7, general = page 8. Confirm or relabel.
 - [x] Perimeter has its own page at /perimeter, with the deck's content rebuilt as native sections and an
       interactive allowed / blocked / learned walkthrough. Co-founded August 2026. /work/perimeter redirects.
-- [ ] Perimeter: the page leaves out the market size ($13.5B by 2032) and the $500K raise. Add them? The
-      downloadable deck still contains both, and names the co-founders: confirm they're fine with that.
-      Also confirm the Foundry wording and whether Perimeter should be featured on the home page.
-- [ ] 15-112 final project: not in the résumé or any repo yet. Needs title, description, term, repo (or
-      private), and any screenshots or video.
+- [x] Perimeter: market size ($13.5B by 2032) and the $500K raise are on the page (owner approved). It
+      is not listed under Work or featured; it lives only at /perimeter and in the main navigation.
+- [ ] Perimeter: the deck gives no source for $13.5B, and "Boot Camp" (what the raise scales) isn't
+      explained. Add a source and a one-line definition?
+- [x] EXODUS (15-112 term project) added at /work/exodus from the owner's write-up.
+- [ ] EXODUS: semester (the date shown, Dec 2026, is when details were given), public repo or private,
+      screenshots or a gameplay video. Any measured win rates against each opponent would make a good
+      Results section.
 - [ ] Email / phone on the Contact page (neither is shown today).
 - [ ] Teammates to credit by name on team projects (currently only "team project" is said).
 - [ ] Paper venue and link for the molecular embeddings paper.

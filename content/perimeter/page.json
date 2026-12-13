@@ -94,6 +94,11 @@
       "No customer data leaves the perimeter."
     ]
   ],
+  "market": {
+    "value": "$13.5B",
+    "label": "by 2032",
+    "note": "AI agent security is becoming infrastructure."
+  },
   "building": [
     [
       "Game-theoretic RL micro-agent",
@@ -135,10 +140,18 @@
     ],
     "with": "Every action is inspected at the moment of execution."
   },
+  "raise": {
+    "amount": "$500K",
+    "uses": [
+      "To scale Boot Camp.",
+      "To spend on customer acquisition."
+    ],
+    "bottleneck": "Our bottleneck is compute."
+  },
   "closing": "Agents are getting smarter. Their perimeter should too.",
   "deck": "/perimeter/perimeter-pitch-deck.pdf",
   "review": {
     "status": "draft",
-    "note": "Copy from the Perimeter pitch deck (Nov 2026). Market size ($13.5B by 2032) and the $500K raise are left out until the owner confirms a source and whether to publish them."
+    "note": "Copy from the Perimeter pitch deck (Nov 2026). Owner approved publishing the market size and the $500K raise (Dec 2026). The deck gives no source for the $13.5B figure, and 'Boot Camp' is not explained in it."
   }
 }

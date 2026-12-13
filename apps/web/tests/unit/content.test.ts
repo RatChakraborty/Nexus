@@ -73,7 +73,7 @@ describe("content registry", () => {
   it("marks projects without a public repository as private", () => {
     for (const p of allProjects.filter((x) => !x.links.some((l) => l.kind === "repository"))) {
       if (p.slug === "nexus" || p.slug === "perimeter") continue;
-      expect(p.limitations.join(" ")).toMatch(/Private project/);
+      expect(p.limitations.join(" ")).toMatch(/Private project|No public repository/);
     }
   });
 

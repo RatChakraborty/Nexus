@@ -115,6 +115,14 @@ export default function PerimeterPageView() {
         </dl>
       </section>
 
+      <section className={styles.section} aria-labelledby="p-market">
+        <p className={styles.kicker}>Market</p>
+        <p className={styles.figure}>
+          {pp.market.value} <span>{pp.market.label}</span>
+        </p>
+        <h2 id="p-market">{pp.market.note}</h2>
+      </section>
+
       <section id="results" className={styles.section} aria-labelledby="p-building">
         <p className={styles.kicker}>Status</p>
         <h2 id="p-building">What we&rsquo;re building</h2>
@@ -166,6 +174,19 @@ export default function PerimeterPageView() {
             With Perimeter: <strong>{pp.fit.with}</strong>
           </p>
         </div>
+      </section>
+
+      <section className={styles.section} aria-labelledby="p-raise">
+        <p className={styles.kicker}>The raise</p>
+        <h2 id="p-raise">
+          We&rsquo;re planning to raise <span className={styles.amount}>{pp.raise.amount}</span>
+        </h2>
+        <ul className={styles.audience}>
+          {pp.raise.uses.map((u) => (
+            <li key={u}>{u}</li>
+          ))}
+        </ul>
+        <p className={styles.note}>{pp.raise.bottleneck}</p>
       </section>
 
       <footer id="evidence" className={styles.closing}>

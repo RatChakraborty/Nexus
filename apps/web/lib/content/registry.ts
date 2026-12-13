@@ -22,6 +22,7 @@ import p11 from "@content/projects/asl-translation-benchmark.json";
 import p12 from "@content/projects/molecular-embeddings.json";
 import p13 from "@content/projects/greek-linguistic-evolution.json";
 import p14 from "@content/projects/perimeter.json";
+import p15 from "@content/projects/exodus.json";
 import resumesJson from "@content/resumes.json";
 import perimeterJson from "@content/perimeter/page.json";
 import {
@@ -41,7 +42,7 @@ import {
   type Resumes,
 } from "./schema";
 
-export const RAW_PROJECTS: unknown[] = [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14];
+export const RAW_PROJECTS: unknown[] = [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15];
 
 function parse<T>(label: string, schema: { safeParse: (v: unknown) => { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } } }, value: unknown): T {
   const result = schema.safeParse(value);
@@ -114,8 +115,10 @@ export function getProject(slug: string): Project | undefined {
   return projects.find((p) => p.slug === slug);
 }
 
-export const featuredProjects = projects.filter((p) => p.featured);
-export const archiveProjects = projects.filter((p) => !p.featured);
+/** Projects listed under Work. Those with their own page (Perimeter) live only there. */
+export const workProjects = projects.filter((p) => !p.page);
+export const featuredProjects = workProjects.filter((p) => p.featured);
+export const archiveProjects = workProjects.filter((p) => !p.featured);
 
 export const STATUS_LABEL: Record<Project["status"], string> = {
   completed: "Completed",

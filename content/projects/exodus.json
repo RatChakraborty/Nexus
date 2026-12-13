@@ -1,0 +1,71 @@
+{
+  "slug": "exodus",
+  "title": "EXODUS",
+  "summary": "A 3D fighting game where you play a robot battling out of a hostile spacecraft against three opponents: one deterministic, two driven by Markov-chain decision-making. Built to test how far non-ML adaptive intelligence can go.",
+  "status": "completed",
+  "statusNote": "15-112 term project",
+  "featured": false,
+  "order": 8,
+  "updated": "2026-12",
+  "categories": [
+    "Games",
+    "Game AI",
+    "Stochastic processes"
+  ],
+  "technologies": [
+    "Python",
+    "Markov chains",
+    "3D graphics"
+  ],
+  "problem": "How far can dynamic intelligence go without machine learning? EXODUS puts adaptive, Markov-chain opponents and a traditional deterministic opponent into the same arena, with the same combat mechanics, to see how they compare against a human player.",
+  "approach": [
+    "You play a robot fighting your way out of a hostile spacecraft. The campaign has three levels, each against an opponent with a distinct decision-making algorithm.",
+    "Scout follows a deterministic tactical policy: casework that always reacts the same way to a given situation.",
+    "Sentinel uses a context-sensitive Markov chain, and Overseer an adaptive Markov chain that develops its attack as the fight goes on.",
+    "Players and enemies share the same mechanics: light attacks (fast, low damage, short recovery), heavy attacks (more damage and reach, longer windup and recovery), blocking (reduces damage but prevents attacking) and movement towards or away from the opponent.",
+    "Every attack runs through windup, active and recovery phases, and collision detection keeps fighters from occupying the same space. Light and heavy attacks are balanced on damage, range, speed and recovery so that different strategies pay off.",
+    "A round ends when a fighter is defeated or the timer expires, in which case the fighter with more health remaining wins. At the end, the campaign reports statistics and a performance ranking."
+  ],
+  "architecture": {
+    "text": "Each opponent chooses its next move from the fight's state, then the shared combat system resolves the move's phases.",
+    "flow": [
+      "Fight state",
+      "Opponent policy (deterministic or Markov chain)",
+      "Move: light, heavy, block or move",
+      "Windup → active → recovery",
+      "Hits, damage and HUD"
+    ]
+  },
+  "contribution": "Ratul's project: idea and implementation.",
+  "decisions": [
+    {
+      "title": "Same rules for everyone",
+      "body": "Enemies get exactly the player's mechanics, so any difference in how they fight comes from their decision-making, not from extra abilities."
+    },
+    {
+      "title": "Readable combat",
+      "body": "Each state is visible: a translucent energy shield while blocking, amber effects for light attacks and red for heavy attacks during windup and active phases, and a red flash with impact particles when a fighter takes damage."
+    },
+    {
+      "title": "A camera that frames the fight",
+      "body": "The camera adjusts its position and zoom to the distance between the fighters, so both stay in view throughout combat."
+    }
+  ],
+  "challenges": [],
+  "results": [],
+  "limitations": [
+    "No public repository or hosted build is linked yet. The game runs locally and is played in the browser on the same machine.",
+    "No quantitative comparison of the deterministic and Markov-chain opponents is published here yet."
+  ],
+  "testEvidence": null,
+  "links": [],
+  "demo": null,
+  "collaborators": [],
+  "sources": [
+    "Owner's project description (Dec 2026)"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "From Ratul's write-up. The semester was not stated: 'updated' is set to Dec 2026 when the details were provided. Repository/visibility, screenshots or video still to come. HUD, animations, 3D arena (metallic textures, lighting, shadows, props) are described in the overview copy only."
+  }
+}
