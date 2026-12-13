@@ -1,0 +1,9 @@
+{
+  "intro": null,
+  "letterboxdUsername": null,
+  "nowScreening": null,
+  "favorites": [],
+  "diary": [],
+  "collections": [],
+  "review": { "status": "needs-owner", "note": "Owner to supply Letterboxd username, favourite films, ratings and notes." }
+}

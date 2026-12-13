@@ -1,0 +1,32 @@
+{
+  "education": [],
+  "experience": [],
+  "events": [
+    {
+      "id": "codegeist-2026",
+      "title": "Atlassian Codegeist 2026",
+      "kind": "hackathon",
+      "date": "2026-12",
+      "summary": "Built Intent, a Forge app that turns open decisions in a Jira ticket into a numbered spec, then checks a coding agent's changes against it.",
+      "projectSlug": "intent"
+    },
+    {
+      "id": "meta-global-ai-2026",
+      "title": "Meta Global AI Developer Hackathon 2026",
+      "kind": "hackathon",
+      "date": "2026-11",
+      "summary": "Built Nautilus, an agentic failure-investigation and controller-engineering workbench for simulated underwater vehicles.",
+      "projectSlug": "nautilus"
+    }
+  ],
+  "skills": [
+    { "group": "Languages", "items": ["Python", "TypeScript"] },
+    { "group": "Numerical & ML", "items": ["NumPy", "SciPy", "Monte Carlo and MCMC", "Maximum likelihood calibration", "Small open models (Gemma, Qwen)", "Modal GPU jobs"] },
+    { "group": "Systems & web", "items": ["FastAPI", "React", "Vite", "Three.js", "PostgreSQL", "Atlassian Forge", "Vercel"] },
+    { "group": "Practice", "items": ["Preregistered evaluation", "Provenance-labelled evidence", "pytest", "Host-enforced agent policy"] }
+  ],
+  "review": {
+    "status": "draft",
+    "note": "Only facts visible in public repositories are listed. Education and work experience are empty until the owner supplies an approved resume. Skills are inferred from repository code and need approval."
+  }
+}

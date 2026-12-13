@@ -1,0 +1,6 @@
+fastapi>=0.115,<1
+pydantic>=2.7,<3
+numpy>=1.23
+scipy>=1.9
+# Pinned to the commit verified while building the demo (146 library tests passing).
+stochastic-inference-engine @ git+https://github.com/RatChakraborty/Stochastic-Inference-Engine@136977fd9a1d5dcb19295e1b20e2b33c2de292a0

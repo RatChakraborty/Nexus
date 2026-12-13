@@ -1,0 +1,47 @@
+{
+  "slug": "frontendslm",
+  "title": "FrontEndSLM",
+  "summary": "Reproducible experiments with two 4B models: a UI Architect that writes React interfaces and a multimodal Design Critic that reviews the rendered result.",
+  "status": "experimental",
+  "statusNote": "Ongoing experiments · reliability not yet sufficient",
+  "featured": false,
+  "order": 5,
+  "updated": "2026-11",
+  "categories": ["Small models", "Evaluation", "Front-end generation"],
+  "technologies": ["Python", "Qwen 4B", "Modal", "React", "Playwright", "axe"],
+  "problem": "Can small, locally runnable models produce interfaces that build, behave and pass accessibility checks, and can a second small model critique them with evidence rather than taste?",
+  "approach": [
+    "The Architect generates a single App.tsx against a fixed, trusted build harness; dependencies and styles are supplied, not generated.",
+    "Every interface renders in a fresh network-blocked sandbox with no secrets, then gets screenshots at five viewports, keyboard focus traces, axe scans and interaction checks.",
+    "The Critic returns a schema-validated critique grounded in that measured evidence; bounded repair rounds feed failures back to the Architect.",
+    "Model checkpoints are pinned to immutable commits; paired baselines and prospective evaluations use separate, fixed protocols."
+  ],
+  "architecture": {
+    "text": "Architect and Critic run sequentially on one GPU per phase on Modal. Generated code is only ever executed inside isolated sandboxes; local tooling parses source but never runs it.",
+    "flow": ["Brief", "Architect (4B)", "Sandboxed build + render", "Measured audit (a11y, focus, overflow)", "Critic (4B multimodal)", "Bounded repair"]
+  },
+  "contribution": "Repository owner.",
+  "decisions": [
+    { "title": "Generate less, fix more of the harness", "body": "Restricting generation to one file with a fixed build harness raised paired build success from 7/20 to 20/20." },
+    { "title": "Keep protocols separate", "body": "Later audits and repairs are reported separately from the frozen paired comparison instead of being mixed into it." }
+  ],
+  "challenges": [
+    "Combined reliability remains low: a Critic can produce valid schemas with complete evidence and still miss a contradiction."
+  ],
+  "results": [
+    { "label": "Paired comparison: builds", "value": "7/20 → 20/20", "context": "Frozen paired baseline v1 vs v2; Critic schema validity rose from 0/11 to 20/20 and all original engineering gates from 5/20 to 7/20.", "source": "reports/pilot-baseline-v2-comparison.md" },
+    { "label": "Prospective evaluation", "value": "1/10 → 4/10", "context": "Ten unused briefs passing the combined audit initially and after up to three repairs. Reliability remains insufficient.", "source": "reports/prospective-reliability-v1.md" }
+  ],
+  "limitations": [
+    "No fine-tuning has been performed.",
+    "High reliability and human visual preference remain unproven; these are development results, not independent accuracy scores."
+  ],
+  "testEvidence": "pytest suite and CI workflow in the repository; harness validation report committed under reports/.",
+  "links": [
+    { "label": "Source on GitHub", "href": "https://github.com/RatChakraborty/FrontEndSLM", "kind": "repository" }
+  ],
+  "demo": null,
+  "collaborators": [],
+  "sources": ["README.md", "reports/"],
+  "review": { "status": "draft", "note": "Owner to confirm whether this is the 'Multi-Agent SLM system' from the plan." }
+}

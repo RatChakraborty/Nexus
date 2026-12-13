@@ -1,0 +1,158 @@
+import { z } from "zod";
+
+const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug must be kebab-case");
+const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "expected YYYY-MM");
+const httpsUrl = z.url({ protocol: /^https$/ });
+
+export const reviewSchema = z.object({
+  status: z.enum(["draft", "needs-owner", "approved"]),
+  note: z.string(),
+});
+
+export const linkSchema = z.object({
+  label: z.string().min(1),
+  href: httpsUrl,
+  kind: z.enum(["repository", "demo", "paper", "docs", "github", "linkedin", "email", "other"]),
+});
+
+export const projectStatus = z.enum(["completed", "experimental", "in-progress", "planned", "archived"]);
+export type ProjectStatus = z.infer<typeof projectStatus>;
+
+export const demoProvenance = z.enum(["live", "recorded", "illustrative", "planned"]);
+
+export const projectSchema = z
+  .object({
+    slug,
+    title: z.string().min(1),
+    summary: z.string().min(20).max(320),
+    status: projectStatus,
+    statusNote: z.string().optional(),
+    featured: z.boolean(),
+    order: z.number().int().positive(),
+    updated: yearMonth,
+    categories: z.array(z.string()).min(1),
+    technologies: z.array(z.string()).min(1),
+    problem: z.string().min(1),
+    approach: z.array(z.string()).min(1),
+    architecture: z
+      .object({ text: z.string(), flow: z.array(z.string()).min(2) })
+      .nullable(),
+    contribution: z.string().nullable(),
+    decisions: z.array(z.object({ title: z.string(), body: z.string() })),
+    challenges: z.array(z.string()),
+    results: z.array(
+      z.object({
+        label: z.string(),
+        value: z.string(),
+        // Quantitative claims need measurement context and a source.
+        context: z.string().min(10),
+        source: z.string().min(1),
+      }),
+    ),
+    limitations: z.array(z.string()),
+    testEvidence: z.string().nullable(),
+    links: z.array(linkSchema),
+    demo: z
+      .object({ id: z.enum(["stochastic-simulation"]), provenance: demoProvenance, label: z.string() })
+      .nullable(),
+    collaborators: z.array(z.string()),
+    sources: z.array(z.string()),
+    review: reviewSchema,
+  })
+  .strict();
+export type Project = z.infer<typeof projectSchema>;
+
+export const profileSchema = z
+  .object({
+    name: z.string(),
+    shortName: z.string(),
+    pronouns: z.string().nullable(),
+    role: z.string(),
+    summary: z.string(),
+    interests: z.array(z.string()),
+    location: z.string().nullable(),
+    links: z.array(linkSchema),
+    resumePdf: z.string().regex(/^\/[\w./-]+\.pdf$/).nullable(),
+    review: reviewSchema,
+  })
+  .strict();
+export type Profile = z.infer<typeof profileSchema>;
+
+export const experienceSchema = z
+  .object({
+    education: z.array(
+      z.object({ id: z.string(), institution: z.string(), degree: z.string(), period: z.string(), notes: z.array(z.string()).default([]) }),
+    ),
+    experience: z.array(
+      z.object({ id: z.string(), organization: z.string(), title: z.string(), period: z.string(), highlights: z.array(z.string()) }),
+    ),
+    events: z.array(
+      z.object({
+        id: z.string(),
+        title: z.string(),
+        kind: z.enum(["hackathon", "research", "award", "talk", "other"]),
+        date: yearMonth,
+        summary: z.string(),
+        projectSlug: slug.optional(),
+      }),
+    ),
+    skills: z.array(z.object({ group: z.string(), items: z.array(z.string()).min(1) })),
+    review: reviewSchema,
+  })
+  .strict();
+export type Experience = z.infer<typeof experienceSchema>;
+
+const spotifyUrl = z
+  .string()
+  .regex(/^https:\/\/open\.spotify\.com\/(playlist|album|track|artist|episode|show)\/[A-Za-z0-9]{22}(\?.*)?$/, "must be an open.spotify.com URL");
+
+export const stationSchema = z.object({
+  id: slug,
+  frequency: z.string().regex(/^\d{2,3}\.\d$/),
+  title: z.string(),
+  kind: z.enum(["playlist", "album", "track", "artist", "episode", "show"]),
+  spotifyUrl: spotifyUrl.nullable(),
+  note: z.string().nullable(),
+  artwork: z.string().nullable(),
+});
+export type Station = z.infer<typeof stationSchema>;
+
+export const radioSchema = z.object({
+  intro: z.string().nullable(),
+  spotifyProfile: spotifyUrl.nullable(),
+  stations: z.array(stationSchema),
+  review: reviewSchema.optional(),
+});
+export type Radio = z.infer<typeof radioSchema>;
+
+export const filmSchema = z.object({
+  id: slug,
+  title: z.string(),
+  year: z.number().int().min(1870).max(2100),
+  director: z.string().nullable(),
+  rating: z.number().min(0.5).max(5).multipleOf(0.5).nullable(),
+  watched: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  note: z.string().nullable(),
+  letterboxdUrl: z.string().regex(/^https:\/\/letterboxd\.com\//).nullable(),
+});
+export type Film = z.infer<typeof filmSchema>;
+
+export const filmsSchema = z
+  .object({
+    intro: z.string().nullable(),
+    letterboxdUsername: z.string().regex(/^[A-Za-z0-9_]{2,40}$/).nullable(),
+    nowScreening: slug.nullable(),
+    favorites: z.array(slug),
+    diary: z.array(filmSchema),
+    collections: z.array(z.object({ id: slug, title: z.string(), filmIds: z.array(slug), note: z.string().nullable() })),
+    review: reviewSchema.optional(),
+  })
+  .superRefine((value, ctx) => {
+    const ids = new Set(value.diary.map((f) => f.id));
+    const refs = [...value.favorites, ...value.collections.flatMap((c) => c.filmIds)];
+    if (value.nowScreening) refs.push(value.nowScreening);
+    for (const ref of refs) {
+      if (!ids.has(ref)) ctx.addIssue({ code: "custom", message: `unknown film id "${ref}"` });
+    }
+  });
+export type Films = z.infer<typeof filmsSchema>;

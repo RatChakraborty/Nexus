@@ -1,0 +1,42 @@
+{
+  "slug": "intent",
+  "title": "Intent",
+  "summary": "A Jira app that asks the questions a ticket leaves open, turns the answers into a numbered spec, and checks a coding agent's changes against it with a small local model.",
+  "status": "in-progress",
+  "statusNote": "Codegeist 2026 entry · deployed, UI walkthrough pending",
+  "featured": false,
+  "order": 6,
+  "updated": "2026-12",
+  "categories": ["Developer tools", "Agents", "Small models"],
+  "technologies": ["TypeScript", "Atlassian Forge", "MCP", "Python", "Ollama", "Claude"],
+  "problem": "What a developer means and what a coding agent builds diverge at exactly the decisions a ticket leaves unstated: limits, edge cases, failure handling and permissions.",
+  "approach": [
+    "The Jira panel asks up to three questions about open decisions; answers plus approved team rules become a spec with numbered decisions.",
+    "Claude Code fetches the spec over MCP before editing code.",
+    "When the agent stops, a hook runs a small local model that checks each decision against the changes; one violation round goes back to the agent.",
+    "Answers that should last become proposed team rules, approved by a person in Jira."
+  ],
+  "architecture": {
+    "text": "A Forge app (TypeScript) owns specs, rules and project context in Forge storage and exposes MCP tools. A Python checker installed into the developer's repository runs through Claude Code hooks and a local Ollama model, posting advisory results back through an authenticated web trigger.",
+    "flow": ["Jira ticket", "Find gaps (LLM)", "Build spec", "MCP get-spec → coding agent", "Stop hook → local checker", "Results in Jira panel"]
+  },
+  "contribution": null,
+  "decisions": [
+    { "title": "Advisory, not authoritative", "body": "A small local model can be wrong, so verdicts are prompts to look, not proof. The app only reads Jira; it never edits tickets." },
+    { "title": "Never break the developer's session", "body": "If the local model is down or anything fails, the checker exits quietly and tries again next time." }
+  ],
+  "challenges": [],
+  "results": [],
+  "limitations": [
+    "Deployed and installed on a demo site, but the in-browser walkthrough had not been completed at the time of writing.",
+    "Checks are advisory; excerpts of code (up to 500 characters per decision) are sent to the app when uploading is configured."
+  ],
+  "testEvidence": null,
+  "links": [
+    { "label": "Source on GitHub", "href": "https://github.com/RatChakraborty/Intent---Codegeist-Hackathon-Project", "kind": "repository" }
+  ],
+  "demo": null,
+  "collaborators": [],
+  "sources": ["README.md", "STATUS.md"],
+  "review": { "status": "draft", "note": "Status changes quickly; update after the Codegeist submission." }
+}

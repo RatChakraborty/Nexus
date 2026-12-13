@@ -1,0 +1,33 @@
+{
+  "intro": "EXAMPLE DATA — not the owner's collection. Shown only when NEXUS_PREVIEW_FIXTURES=1 to preview the design.",
+  "spotifyProfile": null,
+  "stations": [
+    {
+      "id": "late-work",
+      "frequency": "88.1",
+      "title": "Late work",
+      "kind": "playlist",
+      "spotifyUrl": "https://open.spotify.com/playlist/37i9dQZF1DX8NTLI2TtZa6",
+      "note": "Example note: what the owner listens to while debugging something long.",
+      "artwork": null
+    },
+    {
+      "id": "album-one",
+      "frequency": "94.7",
+      "title": "An album that matters",
+      "kind": "album",
+      "spotifyUrl": "https://open.spotify.com/album/4LH4d3cOWNNsVw41Gqt2kv",
+      "note": "Example note: why this record is on the shelf.",
+      "artwork": null
+    },
+    {
+      "id": "track-one",
+      "frequency": "101.3",
+      "title": "One track on repeat",
+      "kind": "track",
+      "spotifyUrl": "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC",
+      "note": "Example note.",
+      "artwork": null
+    }
+  ]
+}

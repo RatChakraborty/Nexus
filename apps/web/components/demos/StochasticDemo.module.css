@@ -1,0 +1,297 @@
+.demo {
+  border: 1.5px solid var(--ink);
+  padding: clamp(1rem, 3vw, 2rem);
+  background: var(--shell);
+  border-radius: 2px;
+}
+.provenance {
+  font-size: 0.92rem;
+  max-width: 70ch;
+}
+.form {
+  border-top: 1px solid var(--rule);
+  padding-top: 1.2rem;
+}
+.models {
+  border: 0;
+  padding: 0;
+  margin: 0 0 1.2rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+.models legend {
+  font: 500 0.72rem/1 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 0.6rem;
+  padding: 0;
+}
+.models label {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  cursor: pointer;
+}
+.models input {
+  accent-color: var(--ink);
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: 1rem 1.6rem;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.field label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+.field output {
+  font-family: var(--font-mono);
+  font-weight: 400;
+  color: var(--rust-ink);
+}
+.field input[type="range"] {
+  accent-color: var(--ink);
+  width: 100%;
+}
+.field input[type="number"] {
+  font: inherit;
+  width: 8rem;
+  padding: 0.35rem 0.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 2px;
+  background: var(--paper);
+}
+.seedRow {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.hint {
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.suggested {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: var(--robot-blue-ink);
+  border-left: 2px solid var(--robot-blue);
+  padding-left: 0.7rem;
+}
+.runRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.4rem 0 0;
+}
+.budget {
+  font: 0.8rem/1 var(--font-mono);
+  color: var(--ink-soft);
+}
+.budget[data-over="true"] {
+  color: var(--rust-ink);
+}
+.error {
+  margin: 1.4rem 0 0;
+  color: var(--rust-ink);
+  border-left: 2px dashed var(--rust);
+  padding-left: 0.7rem;
+}
+.empty {
+  margin: 1.4rem 0 0;
+  color: var(--ink-soft);
+  font-size: 0.92rem;
+}
+.results {
+  margin-top: 1.8rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.2rem;
+}
+.runMeta {
+  font: 0.78rem/1.5 var(--font-mono);
+  color: var(--ink-soft);
+}
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 1.5rem;
+}
+.chart {
+  margin: 0;
+}
+.chartTitle {
+  font-weight: 600;
+  font-size: 0.92rem;
+  margin-bottom: 0.3rem;
+}
+.chartTitle span {
+  font-weight: 400;
+  color: var(--ink-soft);
+}
+.legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.swatchLine {
+  display: inline-block;
+  width: 1.3rem;
+  height: 0;
+  border-top: 2px solid var(--ink);
+}
+.swatchLine[data-kind="path"] {
+  border-top-color: color-mix(in srgb, var(--ink) 35%, transparent);
+}
+.swatchLine[data-kind="first"] {
+  border-top-color: var(--rust);
+}
+.swatchLine[data-kind="expected"] {
+  border-top: 2px dashed var(--robot-blue-ink);
+}
+.plot {
+  position: relative;
+}
+.plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  touch-action: pan-y;
+}
+.grid {
+  stroke: var(--rule);
+  stroke-width: 1;
+}
+.axis {
+  stroke: var(--ink-soft);
+  stroke-width: 1;
+}
+.tickY,
+.tickX {
+  font: 11px var(--font-mono);
+  fill: var(--ink-soft);
+}
+.tickY {
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+.tickX {
+  text-anchor: middle;
+}
+.path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.16;
+  stroke-width: 1;
+}
+.first {
+  fill: none;
+  stroke: var(--rust);
+  stroke-width: 2;
+}
+.expected {
+  fill: none;
+  stroke: var(--robot-blue-ink);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+.crosshair {
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 3;
+}
+.dot {
+  fill: var(--rust);
+  stroke: var(--shell);
+  stroke-width: 2;
+}
+.bar {
+  fill: var(--robot-blue-ink);
+}
+.barHover {
+  fill: var(--ink);
+}
+.medianLine {
+  stroke: var(--rust);
+  stroke-width: 2;
+}
+.medianLabel {
+  font: 11px var(--font-mono);
+  fill: var(--ink);
+}
+.tooltip {
+  position: absolute;
+  top: 0.2rem;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  background: var(--ink);
+  color: var(--paper);
+  font: 0.74rem/1.45 var(--font-mono);
+  padding: 0.4rem 0.55rem;
+  pointer-events: none;
+  white-space: nowrap;
+  border-radius: 2px;
+}
+.tables {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+.tables table {
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  width: 100%;
+}
+.tables caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: 0.4rem;
+}
+.tables th,
+.tables td {
+  text-align: left;
+  padding: 0.35rem 0.5rem 0.35rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-weight: 400;
+}
+.tables td {
+  font-family: var(--font-mono);
+  text-align: right;
+}
+.tables thead th {
+  font: 500 0.7rem/1 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.note {
+  font-size: 0.9rem;
+  color: var(--ink-soft);
+  margin-top: 1rem;
+  max-width: 70ch;
+}
+.codeLink {
+  margin: 1.5rem 0 0;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}

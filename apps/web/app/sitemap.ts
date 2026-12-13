@@ -1,0 +1,9 @@
+import type { MetadataRoute } from "next";
+import { projects } from "@/lib/content/registry";
+import { siteUrl } from "@/lib/site";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = siteUrl();
+  const routes = ["", "/work", "/about", "/resume", "/radio", "/screening-room", "/contact", "/privacy"];
+  return [...routes.map((r) => ({ url: `${base}${r}` })), ...projects.map((p) => ({ url: `${base}/work/${p.slug}` }))];
+}

@@ -1,0 +1,51 @@
+{
+  "slug": "pact",
+  "title": "Pact",
+  "summary": "AI agents negotiate a contract; a trusted host makes sure they cannot overspend, expose private limits, change approved terms or pay without human consent.",
+  "status": "experimental",
+  "statusNote": "Public demo · sandbox payments only",
+  "featured": true,
+  "order": 3,
+  "updated": "2026-11",
+  "categories": ["Agents", "Commerce", "Security"],
+  "technologies": ["Python", "FastAPI", "React", "TypeScript", "PostgreSQL", "PayPal sandbox"],
+  "problem": "A persuasive conversation is not permission to spend. A negotiating agent may exceed a budget, reveal a private limit, change the scope or recipient, or mistake a proposal for an approved contract.",
+  "approach": [
+    "Buyer and seller agents with different incentives, structured offers, private economic limits and bounded turns.",
+    "A trusted host validates limits, recipients, scope and offer structure, rejects unauthorised proposals, and binds both human confirmations to the same contract version and fingerprint.",
+    "An advisory critic flags contradictory or ambiguous wording, with measured false positives; deliverables get structural checks followed by a distinct human review.",
+    "PostgreSQL transactions and an append-only audit trail; a PayPal sandbox adapter handles invoices, idempotency, provider-hosted checkout and reconciliation."
+  ],
+  "architecture": {
+    "text": "A React/TypeScript front end offers a seven-stage guided replay and independent customer/business sessions. FastAPI hosts the agents and the trusted policy layer; version-bound agreements feed evidence checks and human review, with PostgreSQL holding transactions and audit history.",
+    "flow": ["Discover", "Negotiate (agents)", "Validate (host policy)", "Approve (both humans, same version)", "Verify deliverable", "Pay (sandbox, explicit consent)", "Audit"]
+  },
+  "contribution": null,
+  "decisions": [
+    { "title": "Consent is bound to a version", "body": "Confirmations attach to a contract fingerprint, so any change to terms after approval invalidates the approval." },
+    { "title": "Private limits stay private", "body": "Each side's budget or minimum is filtered from what the other agent sees; tests cover agent privacy explicitly." },
+    { "title": "Evidence modes are kept apart", "body": "Recorded model negotiations, deterministic public agents and historical sandbox payments are separate demonstrations and are labelled that way." }
+  ],
+  "challenges": [
+    "Making a two-party workflow demonstrable to one visitor without weakening session isolation."
+  ],
+  "results": [
+    { "label": "Recorded negotiation", "value": "$360 ask → $300", "context": "Three recorded model offers reach a $300 proposal; people must still approve.", "source": "docs/evidence/negotiation-matrix-20261111.json" },
+    { "label": "Advisory critic", "value": "6/6 · 7/8", "context": "Contradictions flagged 6/6; legitimate proposals passed 7/8 (one false escalation). Small fixed evaluation.", "source": "docs/EVALUATION.md" },
+    { "label": "Sandbox payment", "value": "PAID, $300", "context": "Historical verified PayPal sandbox invoice for a separate original agreement; not a visitor payment.", "source": "docs/evidence/paypal-readback.json" }
+  ],
+  "limitations": [
+    "The guided replay shows genuinely recorded model responses, not new inference; public marketplace agents are deterministic.",
+    "Public PayPal operations and paid inference are disabled; no escrow or automatic release of funds is claimed.",
+    "The critic's evaluation is small and includes false positives; structural checks do not prove design quality."
+  ],
+  "testEvidence": "Backend pytest suite covering negotiation matrices, agent privacy, operator boundaries, integrity, PostgreSQL TLS and the PayPal release path, plus frontend tests.",
+  "links": [
+    { "label": "Guided demo", "href": "https://pact-agentic-commerce.vercel.app/demo", "kind": "demo" },
+    { "label": "Source on GitHub", "href": "https://github.com/RatChakraborty/Pact-Agentic-Commerce", "kind": "repository" }
+  ],
+  "demo": null,
+  "collaborators": [],
+  "sources": ["README.md", "docs/EVALUATION.md", "docs/evidence/"],
+  "review": { "status": "draft", "note": "Context (hackathon or course?) and personal contribution not stated in the repository." }
+}

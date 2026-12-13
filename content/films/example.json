@@ -1,0 +1,15 @@
+{
+  "intro": "EXAMPLE DATA — not the owner's diary. Shown only when NEXUS_PREVIEW_FIXTURES=1 to preview the design.",
+  "letterboxdUsername": null,
+  "nowScreening": "example-film-a",
+  "favorites": ["example-film-a", "example-film-b", "example-film-c"],
+  "diary": [
+    { "id": "example-film-a", "title": "Example Film A", "year": 1968, "director": "A. Director", "rating": 5, "watched": "2026-11-20", "note": "Example note about framing and patience.", "letterboxdUrl": null },
+    { "id": "example-film-b", "title": "Example Film B", "year": 1997, "director": "B. Director", "rating": 4.5, "watched": "2026-11-02", "note": "Example note.", "letterboxdUrl": null },
+    { "id": "example-film-c", "title": "Example Film C", "year": 2019, "director": "C. Director", "rating": 4, "watched": null, "note": "Example note.", "letterboxdUrl": null },
+    { "id": "example-film-d", "title": "Example Film D", "year": 2008, "director": "D. Director", "rating": 3.5, "watched": "2026-10-11", "note": null, "letterboxdUrl": null }
+  ],
+  "collections": [
+    { "id": "machines", "title": "Films about machines that want something", "filmIds": ["example-film-a", "example-film-c"], "note": "Example collection." }
+  ]
+}

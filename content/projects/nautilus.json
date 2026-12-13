@@ -1,0 +1,52 @@
+{
+  "slug": "nautilus",
+  "title": "Nautilus",
+  "summary": "Agentic failure investigation and evidence-based controller engineering for simulated underwater robots.",
+  "status": "experimental",
+  "statusNote": "Hackathon research prototype · simulation only",
+  "featured": true,
+  "order": 2,
+  "updated": "2026-11",
+  "categories": ["Robotics", "Agents", "Simulation", "Evaluation"],
+  "technologies": ["Python", "TypeScript", "Vite", "Three.js", "Meta Muse"],
+  "problem": "An autonomous underwater vehicle inspecting a pipeline starts drifting off course. Ocean current, a failing thruster and a biased heading sensor can produce similar observations but need different fixes. An agent's confident explanation is not evidence; the explanations need to be tested numerically.",
+  "approach": [
+    "A planar 3-DOF (surge, sway, yaw) vehicle simulator with hydrodynamic damping, configurable current, per-thruster efficiency, heading bias, observation noise and deterministic seeds.",
+    "Competing fault hypotheses are fitted to public telemetry; the investigator reports ambiguity rather than forcing a single answer, and can run bounded experimental probes.",
+    "A Policy Studio hands evidence to controller engineering: restricted source and parameter edits, controller fingerprints, matched baseline-versus-candidate trials, predeclared acceptance gates and held-out robustness checks.",
+    "Meta Muse is connected through bounded tool interfaces. Model output never overrides the host's numerical gates or executes generated controller code."
+  ],
+  "architecture": {
+    "text": "A TypeScript/Vite browser workbench talks to a trusted Python API that owns the simulator, fault fitting, evidence ledger and controller evaluation. The agent (Muse, or an offline scripted agent) can only call validated host tools. A Three.js viewer replays recorded simulator pose for presentation and is never used as diagnostic input.",
+    "flow": ["Run (seeded simulation)", "Investigate (hypothesis fitting, probes)", "Engineer (bounded controller revision)", "Verify (matched trials, gates, held-out)", "Report (hash-linked evidence export)"]
+  },
+  "contribution": null,
+  "decisions": [
+    { "title": "The host decides, not the model", "body": "The final engineering recommendation is enforced by predeclared numerical gates. A model can propose; it cannot approve." },
+    { "title": "Simulation truth never leaks into evidence", "body": "Hidden truth and world-frame longitudinal position are excluded from public telemetry, so diagnosis cannot cheat. The 3D replay uses truth for visuals only." },
+    { "title": "Provenance on every artifact", "body": "Recorded model runs, scripted workflows and fresh computation are labelled as such; the public workbench disables live paid model calls by default." }
+  ],
+  "challenges": [
+    "Distinguishing current from thruster asymmetry from heading bias is genuinely ambiguous on some trajectories; Case A deliberately reports ambiguity instead of a guess."
+  ],
+  "results": [
+    { "label": "Case B · bounded integral revision", "value": "0.994 m → 0.410 m", "context": "Mean RMS tracking error, host-proposed deterministic controller revision; 8/8 predeclared development gates passed; held-out mean improvement about 0.493 m. Simulated, not Muse-proposed.", "source": "frontend/public/evidence/case-b-studio-trial.json" },
+    { "label": "Case C · aggressive lookahead rejected", "value": "5.02 m vs 2.68 m", "context": "RMS error of a 14 m lookahead candidate versus the 7 m baseline in the first development scenario; the candidate lost on all three. Recorded historical study.", "source": "frontend/public/evidence/case-c-lookahead-14m.json" },
+    { "label": "Case A · ambiguous drift", "value": "No forced answer", "context": "Five declared hypotheses fit; the passive protocol reports kind=ambiguous, selected=null.", "source": "frontend/public/evidence/case-a-passive-fits.json" }
+  ],
+  "limitations": [
+    "Simulation only: no hardware validation, deployment, field repair or safety certification.",
+    "Fault scores are heuristic, not calibrated probabilities; a controller improvement does not prove the physical cause.",
+    "Some historical study inputs are private, so not every recorded result is regenerable from the public tree.",
+    "Test counts in the repository are checkpoint results reported during development, not a fresh run."
+  ],
+  "testEvidence": "The repository reports 159 frontend tests, 114 release-critical Python/API tests and a production build at its integration checkpoint; these were not re-run for this site.",
+  "links": [
+    { "label": "Live workbench", "href": "https://nautilus-demo-delta.vercel.app/", "kind": "demo" },
+    { "label": "Source on GitHub", "href": "https://github.com/RatChakraborty/MetaGlobalAIDeveloperHackathon-Nautilus", "kind": "repository" }
+  ],
+  "demo": null,
+  "collaborators": [],
+  "sources": ["README.md", "docs/ARCHITECTURE.md", "frontend/public/evidence/"],
+  "review": { "status": "draft", "note": "Personal contribution and any teammates not stated in the repository; owner to supply." }
+}

@@ -1,0 +1,93 @@
+.robot {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.head {
+  transform-origin: 100px 110px;
+  transition: transform 600ms var(--ease);
+}
+
+.gaze {
+  transition: transform 380ms var(--ease);
+}
+
+.eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 220ms var(--ease);
+}
+
+.cheek {
+  opacity: 0.5;
+  transition: opacity 400ms var(--ease);
+}
+
+.ring {
+  transition: opacity 120ms linear, r 120ms linear;
+}
+
+.disc {
+  opacity: 0.55;
+}
+
+/* idle: gentle float and blink */
+.idle .head,
+.happy .head {
+  animation: float 6s ease-in-out infinite;
+}
+.idle .eyes,
+.curious .eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.5s infinite;
+}
+
+.happy .cheek {
+  opacity: 0.95;
+}
+
+.curious .head {
+  transform: rotate(-7deg);
+}
+
+.thinking .disc {
+  animation: think 1.6s ease-in-out infinite;
+}
+
+.listening .disc {
+  opacity: 1;
+}
+
+.dormant .head {
+  transform: translateY(3px) rotate(2deg);
+}
+
+.error .head {
+  filter: saturate(0.4);
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  95.5% { transform: scaleY(0.08); }
+}
+
+@keyframes think {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .head,
+  .eyes,
+  .disc {
+    animation: none !important;
+  }
+}

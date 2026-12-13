@@ -1,0 +1,95 @@
+.head {
+  padding: clamp(2.5rem, 6vw, 5rem) 0 2rem;
+  border-bottom: 1px solid var(--ink);
+  margin-bottom: 3rem;
+}
+.grid {
+  display: grid;
+  grid-template-columns: 12rem minmax(0, 1fr);
+  gap: 1rem 3rem;
+  padding: 0 0 3rem;
+}
+.grid > h2 {
+  font: 500 0.78rem/1.4 var(--font-mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  padding-top: 0.35rem;
+}
+.entries {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.entries li {
+  padding: 0 0 1.4rem;
+  margin-bottom: 1.4rem;
+  border-bottom: 1px solid var(--rule);
+}
+.entries li:last-child {
+  border-bottom: 0;
+}
+.entryTitle {
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  margin: 0 0 0.2rem;
+}
+.entryMeta {
+  font: 0.8rem/1.4 var(--font-mono);
+  color: var(--ink-soft);
+  margin: 0 0 0.5rem;
+}
+.pending {
+  color: var(--ink-soft);
+  font-style: italic;
+}
+.skills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  gap: 1.2rem 2rem;
+  margin: 0;
+}
+.skills dt {
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.skills dd {
+  margin: 0;
+  color: var(--ink);
+}
+.contactList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+.contactList li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.2rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.contactList a {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  color: var(--ink);
+  text-decoration: none;
+}
+.contactList a:hover {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+}
+@media (max-width: 760px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  :global(header),
+  :global(footer),
+  .noPrint {
+    display: none !important;
+  }
+}

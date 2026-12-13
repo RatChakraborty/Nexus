@@ -1,0 +1,28 @@
+{
+  "name": "Ratul Chakraborty",
+  "shortName": "Ratul",
+  "pronouns": null,
+  "role": "Engineer and researcher",
+  "summary": "I build software that has to show its evidence: stochastic simulation and calibration in Python, agent systems where a trusted host enforces the rules a model cannot, and evaluations that report what actually happened, including null results.",
+  "interests": [
+    "Stochastic processes and numerical methods",
+    "Reliable agent systems",
+    "Small-model evaluation",
+    "Simulation and robotics",
+    "Music",
+    "Film"
+  ],
+  "location": null,
+  "links": [
+    {
+      "label": "GitHub",
+      "href": "https://github.com/RatChakraborty",
+      "kind": "github"
+    }
+  ],
+  "resumePdf": null,
+  "review": {
+    "status": "draft",
+    "note": "Drafted from public repositories. Role, summary, links and interests need owner approval. LinkedIn, public email and resume PDF not yet supplied. Pronouns not set: the assistant refers to the owner by name until they are."
+  }
+}

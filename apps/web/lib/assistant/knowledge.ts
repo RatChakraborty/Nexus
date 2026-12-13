@@ -1,0 +1,81 @@
+/**
+ * Builds the approved, public knowledge the assistant may use. Everything here
+ * comes from the validated content registry; nothing else reaches the model.
+ */
+import { experience, films, profile, projects, radio, STATUS_LABEL, formatMonth } from "@/lib/content/registry";
+import type { Source } from "./types";
+
+export function projectHref(slug: string) {
+  return `/work/${slug}`;
+}
+
+export const SOURCE_INDEX: Record<string, Source> = Object.fromEntries([
+  ...projects.map((p) => [p.slug, { id: p.slug, title: p.title, href: projectHref(p.slug) }] as const),
+  ["profile", { id: "profile", title: "About", href: "/about" }],
+  ["experience", { id: "experience", title: "Experience", href: "/about#experience" }],
+  ["resume", { id: "resume", title: "Résumé", href: "/resume" }],
+  ["radio", { id: "radio", title: "Radio", href: "/radio" }],
+  ["films", { id: "films", title: "Screening Room", href: "/screening-room" }],
+  ["contact", { id: "contact", title: "Contact", href: "/contact" }],
+]);
+
+export function resolveSources(ids: string[]): Source[] {
+  const seen = new Set<string>();
+  const out: Source[] = [];
+  for (const id of ids) {
+    const s = SOURCE_INDEX[id];
+    if (s && !seen.has(id)) {
+      seen.add(id);
+      out.push(s);
+    }
+  }
+  return out.slice(0, 4);
+}
+
+function bullet(items: string[]) {
+  return items.map((i) => `  - ${i}`).join("\n");
+}
+
+/** A compact, deterministic text rendering of the public registry (stable for prompt caching). */
+export function buildKnowledge(): string {
+  const parts: string[] = [];
+  parts.push(
+    `[source:profile]\nName: ${profile.name}\nRole: ${profile.role}\nSummary: ${profile.summary}\nInterests: ${profile.interests.join(", ")}\nPublic links: ${profile.links.map((l) => `${l.label} ${l.href}`).join("; ")}`,
+  );
+  const exp = experience;
+  parts.push(
+    `[source:experience]\nEducation: ${exp.education.length ? exp.education.map((e) => `${e.degree}, ${e.institution} (${e.period})`).join("; ") : "not yet published on this site"}\n` +
+      `Work experience: ${exp.experience.length ? exp.experience.map((e) => `${e.title}, ${e.organization} (${e.period})`).join("; ") : "not yet published on this site"}\n` +
+      `Events:\n${bullet(exp.events.map((e) => `${e.title} (${formatMonth(e.date)}): ${e.summary}`))}\n` +
+      `Skills:\n${bullet(exp.skills.map((s) => `${s.group}: ${s.items.join(", ")}`))}`,
+  );
+  parts.push(`[source:resume]\nA résumé page exists at /resume. ${profile.resumePdf ? "A PDF is available." : "The downloadable PDF has not been published yet."}`);
+  for (const p of projects) {
+    const lines = [
+      `[source:${p.slug}] ${p.title}`,
+      `Status: ${STATUS_LABEL[p.status]}${p.statusNote ? ` (${p.statusNote})` : ""}. Last updated ${formatMonth(p.updated)}. Featured: ${p.featured ? "yes" : "no"}.`,
+      `Summary: ${p.summary}`,
+      `Technologies: ${p.technologies.join(", ")}`,
+      `Problem: ${p.problem}`,
+      `Approach:\n${bullet(p.approach)}`,
+    ];
+    if (p.architecture) lines.push(`Architecture: ${p.architecture.text} Flow: ${p.architecture.flow.join(" → ")}`);
+    lines.push(`Personal contribution: ${p.contribution ?? "not stated in the approved material"}`);
+    if (p.collaborators.length) lines.push(`Collaborators: ${p.collaborators.join(", ")}`);
+    if (p.decisions.length) lines.push(`Engineering decisions:\n${bullet(p.decisions.map((d) => `${d.title}: ${d.body}`))}`);
+    if (p.results.length) lines.push(`Results (with context):\n${bullet(p.results.map((r) => `${r.label}: ${r.value}. ${r.context}`))}`);
+    if (p.limitations.length) lines.push(`Limitations:\n${bullet(p.limitations)}`);
+    lines.push(`Tests: ${p.testEvidence ?? "no test evidence published"}`);
+    if (p.demo) lines.push(`Interactive demo on its page: ${p.demo.label} (${p.demo.provenance} computation).`);
+    lines.push(`Links: ${p.links.map((l) => `${l.label} ${l.href}`).join("; ")}`);
+    parts.push(lines.join("\n"));
+  }
+  parts.push(
+    `[source:radio]\n${radio.stations.length && !radio.isExample ? radio.stations.map((s) => `${s.title} (${s.kind})${s.note ? `: ${s.note}` : ""}`).join("\n") : "The music collection has not been published yet."}`,
+  );
+  parts.push(
+    `[source:films]\n${films.diary.length && !films.isExample ? films.diary.map((f) => `${f.title} (${f.year})${f.rating ? `, ${f.rating}/5` : ""}${f.note ? `: ${f.note}` : ""}`).join("\n") : "The film diary has not been published yet."}`,
+  );
+  parts.push(`[source:contact]\nPublic contact channels are listed on /contact: ${profile.links.map((l) => l.label).join(", ")}.`);
+  return parts.join("\n\n");
+}

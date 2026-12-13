@@ -1,0 +1,94 @@
+/**
+ * The canonical, validated public content registry. The website and the
+ * assistant both read from here; nothing outside this module is public.
+ */
+import profileJson from "@content/profile.json";
+import experienceJson from "@content/experience/experience.json";
+import radioJson from "@content/radio/collection.json";
+import radioExample from "@content/radio/example.json";
+import filmsJson from "@content/films/collection.json";
+import filmsExample from "@content/films/example.json";
+import p1 from "@content/projects/stochastic-inference-engine.json";
+import p2 from "@content/projects/nautilus.json";
+import p3 from "@content/projects/pact.json";
+import p4 from "@content/projects/marketbugs.json";
+import p5 from "@content/projects/frontendslm.json";
+import p6 from "@content/projects/intent.json";
+import p7 from "@content/projects/assembly-snake.json";
+import p8 from "@content/projects/nexus.json";
+import {
+  experienceSchema,
+  filmsSchema,
+  profileSchema,
+  projectSchema,
+  radioSchema,
+  type Experience,
+  type Films,
+  type Profile,
+  type Project,
+  type Radio,
+} from "./schema";
+
+export const RAW_PROJECTS: unknown[] = [p1, p2, p3, p4, p5, p6, p7, p8];
+
+function parse<T>(label: string, schema: { safeParse: (v: unknown) => { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } } }, value: unknown): T {
+  const result = schema.safeParse(value);
+  if (!result.success) {
+    const detail = result.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`).join("; ");
+    throw new Error(`Invalid content in ${label}: ${detail}`);
+  }
+  return result.data;
+}
+
+export function validateProjects(raw: unknown[]): Project[] {
+  const projects = raw.map((p, i) => parse<Project>(`project #${i}`, projectSchema, p));
+  const seen = new Set<string>();
+  for (const p of projects) {
+    if (seen.has(p.slug)) throw new Error(`Duplicate project slug "${p.slug}"`);
+    seen.add(p.slug);
+  }
+  return projects.sort((a, b) => a.order - b.order);
+}
+
+export const projects: Project[] = validateProjects(RAW_PROJECTS);
+export const profile: Profile = parse("profile.json", profileSchema, profileJson);
+export const experience: Experience = parse("experience.json", experienceSchema, experienceJson);
+
+for (const event of experience.events) {
+  if (event.projectSlug && !projects.some((p) => p.slug === event.projectSlug)) {
+    throw new Error(`experience event ${event.id} references unknown project ${event.projectSlug}`);
+  }
+}
+
+/** Example fixtures are only ever shown when explicitly enabled, with a visible banner. */
+export const previewFixtures = process.env.NEXUS_PREVIEW_FIXTURES === "1";
+
+const realRadio = parse<Radio>("radio/collection.json", radioSchema, radioJson);
+const realFilms = parse<Films>("films/collection.json", filmsSchema, filmsJson);
+const exampleRadio = parse<Radio>("radio/example.json", radioSchema, radioExample);
+const exampleFilms = parse<Films>("films/example.json", filmsSchema, filmsExample);
+
+export const radio: Radio & { isExample: boolean } =
+  realRadio.stations.length === 0 && previewFixtures ? { ...exampleRadio, isExample: true } : { ...realRadio, isExample: false };
+export const films: Films & { isExample: boolean } =
+  realFilms.diary.length === 0 && previewFixtures ? { ...exampleFilms, isExample: true } : { ...realFilms, isExample: false };
+
+export function getProject(slug: string): Project | undefined {
+  return projects.find((p) => p.slug === slug);
+}
+
+export const featuredProjects = projects.filter((p) => p.featured);
+export const archiveProjects = projects.filter((p) => !p.featured);
+
+export const STATUS_LABEL: Record<Project["status"], string> = {
+  completed: "Completed",
+  experimental: "Experimental",
+  "in-progress": "In progress",
+  planned: "Planned",
+  archived: "Archive",
+};
+
+export function formatMonth(ym: string): string {
+  const [y, m] = ym.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, 1)).toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+}
