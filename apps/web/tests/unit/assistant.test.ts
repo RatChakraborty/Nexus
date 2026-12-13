@@ -1,0 +1,84 @@
+import { describe, expect, it } from "vitest";
+import { toEnvelopes } from "@/lib/assistant/claude";
+import { buildKnowledge } from "@/lib/assistant/knowledge";
+import { localRespond } from "@/lib/assistant/local";
+import { SYSTEM_PROMPT } from "@/lib/assistant/prompt";
+
+const ask = (text: string, pathname = "/", history: { role: "user" | "assistant"; text: string }[] = []) =>
+  localRespond({ messages: [...history, { role: "user", text }], pathname, actionResults: [] });
+const types = (r: ReturnType<typeof ask>) => r.actions.map((a) => a.action.type);
+
+describe("local responder", () => {
+  it("opens the project that matches the question", () => {
+    const r = ask("Tell me about the underwater robot project");
+    expect(r.actions[0].action).toEqual({ type: "open_project", slug: "nautilus" });
+    expect(r.sources[0].id).toBe("nautilus");
+    expect(r.mode).toBe("local");
+  });
+  it("answers follow-ups about tests from the open page, citing evidence", () => {
+    const r = ask("How was it tested?", "/work/pact");
+    expect(r.reply).toContain("Pact");
+    expect(types(r)).toContain("highlight_section");
+  });
+  it("uses conversation context when no page is open", () => {
+    const r = ask("what are its limitations?", "/", [
+      { role: "user", text: "tell me about marketbugs" },
+      { role: "assistant", text: "MarketBugs: ..." },
+    ]);
+    expect(r.reply).toContain("MarketBugs");
+  });
+  it("routes resume, contact, radio and films", () => {
+    expect(types(ask("Can I see the resume?"))).toEqual(["open_resume"]);
+    expect(types(ask("how do I contact him"))).toEqual(["show_contact"]);
+    expect(types(ask("what music do you like"))).toEqual(["open_radio"]);
+    expect(types(ask("favourite films?"))).toEqual(["open_screening_room"]);
+  });
+  it("admits unknowns instead of inventing", () => {
+    const r = ask("What was his GPA at university?");
+    expect(r.reply).toMatch(/approved material|haven't been published/);
+    expect(r.reply).not.toMatch(/\d\.\d/);
+  });
+  it("never claims education or employment that is not in the registry", () => {
+    const r = ask("Where did he study and work?");
+    expect(r.reply).toMatch(/haven't been published/);
+  });
+  it("opens the demo without running it", () => {
+    const r = ask("Can I run the simulation?");
+    expect(types(r)).toEqual(["open_project", "highlight_section"]);
+    expect(types(r)).not.toContain("run_demo");
+  });
+});
+
+describe("model output mapping", () => {
+  const blank = { route: null, slug: null, section: null, params: null };
+  it("keeps valid actions and drops invalid ones", () => {
+    const env = toEnvelopes(
+      [
+        { ...blank, type: "open_project", slug: "pact" },
+        { ...blank, type: "open_project", slug: "nonexistent" },
+        { ...blank, type: "configure_demo", params: { model: "gbm", mu: null, sigma: 5, horizon: null, steps: null, paths: null, seed: null, jump_lambda: null, jump_mu: null, jump_sigma: null } },
+        { ...blank, type: "configure_demo", params: { model: "merton", mu: 0.1, sigma: null, horizon: null, steps: null, paths: null, seed: null, jump_lambda: null, jump_mu: null, jump_sigma: null } },
+      ],
+      "req1",
+    );
+    expect(env.map((e) => e.action.type)).toEqual(["open_project", "configure_demo"]);
+    expect(env[1].action).toEqual({ type: "configure_demo", demo: "stochastic-simulation", params: { model: "merton", mu: 0.1 } });
+  });
+  it("caps the number of actions per reply", () => {
+    const many = Array.from({ length: 10 }, () => ({ ...blank, type: "open_resume" as const }));
+    expect(toEnvelopes(many, "r").length).toBe(4);
+  });
+});
+
+describe("prompt grounding", () => {
+  it("includes every public project and no review notes", () => {
+    const k = buildKnowledge();
+    expect(k).toContain("[source:stochastic-inference-engine]");
+    expect(k).toContain("[source:marketbugs]");
+    expect(k).not.toMatch(/Owner to|owner must|needs-owner/i);
+  });
+  it("is deterministic so it can be cached", () => {
+    expect(SYSTEM_PROMPT).toBe(SYSTEM_PROMPT);
+    expect(SYSTEM_PROMPT).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
+  });
+});

@@ -14,8 +14,8 @@ export const chatRequestSchema = z
       .default([]),
   })
   .strict()
-  .refine((r) => r.messages[r.messages.length - 1].role === "user", { message: "last message must be from the user" })
-  .refine((r) => r.messages[r.messages.length - 1].text.length <= 600, { message: "message too long (600 characters max)" });
+  .refine((r) => r.messages.at(-1)?.role === "user", { message: "last message must be from the user" })
+  .refine((r) => (r.messages.at(-1)?.text.length ?? 0) <= 600, { message: "message too long (600 characters max)" });
 export type ChatRequest = z.infer<typeof chatRequestSchema>;
 
 export type Source = { id: string; title: string; href: string };

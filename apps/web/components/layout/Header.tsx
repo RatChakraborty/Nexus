@@ -2,15 +2,16 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { profile } from "@/lib/content/registry";
 import { NAV } from "@/lib/site";
 import styles from "./Header.module.css";
 
 export function Header() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
-  useEffect(() => setOpen(false), [pathname]);
+  // The menu is open only for the page it was opened on, so navigating closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  const open = openOn === pathname;
 
   return (
     <header className={styles.header}>
@@ -18,7 +19,7 @@ export function Header() {
         <Link href="/" className={styles.name} aria-current={pathname === "/" ? "page" : undefined}>
           {profile.name}
         </Link>
-        <button type="button" className={styles.menuBtn} aria-expanded={open} aria-controls="site-nav" onClick={() => setOpen(!open)}>
+        <button type="button" className={styles.menuBtn} aria-expanded={open} aria-controls="site-nav" onClick={() => setOpenOn(open ? null : pathname)}>
           {open ? "Close" : "Menu"}
         </button>
         <nav id="site-nav" aria-label="Primary" className={styles.nav} data-open={open}>

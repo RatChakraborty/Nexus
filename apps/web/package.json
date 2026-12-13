@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
-    "validate:content": "node --experimental-strip-types scripts/validate-content.ts"
+    "validate:content": "vitest run tests/unit/content.test.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

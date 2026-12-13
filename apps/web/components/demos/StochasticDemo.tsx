@@ -31,11 +31,15 @@ export function StochasticDemo({ repoHref }: { repoHref: string | null }) {
   const [suggested, setSuggested] = useState<string | null>(null);
   const demoConfig = useNexus((s) => s.demoConfig);
   const runRequest = useNexus((s) => s.runRequest);
-  const mountedAt = useRef(Date.now());
+  const mountedAt = useRef(Number.POSITIVE_INFINITY);
   const paramsRef = useRef(params);
-  paramsRef.current = params;
 
   useEffect(() => {
+    paramsRef.current = params;
+  }, [params]);
+
+  useEffect(() => {
+    mountedAt.current = Date.now();
     useNexus.setState({ demoMounted: true });
     return () => useNexus.setState({ demoMounted: false });
   }, []);
@@ -46,6 +50,7 @@ export function StochasticDemo({ repoHref }: { repoHref: string | null }) {
     const merged = { ...paramsRef.current, ...demoConfig };
     const parsed = simulationParamsSchema.safeParse(merged);
     if (parsed.success) {
+      paramsRef.current = parsed.data;
       setParams(parsed.data);
       setSuggested("NEXUS filled in these parameters. Nothing runs until you press Run.");
     } else {
@@ -198,7 +203,7 @@ function Results({ result, ran }: { result: SimulationResult; ran: SimulationPar
   const cal = result.calibration;
   const expected = (t: number) => ran.x0 * Math.exp(ran.mu * t);
   return (
-    <div className={styles.results}>
+    <div className={styles.results} data-demo-results>
       <p className={styles.runMeta}>
         Computed live by {result.provenance.library} v{result.provenance.version} in {result.provenance.computeMs.toFixed(0)} ms · {ran.model === "gbm" ? "GBM" : "Merton"} · seed {ran.seed} · {ran.paths} paths × {ran.steps} steps
       </p>

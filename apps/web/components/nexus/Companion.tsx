@@ -94,6 +94,7 @@ export function Companion() {
           aria-expanded={activated ? panelOpen : undefined}
           aria-controls="nexus-panel"
           data-presentation={full ? "full" : "docked"}
+          data-nexus-robot
         >
           <RobotFace state={avatar} level={level} followPointer={full} decorative />
           <span className="visually-hidden">NEXUS is {avatar === "dormant" ? "asleep" : avatar}</span>
