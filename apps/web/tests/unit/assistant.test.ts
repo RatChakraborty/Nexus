@@ -22,10 +22,10 @@ describe("local responder", () => {
   });
   it("uses conversation context when no page is open", () => {
     const r = ask("what are its limitations?", "/", [
-      { role: "user", text: "tell me about marketbugs" },
-      { role: "assistant", text: "MarketBugs: ..." },
+      { role: "user", text: "tell me about the pact project" },
+      { role: "assistant", text: "Pact: ..." },
     ]);
-    expect(r.reply).toContain("MarketBugs");
+    expect(r.reply).toContain("Pact");
   });
   it("routes resume, contact, radio and films", () => {
     expect(types(ask("Can I see the resume?"))).toEqual(["open_resume"]);
@@ -74,7 +74,8 @@ describe("prompt grounding", () => {
   it("includes every public project and no review notes", () => {
     const k = buildKnowledge();
     expect(k).toContain("[source:stochastic-inference-engine]");
-    expect(k).toContain("[source:marketbugs]");
+    expect(k).toContain("[source:pact]");
+    expect(k).not.toContain("[source:marketbugs]"); // needs owner permission first
     expect(k).not.toMatch(/Owner to|owner must|needs-owner/i);
   });
   it("is deterministic so it can be cached", () => {

@@ -50,12 +50,20 @@ export function validateProjects(raw: unknown[]): Project[] {
   return projects.sort((a, b) => a.order - b.order);
 }
 
-export const projects: Project[] = validateProjects(RAW_PROJECTS);
+/** Every committed project, validated (used by tests and content checks). */
+export const allProjects: Project[] = validateProjects(RAW_PROJECTS);
+
+/**
+ * Projects marked "needs-owner" (for example, a collaborator's repository that needs permission) stay off
+ * public pages and out of the assistant until approved. NEXUS_SHOW_UNREVIEWED=1 shows them for local review.
+ */
+export const showUnreviewed = process.env.NEXUS_SHOW_UNREVIEWED === "1";
+export const projects: Project[] = allProjects.filter((p) => showUnreviewed || p.review.status !== "needs-owner");
 export const profile: Profile = parse("profile.json", profileSchema, profileJson);
 export const experience: Experience = parse("experience.json", experienceSchema, experienceJson);
 
 for (const event of experience.events) {
-  if (event.projectSlug && !projects.some((p) => p.slug === event.projectSlug)) {
+  if (event.projectSlug && !allProjects.some((p) => p.slug === event.projectSlug)) {
     throw new Error(`experience event ${event.id} references unknown project ${event.projectSlug}`);
   }
 }

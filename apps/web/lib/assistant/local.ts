@@ -3,7 +3,7 @@
  * Used when no language model is configured or the model is unavailable. It never
  * generates facts; every sentence is assembled from approved records.
  */
-import { experience, featuredProjects, films, getProject, profile, projects, radio, STATUS_LABEL } from "@/lib/content/registry";
+import { experience, featuredProjects, films, formatMonth, getProject, profile, projects, radio, STATUS_LABEL } from "@/lib/content/registry";
 import type { Project } from "@/lib/content/schema";
 import type { Action, ActionEnvelope } from "@/lib/actions/schema";
 import { resolveSources } from "./knowledge";
@@ -14,7 +14,7 @@ const ALIASES: Record<string, string[]> = {
   nautilus: ["nautilus", "robot", "robotics", "underwater", "auv", "vehicle", "controller", "muse", "meta hackathon", "fault"],
   pact: ["pact", "commerce", "negotiat", "paypal", "payment", "contract", "agreement", "buyer", "seller"],
   marketbugs: ["marketbugs", "market bugs", "bug", "debug", "fault localization", "localisation", "gemma", "preregist", "null result", "paper"],
-  frontendslm: ["frontendslm", "front end slm", "frontend", "ui architect", "design critic", "qwen", "slm", "small model", "interface generation"],
+  frontendslm: ["frontendslm", "front end slm", "frontend", "ui architect", "design critic", "qwen", "slm", "small model", "small language model", "language model", "interface generation"],
   intent: ["intent", "jira", "forge", "codegeist", "atlassian", "spec", "claude code"],
   "assembly-snake": ["assembly", "snake", "game", "emulator"],
   nexus: ["nexus", "this site", "this website", "website", "built you", "how do you work", "how were you"],
@@ -155,9 +155,14 @@ export function localRespond(req: ChatRequest): ChatResponse {
     return reply(describe(target), [target.slug], [{ type: "open_project", slug: target.slug }]);
   }
 
-  if (has(q, ["about", "who is", "who's", "background", "education", "study", "studied", "experience", "skills"])) {
-    const edu = experience.education.length ? "" : " Education and work history haven't been published on this site yet.";
-    return reply(`${profile.summary}${edu}`, ["profile", "experience"], [{ type: "navigate", route: "/about" }]);
+  if (has(q, ["hackathon", "competition", "codegeist", "award", "prize"])) {
+    if (!experience.events.length) return reply("No events or competitions have been published on this site yet.", ["experience"]);
+    const list = experience.events.map((e) => `${e.title} (${formatMonth(e.date)}): ${e.summary}`).join(" ");
+    return reply(list, ["experience"], [{ type: "navigate", route: "/about" }]);
+  }
+  if (has(q, ["about", "who is", "who's", "background", "education", "study", "studied", "university", "college", "school", "experience", "skills", "worked", "work history", "compan", "employ", "job", "internship"])) {
+    const edu = experience.education.length || experience.experience.length ? "" : " Education and work history haven't been published on this site yet, so I can't answer questions about them.";
+    return reply(`${profile.name}: ${profile.role}. In ${profile.shortName}'s own words: “${profile.summary}”${edu}`, ["profile", "experience"], [{ type: "navigate", route: "/about" }]);
   }
   if (has(q, ["project", "work", "portfolio", "built", "show me", "best", "featured", "machine learning", " ml", " ai", "research"])) {
     return reply(

@@ -1,22 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { RAW_PROJECTS, experience, profile, projects, validateProjects } from "@/lib/content/registry";
+import { RAW_PROJECTS, allProjects, experience, profile, projects, validateProjects } from "@/lib/content/registry";
 import { filmsSchema, radioSchema } from "@/lib/content/schema";
 
 describe("content registry", () => {
   it("validates every committed project with unique slugs", () => {
-    expect(projects.length).toBe(RAW_PROJECTS.length);
-    expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length);
+    expect(allProjects.length).toBe(RAW_PROJECTS.length);
+    expect(new Set(allProjects.map((p) => p.slug)).size).toBe(allProjects.length);
+  });
+
+  it("keeps projects that need owner permission off the public registry", () => {
+    for (const p of allProjects.filter((x) => x.review.status === "needs-owner")) {
+      expect(projects.some((x) => x.slug === p.slug)).toBe(false);
+    }
+    expect(projects.some((p) => p.slug === "stochastic-inference-engine")).toBe(true);
   });
 
   it("requires context and a source for every quantitative result", () => {
-    for (const p of projects) for (const r of p.results) {
+    for (const p of allProjects) for (const r of p.results) {
       expect(r.context.length).toBeGreaterThan(10);
       expect(r.source.length).toBeGreaterThan(0);
     }
   });
 
   it("only links over https", () => {
-    for (const l of [...profile.links, ...projects.flatMap((p) => p.links)]) expect(l.href.startsWith("https://")).toBe(true);
+    for (const l of [...profile.links, ...allProjects.flatMap((p) => p.links)]) expect(l.href.startsWith("https://")).toBe(true);
   });
 
   it("rejects an invalid project", () => {

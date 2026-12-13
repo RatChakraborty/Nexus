@@ -45,6 +45,8 @@ export type ListenHandlers = {
 export class VoiceSession {
   private stream: MediaStream | null = null;
   private ctx: AudioContext | null = null;
+  private source: MediaStreamAudioSourceNode | null = null;
+  private analyser: AnalyserNode | null = null;
   private raf = 0;
   private recognition: RecognitionLike | null = null;
   private utterance: SpeechSynthesisUtterance | null = null;
@@ -153,6 +155,9 @@ export class VoiceSession {
   close() {
     this.stopListening();
     this.cancelSpeech();
+    this.source?.disconnect();
+    this.source = null;
+    this.analyser = null;
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
     void this.ctx?.close();
@@ -161,11 +166,16 @@ export class VoiceSession {
 
   private startMeter(onLevel: (l: number) => void) {
     if (!this.stream) return;
+    this.stopMeter();
     this.ctx ??= new AudioContext();
-    const source = this.ctx.createMediaStreamSource(this.stream);
-    const analyser = this.ctx.createAnalyser();
-    analyser.fftSize = 512;
-    source.connect(analyser);
+    // One source and analyser per microphone stream, reused across listens.
+    if (!this.analyser) {
+      this.source = this.ctx.createMediaStreamSource(this.stream);
+      this.analyser = this.ctx.createAnalyser();
+      this.analyser.fftSize = 512;
+      this.source.connect(this.analyser);
+    }
+    const analyser = this.analyser;
     const data = new Uint8Array(analyser.fftSize);
     let smoothed = 0;
     const tick = () => {
