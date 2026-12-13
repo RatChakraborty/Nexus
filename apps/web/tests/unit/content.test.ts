@@ -41,9 +41,17 @@ describe("content registry", () => {
     expect(() => validateProjects([p])).toThrow();
   });
 
-  it("does not publish invented education or employment", () => {
-    expect(experience.education).toEqual([]);
-    expect(experience.experience).toEqual([]);
+  it("does not publish the phone number or an email address", () => {
+    const all = JSON.stringify({ profile, experience, allProjects });
+    expect(all).not.toMatch(/\(408\)|498-3371/);
+    expect(all).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
+  });
+
+  it("marks projects without a public repository as private", () => {
+    for (const p of allProjects.filter((x) => !x.links.some((l) => l.kind === "repository"))) {
+      if (p.slug === "nexus") continue;
+      expect(p.limitations.join(" ")).toMatch(/Private project/);
+    }
   });
 
   it("rejects non-Spotify radio links and dangling film references", () => {

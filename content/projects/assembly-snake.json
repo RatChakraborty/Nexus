@@ -5,27 +5,46 @@
   "status": "archived",
   "statusNote": "Small systems exercise",
   "featured": false,
-  "order": 7,
+  "order": 12,
   "updated": "2026-10",
-  "categories": ["Systems", "Games"],
-  "technologies": ["Custom assembly", "Python", "Tkinter"],
+  "categories": [
+    "Systems",
+    "Games"
+  ],
+  "technologies": [
+    "Custom assembly",
+    "Python",
+    "Tkinter"
+  ],
   "problem": "Write a real-time game with nothing but registers, jumps and a framebuffer.",
   "approach": [
     "The game logic lives in snake.txt as assembly: registers for head position, direction, length, food and scratch values.",
     "A Python host provides a 320×200, six-colour framebuffer and maps arrow/WASD keys into a register the program polls."
   ],
   "architecture": null,
-  "contribution": "Repository owner.",
+  "contribution": "Ratul's project: idea and implementation.",
   "decisions": [],
   "challenges": [],
   "results": [],
-  "limitations": ["Not yet playable in the browser; a web port of the host is a possible later demo."],
+  "limitations": [
+    "Not yet playable in the browser; a web port of the host is a possible later demo."
+  ],
   "testEvidence": null,
   "links": [
-    { "label": "Source on GitHub", "href": "https://github.com/RatChakraborty/CustomAssemblyLanguage", "kind": "repository" }
+    {
+      "label": "Source on GitHub",
+      "href": "https://github.com/RatChakraborty/CustomAssemblyLanguage",
+      "kind": "repository"
+    }
   ],
   "demo": null,
   "collaborators": [],
-  "sources": ["SnakeInCustomAssemblyLang/snake.txt", "SnakeInCustomAssemblyLang/main.py"],
-  "review": { "status": "draft", "note": "Owner to confirm whether to feature or keep in the archive." }
+  "sources": [
+    "SnakeInCustomAssemblyLang/snake.txt",
+    "SnakeInCustomAssemblyLang/main.py"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "Owner to confirm whether to feature or keep in the archive."
+  }
 }

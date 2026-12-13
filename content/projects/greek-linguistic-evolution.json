@@ -1,0 +1,54 @@
+{
+  "slug": "greek-linguistic-evolution",
+  "title": "Tracking linguistic evolution in Greek",
+  "summary": "A computational-linguistics pipeline measuring how Greek changed over 2,000 years of Classical and Contemporary literature, and whether formal or informal writing drifted more.",
+  "status": "completed",
+  "statusNote": "Research project",
+  "featured": false,
+  "order": 10,
+  "updated": "2023-09",
+  "categories": [
+    "Research",
+    "NLP",
+    "Computational linguistics"
+  ],
+  "technologies": [
+    "Python",
+    "spaCy (grc_perseus_sm)",
+    "Word2Vec",
+    "t-SNE",
+    "Affinity Propagation"
+  ],
+  "problem": "Can language-model tools quantify how a language's structure shifts across two millennia, and does formal writing change differently from informal writing?",
+  "approach": [
+    "Classified the formality of Classical and Contemporary Greek texts with spaCy's grc_perseus_sm model.",
+    "Mapped sentences to Word2Vec embeddings and projected the cluster spaces with t-SNE.",
+    "Measured structural drift with Affinity Propagation clustering."
+  ],
+  "architecture": null,
+  "contribution": "Ratul's project: idea and implementation.",
+  "decisions": [],
+  "challenges": [],
+  "results": [
+    {
+      "label": "Finding",
+      "value": "Informal registers more stable",
+      "context": "Structural drift measured with Affinity Propagation over the Classical and Contemporary corpus.",
+      "source": "Owner's résumé (Dec 2026)"
+    }
+  ],
+  "limitations": [
+    "Private project: there is no public repository, so the results on this page are as reported by Ratul and can't be checked from this site."
+  ],
+  "testEvidence": null,
+  "links": [],
+  "demo": null,
+  "collaborators": [],
+  "sources": [
+    "Owner's résumé (Dec 2026)"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "From the owner's résumé only."
+  }
+}

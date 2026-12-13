@@ -44,8 +44,8 @@ export function buildKnowledge(): string {
   );
   const exp = experience;
   parts.push(
-    `[source:experience]\nEducation: ${exp.education.length ? exp.education.map((e) => `${e.degree}, ${e.institution} (${e.period})`).join("; ") : "not yet published on this site"}\n` +
-      `Work experience: ${exp.experience.length ? exp.experience.map((e) => `${e.title}, ${e.organization} (${e.period})`).join("; ") : "not yet published on this site"}\n` +
+    `[source:experience]\nEducation: ${exp.education.length ? exp.education.map((e) => `${e.degree}, ${e.institution} (${e.period}). ${e.notes.join(" ")}`).join("; ") : "not yet published on this site"}\n` +
+      `Research and work experience (nothing else is listed): ${exp.experience.length ? exp.experience.map((e) => `${e.title}, ${e.organization} (${e.period}).\n${bullet(e.highlights)}`).join("\n") : "not yet published on this site"}\n` +
       `Events:\n${bullet(exp.events.map((e) => `${e.title} (${formatMonth(e.date)}): ${e.summary}`))}\n` +
       `Skills:\n${bullet(exp.skills.map((s) => `${s.group}: ${s.items.join(", ")}`))}`,
   );

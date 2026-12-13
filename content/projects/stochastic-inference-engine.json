@@ -6,9 +6,18 @@
   "statusNote": "Alpha, v0.1.0",
   "featured": true,
   "order": 1,
-  "updated": "2026-10",
-  "categories": ["Numerical methods", "Statistics", "Quantitative finance"],
-  "technologies": ["Python", "NumPy", "SciPy", "pytest"],
+  "updated": "2026-08",
+  "categories": [
+    "Numerical methods",
+    "Statistics",
+    "Quantitative finance"
+  ],
+  "technologies": [
+    "Python",
+    "NumPy",
+    "SciPy",
+    "pytest"
+  ],
   "problem": "Stochastic models are easy to write down and easy to get subtly wrong. A useful toolkit has to simulate them reproducibly, recover their parameters from data, and say honestly which model fits better on data it has not seen.",
   "approach": [
     "Exact-grid simulators for geometric Brownian motion and the Merton jump-diffusion asset-price model, plus a general Euler–Maruyama solver for scalar Itô SDEs.",
@@ -18,19 +27,40 @@
   ],
   "architecture": {
     "text": "Every model takes a validated SimulationConfig (horizon, steps, paths, seed). Simulation produces a SimulationResult; the synthetic-data layer turns price paths into log returns and terminal statistics; calibration, evaluation and comparison all consume those arrays rather than the model objects, so a fitted model can be checked against data it did not generate.",
-    "flow": ["Model + SimulationConfig", "SimulationEngine", "SyntheticDataset (prices, log returns)", "Calibrators (GBM, Merton)", "Evaluators (VaR, ES, drawdown, KS, Wasserstein)", "ModelComparator (held-out log-likelihood)"]
+    "flow": [
+      "Model + SimulationConfig",
+      "SimulationEngine",
+      "SyntheticDataset (prices, log returns)",
+      "Calibrators (GBM, Merton)",
+      "Evaluators (VaR, ES, drawdown, KS, Wasserstein)",
+      "ModelComparator (held-out log-likelihood)"
+    ]
   },
-  "contribution": "Author of the library (listed as author in the package metadata).",
+  "contribution": "Designed and built by Ratul (listed as author in the package metadata).",
   "decisions": [
-    { "title": "Exact discretisation where it exists", "body": "GBM and Merton prices are generated from their exact log-increments on the grid, not by Euler stepping, so simulation error does not contaminate calibration tests." },
-    { "title": "Validate early and loudly", "body": "Configuration objects reject non-finite values, non-integer step counts and out-of-range seeds; simulators raise on overflow or non-positive prices instead of returning silent NaNs." },
-    { "title": "Rank on held-out likelihood", "body": "Model comparison uses a chronological train/test split, so the better model is the one that predicts later data, not the one with more parameters." }
+    {
+      "title": "Exact discretisation where it exists",
+      "body": "GBM and Merton prices are generated from their exact log-increments on the grid, not by Euler stepping, so simulation error does not contaminate calibration tests."
+    },
+    {
+      "title": "Validate early and loudly",
+      "body": "Configuration objects reject non-finite values, non-integer step counts and out-of-range seeds; simulators raise on overflow or non-positive prices instead of returning silent NaNs."
+    },
+    {
+      "title": "Rank on held-out likelihood",
+      "body": "Model comparison uses a chronological train/test split, so the better model is the one that predicts later data, not the one with more parameters."
+    }
   ],
   "challenges": [
     "Merton calibration is numerical and sensitive to initialisation, sample size and identifiability between diffusion and small frequent jumps; multiple starts mitigate but do not remove this."
   ],
   "results": [
-    { "label": "Test suite", "value": "146 passing", "context": "Full pytest suite run against commit 136977f on Python 3.13 while building this site (13 Dec 2026).", "source": "tests/" }
+    {
+      "label": "Test suite",
+      "value": "146 passing",
+      "context": "Full pytest suite run against commit 136977f on Python 3.13 while building this site (13 Dec 2026).",
+      "source": "tests/"
+    }
   ],
   "limitations": [
     "SDE integration covers scalar processes only.",
@@ -40,10 +70,26 @@
   ],
   "testEvidence": "146 pytest tests covering Euler–Maruyama, GBM, jump diffusion, Monte Carlo, MCMC, calibration (including Merton parameter recovery), evaluation and comparison failure modes.",
   "links": [
-    { "label": "Source on GitHub", "href": "https://github.com/RatChakraborty/Stochastic-Inference-Engine", "kind": "repository" }
+    {
+      "label": "Source on GitHub",
+      "href": "https://github.com/RatChakraborty/Stochastic-Inference-Engine",
+      "kind": "repository"
+    }
   ],
-  "demo": { "id": "stochastic-simulation", "provenance": "live", "label": "Run the actual library" },
+  "demo": {
+    "id": "stochastic-simulation",
+    "provenance": "live",
+    "label": "Run the actual library"
+  },
   "collaborators": [],
-  "sources": ["README.md", "pyproject.toml", "stochastic_inference_engine/dynamics/sdes.py", "tests/"],
-  "review": { "status": "draft", "note": "Drafted from the public repository README and code. Owner to confirm framing." }
+  "sources": [
+    "README.md",
+    "pyproject.toml",
+    "stochastic_inference_engine/dynamics/sdes.py",
+    "tests/"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "Facts confirmed by the owner's résumé; case-study prose drafted from the repository."
+  }
 }

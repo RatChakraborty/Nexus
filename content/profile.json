@@ -2,27 +2,34 @@
   "name": "Ratul Chakraborty",
   "shortName": "Ratul",
   "pronouns": null,
-  "role": "Engineer and researcher",
-  "summary": "I build software that has to show its evidence: stochastic simulation and calibration in Python, agent systems where a trusted host enforces the rules a model cannot, and evaluations that report what actually happened, including null results.",
+  "role": "Mathematics, statistics and machine learning at Carnegie Mellon",
+  "summary": "I study computational and applied mathematics, statistics and machine learning at Carnegie Mellon, where I do research in convex geometry and ML. I build software that has to show its evidence: stochastic simulation and calibration in Python, agent systems where a trusted host enforces the rules a model cannot, and evaluations that report what actually happened, including null results.",
   "interests": [
     "Stochastic processes and numerical methods",
+    "Convex geometry and machine learning",
     "Reliable agent systems",
     "Small-model evaluation",
     "Simulation and robotics",
+    "Assistive technology",
     "Music",
     "Film"
   ],
-  "location": null,
+  "location": "Pittsburgh, PA",
   "links": [
     {
       "label": "GitHub",
       "href": "https://github.com/RatChakraborty",
       "kind": "github"
+    },
+    {
+      "label": "LinkedIn",
+      "href": "https://www.linkedin.com/in/ratchak",
+      "kind": "linkedin"
     }
   ],
   "resumePdf": null,
   "review": {
     "status": "draft",
-    "note": "Drafted from public repositories. Role, summary, links and interests need owner approval. LinkedIn, public email and resume PDF not yet supplied. Pronouns not set: the assistant refers to the owner by name until they are."
+    "note": "Updated from the owner's résumé (Dec 2026). Email and phone deliberately not published until the owner says which to show. Résumé PDF not published yet (the supplied file is a multi-version project bank). Pronouns not set: the assistant refers to the owner by name."
   }
 }

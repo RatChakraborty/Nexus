@@ -1,6 +1,28 @@
 {
-  "education": [],
-  "experience": [],
+  "education": [
+    {
+      "id": "cmu",
+      "institution": "Carnegie Mellon University",
+      "degree": "B.S. in Computational and Applied Mathematics, Statistics and Machine Learning",
+      "period": "Expected May 2029",
+      "notes": [
+        "Relevant coursework: Matrix Algebra, Differential Equations, Computational Stochastics, Probability, Markov Chains, Principles of Real Analysis I, Fundamentals of Programming, Methods for Statistics and Data Science",
+        "Honors: AIME Qualifier (2023, 2024)"
+      ]
+    }
+  ],
+  "experience": [
+    {
+      "id": "cmu-math-research",
+      "organization": "Carnegie Mellon University, Department of Mathematical Sciences",
+      "title": "Undergraduate Researcher in Convex Geometry & ML (advisor: Prof. Konstantin Tikhomirov)",
+      "period": "Aug 2026 – present",
+      "highlights": [
+        "Formulated graph representations of high-dimensional polyhedral approximations and trained graph neural networks with permutation-equivariant message passing to predict minimal homothetic covering bounds.",
+        "Combined RL-guided candidate selection with concentration-of-measure bounds to speed up the empirical discovery of tight covering configurations, verifying theoretical lower bounds across parameterised non-smooth convex hulls."
+      ]
+    }
+  ],
   "events": [
     {
       "id": "codegeist-2026",
@@ -17,16 +39,69 @@
       "date": "2026-11",
       "summary": "Built Nautilus, an agentic failure-investigation and controller-engineering workbench for simulated underwater vehicles.",
       "projectSlug": "nautilus"
+    },
+    {
+      "id": "paper-molecular-2023",
+      "title": "Unsupervised Learning of Molecular Embeddings for Enhanced Clustering and Emergent Properties of Chemical Compounds",
+      "kind": "paper",
+      "date": "2023-10",
+      "summary": "SimCLR embeddings and Mahalanobis clustering across 328k molecular graphs, with natural-language property querying.",
+      "projectSlug": "molecular-embeddings"
     }
   ],
   "skills": [
-    { "group": "Languages", "items": ["Python", "TypeScript"] },
-    { "group": "Numerical & ML", "items": ["NumPy", "SciPy", "Monte Carlo and MCMC", "Maximum likelihood calibration", "Small open models (Gemma, Qwen)", "Modal GPU jobs"] },
-    { "group": "Systems & web", "items": ["FastAPI", "React", "Vite", "Three.js", "PostgreSQL", "Atlassian Forge", "Vercel"] },
-    { "group": "Practice", "items": ["Preregistered evaluation", "Provenance-labelled evidence", "pytest", "Host-enforced agent policy"] }
+    {
+      "group": "Languages",
+      "items": [
+        "Python",
+        "TypeScript",
+        "Java",
+        "C/C++",
+        "SQL",
+        "R",
+        "MATLAB"
+      ]
+    },
+    {
+      "group": "Numerical & ML",
+      "items": [
+        "NumPy",
+        "SciPy",
+        "Pandas",
+        "PyTorch",
+        "TensorFlow / Keras",
+        "scikit-learn",
+        "OpenCV",
+        "Monte Carlo and MCMC",
+        "Maximum likelihood calibration",
+        "Small open models (Gemma, Qwen, LoRA)",
+        "Modal GPU jobs"
+      ]
+    },
+    {
+      "group": "Systems & web",
+      "items": [
+        "FastAPI",
+        "React",
+        "PostgreSQL",
+        "Git",
+        "Three.js",
+        "Atlassian Forge",
+        "Vercel"
+      ]
+    },
+    {
+      "group": "Practice",
+      "items": [
+        "Preregistered evaluation",
+        "Provenance-labelled evidence",
+        "pytest",
+        "Host-enforced agent policy"
+      ]
+    }
   ],
   "review": {
     "status": "draft",
-    "note": "Only facts visible in public repositories are listed. Education and work experience are empty until the owner supplies an approved resume. Skills are inferred from repository code and need approval."
+    "note": "Education, research experience and skills from the owner's résumé (Dec 2026)."
   }
 }

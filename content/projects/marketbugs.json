@@ -7,8 +7,19 @@
   "featured": false,
   "order": 4,
   "updated": "2026-11",
-  "categories": ["Research", "Evaluation", "Small models", "Software debugging"],
-  "technologies": ["Python", "Gemma 4 E4B", "Modal", "BM25", "Bootstrap statistics"],
+  "categories": [
+    "Research",
+    "Evaluation",
+    "Small models",
+    "Software debugging"
+  ],
+  "technologies": [
+    "Python",
+    "Gemma 4 E4B",
+    "Modal",
+    "BM25",
+    "Bootstrap statistics"
+  ],
   "problem": "Can a small open model localise a fault more reliably if five specialists each contribute a note and their beliefs are pooled into one forecast?",
   "approach": [
     "A benchmark of 330 validated single-function mutants from ten permissively licensed Python libraries, split by repository before any results.",
@@ -18,20 +29,48 @@
   ],
   "architecture": {
     "text": "Generation, retrieval, specialist notes, probability extraction and aggregation are separate stages with JSON schemas between them. A freeze gate refuses to run held-out inference if any code, prompt or split file changed after the freeze.",
-    "flow": ["Mutant generation", "Candidate retrieval (20)", "Specialist notes (5)", "Probability agent", "Aggregation (Full5 / Hedge pool)", "Repository-cluster bootstrap"]
+    "flow": [
+      "Mutant generation",
+      "Candidate retrieval (20)",
+      "Specialist notes (5)",
+      "Probability agent",
+      "Aggregation (Full5 / Hedge pool)",
+      "Repository-cluster bootstrap"
+    ]
   },
-  "contribution": null,
+  "contribution": "Team project. Ratul came up with the idea and did the implementation. The repository is hosted on a teammate's account.",
   "decisions": [
-    { "title": "Preregister, then freeze", "body": "The analysis plan and frozen parameters were committed before held-out inference; the runner enforces it." },
-    { "title": "Count retrieval misses as failures", "body": "Every method inherits the retrieval ceiling, which turned out to be the real bottleneck." }
+    {
+      "title": "Preregister, then freeze",
+      "body": "The analysis plan and frozen parameters were committed before held-out inference; the runner enforces it."
+    },
+    {
+      "title": "Count retrieval misses as failures",
+      "body": "Every method inherits the retrieval ceiling, which turned out to be the real bottleneck."
+    }
   ],
   "challenges": [
     "Order sensitivity: shuffling candidates changed the top pick on 11–23% of bugs, so every method averages over two fixed orders."
   ],
   "results": [
-    { "label": "Primary test", "value": "−0.95 pp", "context": "Learned pool minus full-evidence baseline, Top-1 on 210 held-out bugs; 95% repository-cluster bootstrap CI [−4.3, +2.9]. Inconclusive; a pooling gain much above 3 points is unlikely.", "source": "artifacts/validation/heldout_v1/RESULTS.md" },
-    { "label": "Baseline Top-1", "value": "136 / 210", "context": "64.8% overall; 79.1% of the 172 bugs whose faulty function was retrieved.", "source": "paper/MARKETBUGS_PAPER.md" },
-    { "label": "Retrieval recall", "value": "81.9%", "context": "172 of 210 bugs had the gold function among the 20 candidates.", "source": "paper/MARKETBUGS_PAPER.md" }
+    {
+      "label": "Primary test",
+      "value": "−0.95 pp",
+      "context": "Learned pool minus full-evidence baseline, Top-1 on 210 held-out bugs; 95% repository-cluster bootstrap CI [−4.3, +2.9]. Inconclusive; a pooling gain much above 3 points is unlikely.",
+      "source": "artifacts/validation/heldout_v1/RESULTS.md"
+    },
+    {
+      "label": "Baseline Top-1",
+      "value": "136 / 210",
+      "context": "64.8% overall; 79.1% of the 172 bugs whose faulty function was retrieved.",
+      "source": "paper/MARKETBUGS_PAPER.md"
+    },
+    {
+      "label": "Retrieval recall",
+      "value": "81.9%",
+      "context": "172 of 210 bugs had the gold function among the 20 candidates.",
+      "source": "paper/MARKETBUGS_PAPER.md"
+    }
   ],
   "limitations": [
     "Five specialists built from the same small model are not independent enough for pooling to help; the conclusion may not transfer to heterogeneous evidence sources.",
@@ -39,11 +78,27 @@
   ],
   "testEvidence": "Unit tests for schemas, extraction, prompt leakage, the freeze gate and primary-only equivalence; every paper number is read from committed artifacts.",
   "links": [
-    { "label": "Paper", "href": "https://github.com/raunak2007/marketbugs/blob/main/paper/MARKETBUGS_PAPER.md", "kind": "paper" },
-    { "label": "Source on GitHub", "href": "https://github.com/raunak2007/marketbugs", "kind": "repository" }
+    {
+      "label": "Paper",
+      "href": "https://github.com/raunak2007/marketbugs/blob/main/paper/MARKETBUGS_PAPER.md",
+      "kind": "paper"
+    },
+    {
+      "label": "Source on GitHub",
+      "href": "https://github.com/raunak2007/marketbugs",
+      "kind": "repository"
+    }
   ],
   "demo": null,
-  "collaborators": ["Raunak Mondal"],
-  "sources": ["README.md", "paper/MARKETBUGS_PAPER.md"],
-  "review": { "status": "needs-owner", "note": "Repository belongs to a collaborator. Owner must confirm their role and permission to feature it before publication." }
+  "collaborators": [
+    "Raunak Mondal"
+  ],
+  "sources": [
+    "README.md",
+    "paper/MARKETBUGS_PAPER.md"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "Owner confirmed (Dec 2026) the idea and implementation were theirs; cleared for publication."
+  }
 }

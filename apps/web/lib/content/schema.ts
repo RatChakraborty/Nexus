@@ -90,7 +90,7 @@ export const experienceSchema = z
       z.object({
         id: z.string(),
         title: z.string(),
-        kind: z.enum(["hackathon", "research", "award", "talk", "other"]),
+        kind: z.enum(["hackathon", "research", "award", "talk", "paper", "other"]),
         date: yearMonth,
         summary: z.string(),
         projectSlug: slug.optional(),

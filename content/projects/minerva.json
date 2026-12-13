@@ -1,0 +1,95 @@
+{
+  "slug": "minerva",
+  "title": "Minerva",
+  "summary": "A team of small language models that builds full-stack web apps: a manager model plans the work and four LoRA specialists write the database, auth, API and frontend pieces.",
+  "status": "experimental",
+  "statusNote": "Research prototype",
+  "featured": false,
+  "order": 5,
+  "updated": "2026-11",
+  "categories": [
+    "Agents",
+    "Small models",
+    "Code generation",
+    "Evaluation"
+  ],
+  "technologies": [
+    "Python",
+    "Qwen3",
+    "LoRA",
+    "Modal",
+    "vLLM",
+    "FastAPI",
+    "PostgreSQL",
+    "React",
+    "TypeScript"
+  ],
+  "problem": "General-purpose agent loops built on one small model fall apart on whole applications. Can a small manager model that splits a specification into domain tasks, plus specialists trained on one domain each, build working full-stack apps more cheaply than a large commercial model?",
+  "approach": [
+    "A Qwen3-1.7B manager turns a natural-language project brief into a plan of tasks tagged database, auth, network or frontend, with dependencies and the interface symbols each task must provide.",
+    "Four Qwen3-0.6B LoRA adapters on one shared base, each trained only on its own domain, write the code for their tasks.",
+    "A dependency-aware dispatcher runs independent tasks in parallel, level by level.",
+    "A deterministic integrator merges the files, writes the application glue and checks the seams between domains: every endpoint the frontend calls must exist, every table the API queries must be defined, every import must resolve.",
+    "Generated apps are started in a sandbox with a real database and exercised through real API calls and rendered pages, with targeted error-driven repair; every step is written to an append-only trace."
+  ],
+  "architecture": {
+    "text": "Typed contracts (Task, ProjectPlan, Artifact, Deliverable) carry work between stages. The end user gets one Deliverable: a file tree that either passes every integration check or names the check it failed.",
+    "flow": [
+      "Project brief",
+      "Manager plan (1.7B)",
+      "Specialists in parallel (4 × 0.6B LoRA)",
+      "Integrator + seam checks",
+      "Sandboxed run + repair"
+    ]
+  },
+  "contribution": "Team project. Ratul came up with the idea and did the implementation.",
+  "decisions": [
+    {
+      "title": "Specialise by domain, not by step",
+      "body": "Each adapter learns one domain end to end (for example, only auth), so training data from one domain never dilutes another."
+    },
+    {
+      "title": "Deterministic integration",
+      "body": "Merging and cross-domain checks are ordinary code, not a model, so a broken seam is reported precisely instead of guessed at."
+    }
+  ],
+  "challenges": [],
+  "results": [
+    {
+      "label": "Architecture vs agent loop",
+      "value": "0.70 vs 0.24",
+      "context": "Average functional run score on three development projects, specialist layout versus a conventional single-model tool-calling loop, 3 repeats each.",
+      "source": "Owner's résumé (Dec 2026); repository README"
+    },
+    {
+      "label": "Cost per working app",
+      "value": "$0.045 vs $0.156",
+      "context": "Estimated GPU cost for a separately trained small-model team versus Claude Opus at list price, across five benchmark projects.",
+      "source": "Owner's résumé (Dec 2026); repository README"
+    }
+  ],
+  "limitations": [
+    "The repository's own status page says the raw result rows behind the headline comparisons haven't been committed, so they can't be regenerated from the public tree yet.",
+    "Gold training artifacts are templates with the entity name swapped in, which can make specialist training gates look better than the models are (noted in the repository).",
+    "Evaluated on a small number of development projects."
+  ],
+  "testEvidence": "The repository reports 377 passing tests (18 skipped on Linux) at its 2026-11-07 import; not re-run for this site.",
+  "links": [
+    {
+      "label": "Source on GitHub",
+      "href": "https://github.com/AarushRaheja/Minverva",
+      "kind": "repository"
+    }
+  ],
+  "demo": null,
+  "collaborators": [],
+  "sources": [
+    "Owner's résumé (Dec 2026)",
+    "README.md",
+    "docs/STATUS.md"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "Facts from the owner's résumé and the repository. Owner to confirm teammate credits (repository is hosted on a teammate's account)."
+  }
+}

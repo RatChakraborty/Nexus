@@ -19,42 +19,29 @@ These were not decided; the build uses placeholders that are easy to change.
 - [ ] **Which demo is live.** Only the Stochastic Inference Engine simulation (real library, real compute).
 - [ ] **Hosting and compute budget.** See `docs/DEPLOYMENT.md`.
 
-## Profile and background (`content/profile.json`, `content/experience/experience.json`)
+## Updated from the résumé (Dec 2026)
 
-- [ ] Role line ("Engineer and researcher") and summary (written in first person, from the repos)
-- [ ] Interests list
-- [ ] Pronouns: not set. The assistant refers to Ratul by name only until this is filled in.
-- [ ] Location: not set
-- [ ] Education: **empty**. Nothing published until supplied.
-- [ ] Work experience: **empty**
-- [ ] Events: Atlassian Codegeist 2026 (Intent) and Meta Global AI Developer Hackathon 2026 (Nautilus).
-      Confirm names, dates and that no placings/awards should be mentioned.
-- [ ] Skills groups (inferred from code)
+Ratul supplied the résumé and confirmed that the projects were their own idea and implementation; several
+were team projects. Applied:
 
-## Contact and résumé
+- Education (CMU, expected May 2029, coursework, AIME), research position (convex geometry & ML), skills.
+- LinkedIn added. **Email and phone are not published**: say which, if any, should appear on Contact.
+- New projects: Minerva, I.N.S.I.G.H.T., ASL translation benchmark, molecular embeddings paper, Greek
+  linguistic evolution. Private projects say so on the page, and their figures are marked as owner-reported.
+- MarketBugs is now public, credited as a team project whose idea and implementation were Ratul's.
+- Résumé figures added to Nautilus (−59%, Muse 7/9 vs baseline), FrontEndSLM (critique 0/11 → 20/20).
 
-- [ ] Public email (none published; the site never shows an address it wasn't given)
-- [ ] LinkedIn URL
-- [ ] Résumé PDF → put it in `apps/web/public/` and set `profile.resumePdf`. The /resume page currently says
-      the PDF isn't published yet.
+## Still open
 
-## Projects (`content/projects/*.json`)
-
-For each: summary, problem, approach, decisions, results, limitations, status, links.
-
-- [ ] **Stochastic Inference Engine**: "146 tests passing" was measured by running the repo's suite at commit
-      `136977f` (Python 3.13, ~140 s). Confirm framing.
-- [ ] **Nautilus**: personal contribution and teammates aren't stated in the repo.
-- [ ] **Pact**: context (hackathon/course/personal?) and contribution.
-- [ ] **MarketBugs**: **hidden** (`needs-owner`). The repository belongs to collaborator Raunak Mondal.
-      Confirm Ratul's role and that featuring it is OK, then set status to `draft`/`approved`.
-- [ ] **FrontEndSLM**: is this the "multi-agent SLM system" mentioned in the plan? Its results (e.g. build
-      success 7/20 → 20/20) are quoted from the repo's own reports.
-- [ ] **Intent**: status will change after Codegeist judging.
-- [ ] **Assembly Snake**: feature or keep in the archive?
-- [ ] **NEXUS** (this site): update after launch.
-- [ ] Not found publicly, so not included: Dialectic-SLM, Exodus, a tokenization project. Supply repos or
-      write-ups if they should appear.
+- [ ] Résumé PDF to publish: the supplied file is an 8-page project bank with several versions and a phone
+      number, so it isn't published. Send the single version to offer as a download.
+- [ ] Email / phone on the Contact page (neither is shown today).
+- [ ] Teammates to credit by name on team projects (currently only "team project" is said).
+- [ ] Paper venue and link for the molecular embeddings paper.
+- [ ] ASL benchmark: the accuracy figures, if they should be shown.
+- [ ] Intent and NEXUS aren't on the résumé: keep them on the site?
+- [ ] Featured projects and order (currently Stochastic Inference Engine, Nautilus, Pact).
+- [ ] Pronouns (the assistant uses Ratul's name until set).
 
 ## Radio (`content/radio/collection.json`)
 

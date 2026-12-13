@@ -5,10 +5,21 @@
   "status": "experimental",
   "statusNote": "Ongoing experiments · reliability not yet sufficient",
   "featured": false,
-  "order": 5,
+  "order": 6,
   "updated": "2026-11",
-  "categories": ["Small models", "Evaluation", "Front-end generation"],
-  "technologies": ["Python", "Qwen 4B", "Modal", "React", "Playwright", "axe"],
+  "categories": [
+    "Small models",
+    "Evaluation",
+    "Front-end generation"
+  ],
+  "technologies": [
+    "Python",
+    "Qwen 4B",
+    "Modal",
+    "React",
+    "Playwright",
+    "axe"
+  ],
   "problem": "Can small, locally runnable models produce interfaces that build, behave and pass accessibility checks, and can a second small model critique them with evidence rather than taste?",
   "approach": [
     "The Architect generates a single App.tsx against a fixed, trusted build harness; dependencies and styles are supplied, not generated.",
@@ -18,19 +29,48 @@
   ],
   "architecture": {
     "text": "Architect and Critic run sequentially on one GPU per phase on Modal. Generated code is only ever executed inside isolated sandboxes; local tooling parses source but never runs it.",
-    "flow": ["Brief", "Architect (4B)", "Sandboxed build + render", "Measured audit (a11y, focus, overflow)", "Critic (4B multimodal)", "Bounded repair"]
+    "flow": [
+      "Brief",
+      "Architect (4B)",
+      "Sandboxed build + render",
+      "Measured audit (a11y, focus, overflow)",
+      "Critic (4B multimodal)",
+      "Bounded repair"
+    ]
   },
-  "contribution": "Repository owner.",
+  "contribution": "Ratul's project: idea and implementation.",
   "decisions": [
-    { "title": "Generate less, fix more of the harness", "body": "Restricting generation to one file with a fixed build harness raised paired build success from 7/20 to 20/20." },
-    { "title": "Keep protocols separate", "body": "Later audits and repairs are reported separately from the frozen paired comparison instead of being mixed into it." }
+    {
+      "title": "Generate less, fix more of the harness",
+      "body": "Restricting generation to one file with a fixed build harness raised paired build success from 7/20 to 20/20."
+    },
+    {
+      "title": "Keep protocols separate",
+      "body": "Later audits and repairs are reported separately from the frozen paired comparison instead of being mixed into it."
+    }
   ],
   "challenges": [
     "Combined reliability remains low: a Critic can produce valid schemas with complete evidence and still miss a contradiction."
   ],
   "results": [
-    { "label": "Paired comparison: builds", "value": "7/20 → 20/20", "context": "Frozen paired baseline v1 vs v2; Critic schema validity rose from 0/11 to 20/20 and all original engineering gates from 5/20 to 7/20.", "source": "reports/pilot-baseline-v2-comparison.md" },
-    { "label": "Prospective evaluation", "value": "1/10 → 4/10", "context": "Ten unused briefs passing the combined audit initially and after up to three repairs. Reliability remains insufficient.", "source": "reports/prospective-reliability-v1.md" }
+    {
+      "label": "Paired comparison: builds",
+      "value": "7/20 → 20/20",
+      "context": "Frozen paired baseline v1 vs v2; Critic schema validity rose from 0/11 to 20/20 and all original engineering gates from 5/20 to 7/20.",
+      "source": "reports/pilot-baseline-v2-comparison.md"
+    },
+    {
+      "label": "Paired comparison: critique validity",
+      "value": "0/11 → 20/20",
+      "context": "Structurally valid Design Critic outputs before and after constrained output generation and deterministic evaluation contracts, in the paired development comparison.",
+      "source": "Owner's résumé (Dec 2026)"
+    },
+    {
+      "label": "Prospective evaluation",
+      "value": "1/10 → 4/10",
+      "context": "Ten unused briefs passing the combined audit initially and after up to three repairs. Reliability remains insufficient.",
+      "source": "reports/prospective-reliability-v1.md"
+    }
   ],
   "limitations": [
     "No fine-tuning has been performed.",
@@ -38,10 +78,20 @@
   ],
   "testEvidence": "pytest suite and CI workflow in the repository; harness validation report committed under reports/.",
   "links": [
-    { "label": "Source on GitHub", "href": "https://github.com/RatChakraborty/FrontEndSLM", "kind": "repository" }
+    {
+      "label": "Source on GitHub",
+      "href": "https://github.com/RatChakraborty/FrontEndSLM",
+      "kind": "repository"
+    }
   ],
   "demo": null,
   "collaborators": [],
-  "sources": ["README.md", "reports/"],
-  "review": { "status": "draft", "note": "Owner to confirm whether this is the 'Multi-Agent SLM system' from the plan." }
+  "sources": [
+    "README.md",
+    "reports/"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "Facts confirmed by the owner's résumé; case-study prose drafted from the repository."
+  }
 }

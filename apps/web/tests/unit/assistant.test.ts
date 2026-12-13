@@ -38,9 +38,10 @@ describe("local responder", () => {
     expect(r.reply).toMatch(/approved material|haven't been published/);
     expect(r.reply).not.toMatch(/\d\.\d/);
   });
-  it("never claims education or employment that is not in the registry", () => {
+  it("answers background questions only from the registry", () => {
     const r = ask("Where did he study and work?");
-    expect(r.reply).toMatch(/haven't been published/);
+    expect(r.reply).toContain("Carnegie Mellon");
+    expect(r.reply).toMatch(/No industry employment is listed/);
   });
   it("opens the demo without running it", () => {
     const r = ask("Can I run the simulation?");
@@ -75,7 +76,8 @@ describe("prompt grounding", () => {
     const k = buildKnowledge();
     expect(k).toContain("[source:stochastic-inference-engine]");
     expect(k).toContain("[source:pact]");
-    expect(k).not.toContain("[source:marketbugs]"); // needs owner permission first
+    expect(k).toContain("[source:minerva]");
+    expect(k).not.toMatch(/\(408\)|498-3371/); // phone number is never published
     expect(k).not.toMatch(/Owner to|owner must|needs-owner/i);
   });
   it("is deterministic so it can be cached", () => {

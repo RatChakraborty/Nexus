@@ -5,10 +5,22 @@
   "status": "in-progress",
   "statusNote": "Pre-release",
   "featured": false,
-  "order": 8,
+  "order": 13,
   "updated": "2026-12",
-  "categories": ["Web", "Interaction design", "Agents"],
-  "technologies": ["Next.js", "React", "TypeScript", "Zod", "Claude", "Web Speech API", "FastAPI"],
+  "categories": [
+    "Web",
+    "Interaction design",
+    "Agents"
+  ],
+  "technologies": [
+    "Next.js",
+    "React",
+    "TypeScript",
+    "Zod",
+    "Claude",
+    "Web Speech API",
+    "FastAPI"
+  ],
   "problem": "A portfolio should work for a recruiter in thirty seconds with every AI feature switched off, and still offer a genuinely useful conversation to anyone who wants one.",
   "approach": [
     "One validated content registry feeds both the pages and the assistant, so the assistant cannot cite anything the site does not publish.",
@@ -18,21 +30,41 @@
   ],
   "architecture": {
     "text": "Next.js App Router renders all public content statically. Browser-only voice and avatar code is lazy-loaded. A server route grounds a language model in the registry and returns a reply plus validated actions; with no model configured, a local retrieval responder answers from the same registry.",
-    "flow": ["Content registry (Zod-validated)", "Static pages", "Assistant route (grounded context)", "Typed action validation", "Companion UI + robot state"]
+    "flow": [
+      "Content registry (Zod-validated)",
+      "Static pages",
+      "Assistant route (grounded context)",
+      "Typed action validation",
+      "Companion UI + robot state"
+    ]
   },
   "contribution": "Owner and designer; implementation assisted by an AI coding agent.",
   "decisions": [
-    { "title": "Work first", "body": "The robot is a guide, not the subject. No page requires speaking, signing in or waiting for animation." }
+    {
+      "title": "Work first",
+      "body": "The robot is a guide, not the subject. No page requires speaking, signing in or waiting for animation."
+    }
   ],
   "challenges": [],
   "results": [],
-  "limitations": ["Pre-release. Voice uses the browser's built-in speech services where available; a realtime speech provider is not yet selected."],
+  "limitations": [
+    "Pre-release. Voice uses the browser's built-in speech services where available; a realtime speech provider is not yet selected."
+  ],
   "testEvidence": "Vitest unit tests for content validation, action validation and the local responder; Playwright end-to-end tests; pytest for the simulation service.",
   "links": [
-    { "label": "Source on GitHub", "href": "https://github.com/RatChakraborty/Nexus", "kind": "repository" }
+    {
+      "label": "Source on GitHub",
+      "href": "https://github.com/RatChakraborty/Nexus",
+      "kind": "repository"
+    }
   ],
   "demo": null,
   "collaborators": [],
-  "sources": ["NEXUS_DEVELOPMENT_PLAN.md"],
-  "review": { "status": "draft", "note": "Update after release." }
+  "sources": [
+    "NEXUS_DEVELOPMENT_PLAN.md"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "Update after release."
+  }
 }

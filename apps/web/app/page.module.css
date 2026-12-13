@@ -93,3 +93,10 @@
     display: none !important;
   }
 }
+
+/* Bullets inside an entry are plain list items, not separate entries. */
+.entries li li {
+  padding: 0;
+  border: 0;
+  margin-block: 0.35rem;
+}

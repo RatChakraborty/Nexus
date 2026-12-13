@@ -1,0 +1,72 @@
+{
+  "slug": "insight",
+  "title": "I.N.S.I.G.H.T.",
+  "summary": "An edge-computed navigation headset for visually impaired people in cities, combining a custom CNN, YOLOv3 and LiDAR/ultrasonic sensing, with spoken guidance from a fine-tuned LLaMA model.",
+  "status": "completed",
+  "statusNote": "Prototype · Top 100 worldwide, Blue Ocean Student Entrepreneur Competition",
+  "featured": false,
+  "order": 7,
+  "updated": "2025-11",
+  "categories": [
+    "Assistive technology",
+    "Computer vision",
+    "Hardware",
+    "Entrepreneurship"
+  ],
+  "technologies": [
+    "TensorFlow",
+    "Keras",
+    "YOLOv3",
+    "LiDAR",
+    "Ultrasonic sensors",
+    "LLaMA",
+    "Unsloth (QLoRA)"
+  ],
+  "problem": "Visually impaired people navigating busy urban streets need warnings about obstacles early enough to act on, delivered in a form they can use while walking.",
+  "approach": [
+    "Fused a custom 5-block TensorFlow/Keras CNN and a fine-tuned YOLOv3 detector with LiDAR and ultrasonic telemetry, running on the headset itself (edge computing).",
+    "Trained the CNN with the Adam optimiser and binary cross-entropy over spatial datasets, and evaluated its real-time trajectory predictions.",
+    "Fine-tuned a LLaMA model with Unsloth (QLoRA) to turn target velocity and spatial telemetry into short, low-latency spoken guidance."
+  ],
+  "architecture": {
+    "text": "Perception and sensing run on the device; the language model converts what the sensors see into conversational audio cues.",
+    "flow": [
+      "Camera + LiDAR + ultrasonic",
+      "CNN + YOLOv3 perception",
+      "Trajectory prediction",
+      "Fine-tuned LLaMA guidance",
+      "Audio to the wearer"
+    ]
+  },
+  "contribution": "Led a 7-person cross-functional team (hardware, software and marketing) and was lead developer. Pitched the prototype to venture capitalists and professors.",
+  "decisions": [],
+  "challenges": [],
+  "results": [
+    {
+      "label": "Blue Ocean Student Entrepreneur Competition",
+      "value": "Top 100 (top 1%)",
+      "context": "Worldwide ranking of the team's entry.",
+      "source": "Owner's résumé (Dec 2026)"
+    },
+    {
+      "label": "Obstacle evasion accuracy",
+      "value": "95%",
+      "context": "Real-time trajectory predictions evaluated over the team's spatial datasets; evaluation data is private.",
+      "source": "Owner's résumé (Dec 2026)"
+    }
+  ],
+  "limitations": [
+    "Private project: there is no public repository, so the results on this page are as reported by Ratul and can't be checked from this site."
+  ],
+  "testEvidence": null,
+  "links": [],
+  "demo": null,
+  "collaborators": [],
+  "sources": [
+    "Owner's résumé (Dec 2026)"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "From the owner's résumé only. Private project, no public repository by choice."
+  }
+}

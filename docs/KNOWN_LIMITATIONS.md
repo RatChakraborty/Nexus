@@ -4,7 +4,7 @@ Verified locally (not on Vercel): production build, all pages, the local assista
 demo against the real library. Not verified: the Claude model path (no API key was available), voice in real
 browsers with a real microphone, and any Vercel deployment.
 
-- **Content is unapproved.** See `CONTENT_REVIEW.md`. Education, experience, email, LinkedIn and résumé PDF are absent.
+- **Content**: facts now come from the owner's résumé; open items (PDF, email, teammate credits) are in `CONTENT_REVIEW.md`.
 - **Radio and Screening Room are empty** until Spotify links and a Letterboxd username are supplied.
 - **Model path untested end to end.** Unit tests cover the mapping from model output to validated actions; the
   request itself has only been exercised without a key.

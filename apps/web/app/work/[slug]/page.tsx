@@ -131,7 +131,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
             <section id="architecture" className={styles.section}>
               <h2>Architecture &amp; data flow</h2>
               <p>{p.architecture.text}</p>
-              <FlowDiagram steps={p.architecture.flow} label={`${p.title}: stages in order, as documented in the repository.`} />
+              <FlowDiagram steps={p.architecture.flow} label={`${p.title}: stages in order${p.links.some((l) => l.kind === "repository") ? ", as documented in the repository" : ""}.`} />
             </section>
           ) : null}
 

@@ -16,6 +16,11 @@ import p5 from "@content/projects/frontendslm.json";
 import p6 from "@content/projects/intent.json";
 import p7 from "@content/projects/assembly-snake.json";
 import p8 from "@content/projects/nexus.json";
+import p9 from "@content/projects/minerva.json";
+import p10 from "@content/projects/insight.json";
+import p11 from "@content/projects/asl-translation-benchmark.json";
+import p12 from "@content/projects/molecular-embeddings.json";
+import p13 from "@content/projects/greek-linguistic-evolution.json";
 import {
   experienceSchema,
   filmsSchema,
@@ -29,7 +34,7 @@ import {
   type Radio,
 } from "./schema";
 
-export const RAW_PROJECTS: unknown[] = [p1, p2, p3, p4, p5, p6, p7, p8];
+export const RAW_PROJECTS: unknown[] = [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13];
 
 function parse<T>(label: string, schema: { safeParse: (v: unknown) => { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } } }, value: unknown): T {
   const result = schema.safeParse(value);

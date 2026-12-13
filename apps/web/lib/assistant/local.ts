@@ -13,10 +13,15 @@ const ALIASES: Record<string, string[]> = {
   "stochastic-inference-engine": ["stochastic", "simulation", "simulate", "monte carlo", "gbm", "brownian", "merton", "jump", "sde", "calibration", "mcmc", "quant", "finance", "inference engine", "demo"],
   nautilus: ["nautilus", "robot", "robotics", "underwater", "auv", "vehicle", "controller", "muse", "meta hackathon", "fault"],
   pact: ["pact", "commerce", "negotiat", "paypal", "payment", "contract", "agreement", "buyer", "seller"],
-  marketbugs: ["marketbugs", "market bugs", "bug", "debug", "fault localization", "localisation", "gemma", "preregist", "null result", "paper"],
+  marketbugs: ["marketbugs", "market bugs", "bug", "debug", "fault localization", "localisation", "gemma", "preregist", "null result"],
   frontendslm: ["frontendslm", "front end slm", "frontend", "ui architect", "design critic", "qwen", "slm", "small model", "small language model", "language model", "interface generation"],
   intent: ["intent", "jira", "forge", "codegeist", "atlassian", "spec", "claude code"],
   "assembly-snake": ["assembly", "snake", "game", "emulator"],
+  minerva: ["minerva", "minverva", "multi-agent", "multi agent", "manager model", "specialist", "lora", "full-stack", "full stack", "software engineering system"],
+  insight: ["insight", "i n s i g h t", "headset", "visually impaired", "blind", "assistive", "navigation", "yolo", "lidar", "blue ocean", "entrepreneur"],
+  "asl-translation-benchmark": ["asl", "sign language", "prosthe", "sccur", "gesture"],
+  "molecular-embeddings": ["molecul", "chemi", "smiles", "simclr", "published", "publication", "paper"],
+  "greek-linguistic-evolution": ["greek", "linguistic", "language evolution", "word2vec", "corpus"],
   nexus: ["nexus", "this site", "this website", "website", "built you", "how do you work", "how were you"],
 };
 
@@ -155,14 +160,27 @@ export function localRespond(req: ChatRequest): ChatResponse {
     return reply(describe(target), [target.slug], [{ type: "open_project", slug: target.slug }]);
   }
 
+  // Personal details that are never published: say so instead of guessing.
+  if (/\b(gpa|grades?|salary|paid|pay|age|how old|birthday|phone|number|address|ssn)\b/.test(q) && !target) {
+    return reply(
+      `That isn't in the approved material, so I won't guess. I can cover ${profile.shortName}'s projects, research and education, or show you how to get in touch.`,
+      [],
+    );
+  }
   if (has(q, ["hackathon", "competition", "codegeist", "award", "prize"])) {
     if (!experience.events.length) return reply("No events or competitions have been published on this site yet.", ["experience"]);
     const list = experience.events.map((e) => `${e.title} (${formatMonth(e.date)}): ${e.summary}`).join(" ");
     return reply(list, ["experience"], [{ type: "navigate", route: "/about" }]);
   }
-  if (has(q, ["about", "who is", "who's", "background", "education", "study", "studied", "university", "college", "school", "experience", "skills", "worked", "work history", "compan", "employ", "job", "internship"])) {
-    const edu = experience.education.length || experience.experience.length ? "" : " Education and work history haven't been published on this site yet, so I can't answer questions about them.";
-    return reply(`${profile.name}: ${profile.role}. In ${profile.shortName}'s own words: “${profile.summary}”${edu}`, ["profile", "experience"], [{ type: "navigate", route: "/about" }]);
+  if (has(q, ["about him", "about ratul", "about them", "who is", "who's", "background", "education", "study", "studied", "university", "college", "school", "degree", "major", "carnegie", "cmu", "research", "advisor", "experience", "skills", "worked", "work history", "compan", "employ", "job", "internship"])) {
+    const edu = experience.education.map((e) => `${e.degree} at ${e.institution} (${e.period.toLowerCase()})`).join("; ");
+    const roles = experience.experience.map((e) => `${e.title} at ${e.organization}, ${e.period}`).join("; ");
+    const parts = [`${profile.name}: ${profile.role}.`];
+    if (edu) parts.push(`Education: ${edu}.`);
+    if (roles) parts.push(`Research: ${roles}.`);
+    if (!edu && !roles) parts.push("Education and work history haven't been published on this site yet, so I can't answer questions about them.");
+    else parts.push("No industry employment is listed beyond that.");
+    return reply(parts.join(" "), ["profile", "experience"], [{ type: "navigate", route: "/about" }]);
   }
   if (has(q, ["project", "work", "portfolio", "built", "show me", "best", "featured", "machine learning", " ml", " ai", "research"])) {
     return reply(

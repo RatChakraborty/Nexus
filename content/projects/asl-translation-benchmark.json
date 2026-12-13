@@ -1,0 +1,63 @@
+{
+  "slug": "asl-translation-benchmark",
+  "title": "Benchmarking models for real-time ASL translation",
+  "summary": "A benchmark of five neural architectures for translating isolated American Sign Language gestures into control sequences for prosthetics, presented at SCCUR 2025.",
+  "status": "completed",
+  "statusNote": "Research project · presented at SCCUR 2025",
+  "featured": false,
+  "order": 8,
+  "updated": "2025-06",
+  "categories": [
+    "Research",
+    "Machine learning",
+    "Biomedical"
+  ],
+  "technologies": [
+    "Python",
+    "Neural networks",
+    "SNN-CNN hybrid",
+    "Cross-validation"
+  ],
+  "problem": "Which model architectures can translate isolated sign-language gestures quickly and accurately enough to drive prosthetic control?",
+  "approach": [
+    "Built a pipeline on the Google Isolated Sign Language Recognition dataset that maps isolated ASL gestures to prosthetic control sequences.",
+    "Preprocessed 83,000 video sequences across 250 signs into normalised landmark embeddings for lips, hands and pose.",
+    "Trained and evaluated five distinct architectures, with four cross-validation runs per model."
+  ],
+  "architecture": {
+    "text": "Video is reduced to landmark embeddings before any model sees it, so all five architectures are compared on the same inputs.",
+    "flow": [
+      "Sign videos",
+      "Landmark embeddings (lips, hands, pose)",
+      "Five architectures",
+      "4-fold cross-validation",
+      "Control sequence"
+    ]
+  },
+  "contribution": "Ratul's project: idea and implementation.",
+  "decisions": [],
+  "challenges": [],
+  "results": [
+    {
+      "label": "Best architecture",
+      "value": "SNN-CNN hybrid",
+      "context": "Highest validation accuracy of the five architectures across four cross-validation runs each.",
+      "source": "Owner's résumé (Dec 2026)"
+    }
+  ],
+  "limitations": [
+    "Private project: there is no public repository, so the results on this page are as reported by Ratul and can't be checked from this site.",
+    "Covers isolated signs, not continuous signing."
+  ],
+  "testEvidence": null,
+  "links": [],
+  "demo": null,
+  "collaborators": [],
+  "sources": [
+    "Owner's résumé (Dec 2026)"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "From the owner's résumé only. Owner may add the accuracy figures and a poster or abstract link."
+  }
+}

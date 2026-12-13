@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { experience, featuredProjects, profile } from "@/lib/content/registry";
+import { archiveProjects, experience, featuredProjects, profile } from "@/lib/content/registry";
 import styles from "../page.module.css";
 
 export const metadata: Metadata = { title: "Résumé", description: `Résumé summary for ${profile.name}.`, alternates: { canonical: "/resume" } };
@@ -43,6 +43,20 @@ export default function Resume() {
         </ul>
       </section>
 
+      <section className={styles.grid} aria-labelledby="r-more">
+        <h2 id="r-more">More projects</h2>
+        <ul className={styles.entries}>
+          {archiveProjects.map((p) => (
+            <li key={p.slug}>
+              <p className={styles.entryTitle}>
+                <Link href={`/work/${p.slug}`}>{p.title}</Link>
+              </p>
+              <p className={styles.entryMeta}>{p.statusNote ?? p.technologies.slice(0, 4).join(" · ")}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {experience.experience.length ? (
         <section className={styles.grid} aria-labelledby="r-exp">
           <h2 id="r-exp">Experience</h2>
@@ -53,6 +67,11 @@ export default function Resume() {
                   {e.title}, {e.organization}
                 </p>
                 <p className={styles.entryMeta}>{e.period}</p>
+                <ul>
+                  {e.highlights.map((h) => (
+                    <li key={h}>{h}</li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>
@@ -69,6 +88,9 @@ export default function Resume() {
                 <p className={styles.entryMeta}>
                   {e.degree} · {e.period}
                 </p>
+                {e.notes.map((n) => (
+                  <p key={n}>{n}</p>
+                ))}
               </li>
             ))}
           </ul>

@@ -41,7 +41,7 @@ export default function About() {
           ) : (
             <p className={styles.pending}>Work history will appear here once the résumé is published.</p>
           )}
-          <ul className={styles.entries} aria-label="Hackathons and events">
+          <ul className={styles.entries} aria-label="Hackathons, papers and events">
             {experience.events.map((e) => {
               const p = e.projectSlug ? getProject(e.projectSlug) : undefined;
               return (
@@ -70,6 +70,9 @@ export default function About() {
                 <p className={styles.entryMeta}>
                   {e.degree} · {e.period}
                 </p>
+                {e.notes.map((n) => (
+                  <p key={n}>{n}</p>
+                ))}
               </li>
             ))}
           </ul>
