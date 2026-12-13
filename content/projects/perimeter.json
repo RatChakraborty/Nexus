@@ -1,0 +1,76 @@
+{
+  "slug": "perimeter",
+  "title": "Perimeter",
+  "summary": "An agentic security start-up. Small game-theoretic RL micro-agents sit between an AI agent and the tools it calls, inspect every step, and stop unsafe actions before they execute.",
+  "status": "in-progress",
+  "statusNote": "Start-up · pre-seed · supported by CMU's Foundry program",
+  "featured": false,
+  "order": 4,
+  "updated": "2026-11",
+  "categories": [
+    "Start-up",
+    "AI security",
+    "Agents",
+    "Reinforcement learning"
+  ],
+  "technologies": [
+    "Reinforcement learning",
+    "Game theory",
+    "Small language models"
+  ],
+  "problem": "Frontier agents plan across systems, call real tools and adapt after failure. Static defenses check inputs, apply fixed rules and react after execution, so they can't keep up with an agent that keeps learning.",
+  "approach": [
+    "Perimeter sits between an AI agent and the tools, APIs and databases it uses, and inspects every step before it executes.",
+    "Game-theoretic RL micro-agents learn adversarial behaviour instead of applying fixed rules.",
+    "Safe actions pass through untouched; out-of-scope actions are blocked and logged locally.",
+    "Blocked attempts are fed back to the agent (for example, “exporting customer data is not allowed, do not retry”), so its next plan completes the task without the risky step.",
+    "It runs inside the customer's environment using small models rather than a second frontier model, so no customer data leaves the perimeter."
+  ],
+  "architecture": {
+    "text": "An enforcement layer between the agent and the outside world, with a feedback loop back to the agent.",
+    "flow": [
+      "AI agent (frontier model)",
+      "Perimeter: local enforcement runtime",
+      "Allowed: tools, APIs, databases",
+      "Blocked: logged locally + feedback to the agent"
+    ]
+  },
+  "contribution": "Co-founder.",
+  "decisions": [
+    {
+      "title": "Small and local",
+      "body": "Micro-agents built on small models run inside the customer's environment, which keeps inspection fast and keeps data private, including for air-gapped customers."
+    },
+    {
+      "title": "Block before execution",
+      "body": "Inspection happens at the moment an action would execute, not after the fact."
+    }
+  ],
+  "challenges": [],
+  "results": [],
+  "limitations": [
+    "Early stage: the game-theoretic RL micro-agent is built and the local enforcement runtime is in development. There is no public code or benchmark yet."
+  ],
+  "testEvidence": null,
+  "links": [
+    {
+      "label": "Pitch deck (PDF)",
+      "href": "/perimeter/perimeter-pitch-deck.pdf",
+      "kind": "deck"
+    }
+  ],
+  "demo": null,
+  "collaborators": [
+    "Rauf Heydarli",
+    "Davide Forni",
+    "Matteo Iandimarino"
+  ],
+  "sources": [
+    "Perimeter pitch deck (Nov 2026)",
+    "Owner (Dec 2026)"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "From the owner's message and the pitch deck. Owner to confirm the Foundry wording, start date and whether to feature it."
+  }
+}

@@ -2,7 +2,7 @@
  * Builds the approved, public knowledge the assistant may use. Everything here
  * comes from the validated content registry; nothing else reaches the model.
  */
-import { experience, films, profile, projects, radio, STATUS_LABEL, formatMonth } from "@/lib/content/registry";
+import { experience, films, profile, projects, radio, resumes, STATUS_LABEL, formatMonth } from "@/lib/content/registry";
 import type { Source } from "./types";
 
 export function projectHref(slug: string) {
@@ -40,7 +40,7 @@ function bullet(items: string[]) {
 export function buildKnowledge(): string {
   const parts: string[] = [];
   parts.push(
-    `[source:profile]\nName: ${profile.name}\nRole: ${profile.role}\nSummary: ${profile.summary}\nInterests: ${profile.interests.join(", ")}\nPublic links: ${profile.links.map((l) => `${l.label} ${l.href}`).join("; ")}`,
+    `[source:profile]\nName: ${profile.name}\nRole: ${profile.role}\nSummary: ${profile.summary}\n${profile.current ? `Currently: ${profile.current.text}\n` : ""}Interests: ${profile.interests.join(", ")}\nPublic links: ${profile.links.map((l) => `${l.label} ${l.href}`).join("; ")}`,
   );
   const exp = experience;
   parts.push(
@@ -49,7 +49,10 @@ export function buildKnowledge(): string {
       `Events:\n${bullet(exp.events.map((e) => `${e.title} (${formatMonth(e.date)}): ${e.summary}`))}\n` +
       `Skills:\n${bullet(exp.skills.map((s) => `${s.group}: ${s.items.join(", ")}`))}`,
   );
-  parts.push(`[source:resume]\nA résumé page exists at /resume. ${profile.resumePdf ? "A PDF is available." : "The downloadable PDF has not been published yet."}`);
+  parts.push(
+    `[source:resume]\nThe résumé comes in versions for different roles, each at /resume/<track>: ${resumes.tracks.map((t) => `${t.id} (${t.label}: ${t.blurb})`).join("; ")}. ` +
+      "There is no downloadable résumé file; Ratul shares role-specific versions directly.",
+  );
   for (const p of projects) {
     const lines = [
       `[source:${p.slug}] ${p.title}`,

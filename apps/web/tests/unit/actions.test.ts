@@ -17,6 +17,10 @@ describe("validateAction", () => {
     expect(validateAction(env("abc123", { type: "navigate", route: "/work", extra: 1 }), ctx).ok).toBe(false);
     expect(validateAction(env("x", { type: "open_resume" }), ctx).ok).toBe(false); // id too short
   });
+  it("accepts known résumé tracks only", () => {
+    expect(validateAction(env("abc123", { type: "open_resume", track: "research" }), ctx).ok).toBe(true);
+    expect(validateAction(env("abc123", { type: "open_resume", track: "marketing" }), ctx).ok).toBe(false);
+  });
   it("rejects highlight outside a project page and demo actions without the demo", () => {
     expect(validateAction(env("abc123", { type: "highlight_section", section: "results" }), ctx).ok).toBe(false);
     expect(validateAction(env("abc123", { type: "run_demo", demo: "stochastic-simulation" }), ctx).ok).toBe(false);
@@ -47,6 +51,12 @@ describe("dispatchActions", () => {
     expect(push).toHaveBeenCalledWith("/work/stochastic-inference-engine");
     expect(results.every((r) => r.ok)).toBe(true);
     expect(useNexus.getState().demoConfig).toEqual({ model: "merton" });
+  });
+
+  it("opens a role-specific résumé", () => {
+    const push = vi.fn();
+    dispatchActions([env("e00001", { type: "open_resume", track: "swe" })], { router: { push }, pathname: "/", navSeqAtRequest: 0 });
+    expect(push).toHaveBeenCalledWith("/resume/swe");
   });
 
   it("cancels navigation when the visitor navigated after asking", () => {

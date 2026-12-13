@@ -29,6 +29,8 @@ describe("local responder", () => {
   });
   it("routes resume, contact, radio and films", () => {
     expect(types(ask("Can I see the resume?"))).toEqual(["open_resume"]);
+    expect(ask("Show me the machine learning resume").actions[0].action).toEqual({ type: "open_resume", track: "ml" });
+    expect(ask("resume for a software engineering role").actions[0].action).toEqual({ type: "open_resume", track: "swe" });
     expect(types(ask("how do I contact him"))).toEqual(["show_contact"]);
     expect(types(ask("what music do you like"))).toEqual(["open_radio"]);
     expect(types(ask("favourite films?"))).toEqual(["open_screening_room"]);
@@ -51,7 +53,7 @@ describe("local responder", () => {
 });
 
 describe("model output mapping", () => {
-  const blank = { route: null, slug: null, section: null, params: null };
+  const blank = { route: null, slug: null, track: null, section: null, params: null };
   it("keeps valid actions and drops invalid ones", () => {
     const env = toEnvelopes(
       [
@@ -64,6 +66,10 @@ describe("model output mapping", () => {
     );
     expect(env.map((e) => e.action.type)).toEqual(["open_project", "configure_demo"]);
     expect(env[1].action).toEqual({ type: "configure_demo", demo: "stochastic-simulation", params: { model: "merton", mu: 0.1 } });
+  });
+  it("passes a résumé track through and drops unknown ones", () => {
+    const env = toEnvelopes([{ ...blank, type: "open_resume", track: "ml" }, { ...blank, type: "open_resume" }], "r2");
+    expect(env.map((e) => e.action)).toEqual([{ type: "open_resume", track: "ml" }, { type: "open_resume" }]);
   });
   it("caps the number of actions per reply", () => {
     const many = Array.from({ length: 10 }, () => ({ ...blank, type: "open_resume" as const }));

@@ -55,7 +55,7 @@ export function dispatchActions(envelopes: unknown[], opts: { router: Navigator;
         break;
       }
       case "open_resume":
-        nav("/resume", "opened résumé");
+        nav(action.track ? `/resume/${action.track}` : "/resume", action.track ? `opened the ${action.track} résumé` : "opened résumé");
         break;
       case "open_radio":
         nav("/radio", "opened radio (no audio started)");

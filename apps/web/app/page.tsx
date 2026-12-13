@@ -16,6 +16,11 @@ export default function Home() {
             {profile.name}
           </h1>
           <p className="lede">{profile.summary}</p>
+          {profile.current ? (
+            <p className={styles.current}>
+              <Link href={profile.current.href}>{profile.current.text}</Link>
+            </p>
+          ) : null}
           <div className={styles.actions}>
             <Link href="/work" className="btn btn-primary">
               Explore work <span aria-hidden>→</span>

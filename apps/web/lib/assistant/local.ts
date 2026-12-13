@@ -3,7 +3,7 @@
  * Used when no language model is configured or the model is unavailable. It never
  * generates facts; every sentence is assembled from approved records.
  */
-import { experience, featuredProjects, films, formatMonth, getProject, profile, projects, radio, STATUS_LABEL } from "@/lib/content/registry";
+import { experience, featuredProjects, films, formatMonth, getProject, resumes, profile, projects, radio, STATUS_LABEL } from "@/lib/content/registry";
 import type { Project } from "@/lib/content/schema";
 import type { Action, ActionEnvelope } from "@/lib/actions/schema";
 import { resolveSources } from "./knowledge";
@@ -22,6 +22,7 @@ const ALIASES: Record<string, string[]> = {
   "asl-translation-benchmark": ["asl", "sign language", "prosthe", "sccur", "gesture"],
   "molecular-embeddings": ["molecul", "chemi", "smiles", "simclr", "published", "publication", "paper"],
   "greek-linguistic-evolution": ["greek", "linguistic", "language evolution", "word2vec", "corpus"],
+  perimeter: ["perimeter", "start-up", "startup", "start up", "company", "founder", "foundry", "agentic security", "ai security", "pitch deck", "deck", "investor"],
   nexus: ["nexus", "this site", "this website", "website", "built you", "how do you work", "how were you"],
 };
 
@@ -97,11 +98,22 @@ export function localRespond(req: ChatRequest): ChatResponse {
     );
   }
 
-  if (has(q, ["resume", "résumé", " cv", "curriculum"]) || q.trim() === "cv") {
+  if (has(q, ["resume", "r sum", " cv", "curriculum"]) || q.trim() === "cv") {
+    const track = has(q, ["swe", "software", "engineer", "full stack", "full-stack", "backend", "frontend"])
+      ? "swe"
+      : has(q, [" ml", "machine learning", " ai ", "ai role", "data scien"])
+        ? "ml"
+        : has(q, ["research", "phd", "lab"])
+          ? "research"
+          : undefined;
+    const t = track ? resumes.tracks.find((x) => x.id === track) : undefined;
+    const versions = resumes.tracks.map((x) => x.label.toLowerCase()).join(", ");
     return reply(
-      profile.resumePdf ? "Opening the résumé. There's an HTML summary and a PDF to download." : "Opening the résumé page. The downloadable PDF hasn't been published yet, but the page summarises what is public.",
+      t
+        ? `Opening the ${t.label.toLowerCase()} version of the résumé. There are also ${versions} versions; switch between them at the top of the page.`
+        : `Opening the résumé. ${profile.shortName} keeps a version for each kind of role (${versions}); pick one at the top of the page.`,
       ["resume"],
-      [{ type: "open_resume" }],
+      [t ? { type: "open_resume", track: t.id } : { type: "open_resume" }],
     );
   }
   if (has(q, ["contact", "email", "reach", "get in touch", "linkedin", "hire"])) {
@@ -160,6 +172,14 @@ export function localRespond(req: ChatRequest): ChatResponse {
     return reply(describe(target), [target.slug], [{ type: "open_project", slug: target.slug }]);
   }
 
+  if (profile.current && has(q, ["right now", "currently", "these days", "at the moment", "working on now", "up to"])) {
+    const slug = profile.current.href.startsWith("/work/") ? profile.current.href.slice(6) : undefined;
+    return reply(
+      profile.current.text.replace(/^Currently /, `${profile.shortName} is currently `),
+      slug ? [slug] : ["profile"],
+      slug ? [{ type: "open_project", slug }] : [],
+    );
+  }
   // Personal details that are never published: say so instead of guessing.
   if (/\b(gpa|grades?|salary|paid|pay|age|how old|birthday|phone|number|address|ssn)\b/.test(q) && !target) {
     return reply(

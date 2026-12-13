@@ -13,6 +13,16 @@
   ],
   "experience": [
     {
+      "id": "perimeter",
+      "organization": "Perimeter",
+      "title": "Co-founder",
+      "period": "Current",
+      "highlights": [
+        "Agentic security start-up supported by Carnegie Mellon's Foundry program (one of the top seven start-ups at CMU).",
+        "Building game-theoretic RL micro-agents that inspect every step an autonomous agent takes and stop unsafe ones before they execute, running locally so no customer data leaves the customer's environment."
+      ]
+    },
+    {
       "id": "cmu-math-research",
       "organization": "Carnegie Mellon University, Department of Mathematical Sciences",
       "title": "Undergraduate Researcher in Convex Geometry & ML (advisor: Prof. Konstantin Tikhomirov)",

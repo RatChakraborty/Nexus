@@ -15,6 +15,10 @@
     "Film"
   ],
   "location": "Pittsburgh, PA",
+  "current": {
+    "text": "Currently co-founding Perimeter, an agentic security start-up supported by CMU's Foundry program (one of the top seven start-ups at CMU).",
+    "href": "/work/perimeter"
+  },
   "links": [
     {
       "label": "GitHub",

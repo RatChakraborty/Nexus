@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { RESUME_TRACKS } from "./resume-tracks";
 
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug must be kebab-case");
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "expected YYYY-MM");
@@ -9,10 +10,12 @@ export const reviewSchema = z.object({
   note: z.string(),
 });
 
+// External links must be HTTPS; files hosted on this site use a root-relative path.
+const sitePath = z.string().regex(/^\/[\w./-]+$/, "expected an https URL or a /path on this site");
 export const linkSchema = z.object({
   label: z.string().min(1),
-  href: httpsUrl,
-  kind: z.enum(["repository", "demo", "paper", "docs", "github", "linkedin", "email", "other"]),
+  href: z.union([httpsUrl, sitePath]),
+  kind: z.enum(["repository", "demo", "paper", "docs", "deck", "github", "linkedin", "email", "other"]),
 });
 
 export const projectStatus = z.enum(["completed", "experimental", "in-progress", "planned", "archived"]);
@@ -71,6 +74,8 @@ export const profileSchema = z
     summary: z.string(),
     interests: z.array(z.string()),
     location: z.string().nullable(),
+    /** What Ratul is working on now, shown on the home and About pages. */
+    current: z.object({ text: z.string().min(10), href: z.string().regex(/^\/[\w./-]*$/) }).nullable(),
     links: z.array(linkSchema),
     resumePdf: z.string().regex(/^\/[\w./-]+\.pdf$/).nullable(),
     review: reviewSchema,
@@ -156,3 +161,38 @@ export const filmsSchema = z
     }
   });
 export type Films = z.infer<typeof filmsSchema>;
+
+export const resumesSchema = z
+  .object({
+    intro: z.string(),
+    defaultTrack: z.enum(RESUME_TRACKS),
+    tracks: z
+      .array(
+        z
+          .object({
+            id: z.enum(RESUME_TRACKS),
+            label: z.string(),
+            blurb: z.string(),
+            // Owner's choice: no downloadable résumé for now. A per-role PDF can be added here later.
+            pdf: z.string().regex(/^\/[\w./-]+\.pdf$/).nullable(),
+            sections: z.array(
+              z.object({
+                heading: z.string(),
+                entries: z.array(z.object({ title: z.string(), projectSlug: slug.optional(), period: z.string(), bullets: z.array(z.string()).min(1) })).min(1),
+              }),
+            ),
+            skills: z.array(z.object({ group: z.string(), items: z.array(z.string()).min(1) })),
+          })
+          .strict(),
+      )
+      .min(1),
+    review: reviewSchema,
+  })
+  .strict()
+  .superRefine((v, ctx) => {
+    const ids = v.tracks.map((t) => t.id);
+    if (new Set(ids).size !== ids.length) ctx.addIssue({ code: "custom", message: "duplicate résumé track" });
+    if (!ids.includes(v.defaultTrack)) ctx.addIssue({ code: "custom", message: "defaultTrack is not one of the tracks" });
+  });
+export type Resumes = z.infer<typeof resumesSchema>;
+export type ResumeTrack = Resumes["tracks"][number];

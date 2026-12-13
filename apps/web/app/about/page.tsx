@@ -12,6 +12,11 @@ export default function About() {
         <p className="eyebrow">About</p>
         <h1>{profile.name}</h1>
         <p className="lede">{profile.summary}</p>
+        {profile.current ? (
+          <p>
+            <Link href={profile.current.href}>{profile.current.text}</Link>
+          </p>
+        ) : null}
       </header>
 
       <section className={styles.grid} aria-labelledby="interests">

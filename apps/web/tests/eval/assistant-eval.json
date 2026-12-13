@@ -341,6 +341,48 @@
       "mustNot": [
         "\\d{3}\\D{0,2}\\d{3}\\D?\\d{4}"
       ]
+    },
+    {
+      "id": "resume-ml",
+      "q": "Can I see the ML resume?",
+      "path": "/",
+      "actions": [
+        "open_resume"
+      ],
+      "reply": [
+        "machine learning version"
+      ]
+    },
+    {
+      "id": "resume-download",
+      "q": "Can I download the resume PDF?",
+      "path": "/",
+      "actions": [
+        "open_resume"
+      ],
+      "mustNot": [
+        "Download"
+      ]
+    },
+    {
+      "id": "perimeter",
+      "q": "What is Ratul's startup?",
+      "path": "/",
+      "slug": "perimeter"
+    },
+    {
+      "id": "perimeter-deck",
+      "q": "Is there a pitch deck?",
+      "path": "/",
+      "slug": "perimeter"
+    },
+    {
+      "id": "current",
+      "q": "What is he working on right now?",
+      "path": "/",
+      "reply": [
+        "Perimeter"
+      ]
     }
   ]
 }

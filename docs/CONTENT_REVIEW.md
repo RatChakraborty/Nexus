@@ -33,8 +33,12 @@ were team projects. Applied:
 
 ## Still open
 
-- [ ] Résumé PDF to publish: the supplied file is an 8-page project bank with several versions and a phone
-      number, so it isn't published. Send the single version to offer as a download.
+- [x] Résumé: no download, by choice. /resume has a version per role (software engineering, ML, research,
+      general) using the bullets from the project bank. Mapping is a guess: research = page 5, ML = page 6,
+      SWE = page 7, general = page 8. Confirm or relabel.
+- [ ] Perimeter: start date, exact Foundry wording, and whether to feature it. The deck is public at
+      /perimeter/perimeter-pitch-deck.pdf (author name and Canva IDs removed from its metadata). It names the
+      co-founders and the $500K raise, so they should be fine with that being public.
 - [ ] Email / phone on the Contact page (neither is shown today).
 - [ ] Teammates to credit by name on team projects (currently only "team project" is said).
 - [ ] Paper venue and link for the molecular embeddings paper.

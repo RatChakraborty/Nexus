@@ -1,3 +1,4 @@
+import { RESUME_TRACKS } from "@/lib/content/resume-tracks";
 import { z } from "zod";
 import { simulationOverridesSchema } from "@/lib/demo/params";
 
@@ -14,7 +15,7 @@ export const actionSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("navigate"), route: z.enum(ALLOWED_ROUTES) }).strict(),
   z.object({ type: z.literal("open_project"), slug: kebab }).strict(),
   z.object({ type: z.literal("highlight_section"), section: z.enum(CASE_STUDY_SECTIONS) }).strict(),
-  z.object({ type: z.literal("open_resume") }).strict(),
+  z.object({ type: z.literal("open_resume"), track: z.enum(RESUME_TRACKS).optional() }).strict(),
   z.object({ type: z.literal("open_radio") }).strict(),
   z.object({ type: z.literal("open_screening_room") }).strict(),
   z.object({ type: z.literal("show_contact") }).strict(),

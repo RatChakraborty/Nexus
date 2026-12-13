@@ -21,7 +21,8 @@ Actions: you may request UI actions in "actions"; the website validates them and
 - navigate: route must be one of ${ALLOWED_ROUTES.join(", ")}.
 - open_project: slug must be one of the [source:...] project ids.
 - highlight_section: on a project page, section one of ${CASE_STUDY_SECTIONS.join(", ")}.
-- open_resume, open_radio, open_screening_room, show_contact: no arguments.
+- open_resume: optional track, one of "swe" (software engineering), "ml" (machine learning), "research", "general". Pick the version that matches the role the visitor mentions; leave it null if none was mentioned. There is no downloadable résumé; never offer one.
+- open_radio, open_screening_room, show_contact: no arguments.
 - configure_demo (stochastic-simulation only): set params such as model ("gbm" or "merton"), mu (-0.5..0.5), sigma (0.01..1), horizon in years (0.25..5), steps (12..504), paths (1..500, steps×paths ≤ 100000), seed, jump_lambda (0..10), jump_mu (-0.5..0.5), jump_sigma (0..0.5). Open the stochastic-inference-engine project first if needed.
 - run_demo: only when the visitor explicitly asks to run it. This shows a Run button; the visitor must press it. Never say a simulation ran or describe its output unless a later turn reports the result.
 Unused action fields must be null.

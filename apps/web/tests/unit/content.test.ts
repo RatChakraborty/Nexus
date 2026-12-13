@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { RAW_PROJECTS, allProjects, experience, profile, projects, validateProjects } from "@/lib/content/registry";
+import { RAW_PROJECTS, allProjects, experience, profile, projects, resumes, validateProjects } from "@/lib/content/registry";
 import { filmsSchema, radioSchema } from "@/lib/content/schema";
 
 describe("content registry", () => {
@@ -23,7 +23,7 @@ describe("content registry", () => {
   });
 
   it("only links over https", () => {
-    for (const l of [...profile.links, ...allProjects.flatMap((p) => p.links)]) expect(l.href.startsWith("https://")).toBe(true);
+    for (const l of [...profile.links, ...allProjects.flatMap((p) => p.links)]) expect(/^(https:\/\/|\/)/.test(l.href)).toBe(true);
   });
 
   it("rejects an invalid project", () => {
@@ -42,14 +42,28 @@ describe("content registry", () => {
   });
 
   it("does not publish the phone number or an email address", () => {
-    const all = JSON.stringify({ profile, experience, allProjects });
+    const all = JSON.stringify({ profile, experience, allProjects, resumes });
     expect(all).not.toMatch(/\(408\)|498-3371/);
     expect(all).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
   });
 
+  it("offers résumé versions per role and no downloadable file", () => {
+    expect(resumes.tracks.map((t) => t.id).sort()).toEqual(["general", "ml", "research", "swe"]);
+    expect(resumes.tracks.every((t) => t.pdf === null)).toBe(true);
+    expect(profile.resumePdf).toBeNull();
+  });
+
+  it("only links to files that exist on this site", async () => {
+    const { existsSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    for (const l of allProjects.flatMap((p) => p.links).filter((x) => x.href.startsWith("/"))) {
+      expect(existsSync(join(process.cwd(), "public", l.href))).toBe(true);
+    }
+  });
+
   it("marks projects without a public repository as private", () => {
     for (const p of allProjects.filter((x) => !x.links.some((l) => l.kind === "repository"))) {
-      if (p.slug === "nexus") continue;
+      if (p.slug === "nexus" || p.slug === "perimeter") continue;
       expect(p.limitations.join(" ")).toMatch(/Private project/);
     }
   });

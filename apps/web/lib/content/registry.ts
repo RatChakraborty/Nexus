@@ -21,20 +21,24 @@ import p10 from "@content/projects/insight.json";
 import p11 from "@content/projects/asl-translation-benchmark.json";
 import p12 from "@content/projects/molecular-embeddings.json";
 import p13 from "@content/projects/greek-linguistic-evolution.json";
+import p14 from "@content/projects/perimeter.json";
+import resumesJson from "@content/resumes.json";
 import {
   experienceSchema,
   filmsSchema,
   profileSchema,
   projectSchema,
   radioSchema,
+  resumesSchema,
   type Experience,
   type Films,
   type Profile,
   type Project,
   type Radio,
+  type Resumes,
 } from "./schema";
 
-export const RAW_PROJECTS: unknown[] = [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13];
+export const RAW_PROJECTS: unknown[] = [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14];
 
 function parse<T>(label: string, schema: { safeParse: (v: unknown) => { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } } }, value: unknown): T {
   const result = schema.safeParse(value);
@@ -66,6 +70,17 @@ export const showUnreviewed = process.env.NEXUS_SHOW_UNREVIEWED === "1";
 export const projects: Project[] = allProjects.filter((p) => showUnreviewed || p.review.status !== "needs-owner");
 export const profile: Profile = parse("profile.json", profileSchema, profileJson);
 export const experience: Experience = parse("experience.json", experienceSchema, experienceJson);
+export const resumes: Resumes = parse("resumes.json", resumesSchema, resumesJson);
+for (const track of resumes.tracks) {
+  for (const entry of track.sections.flatMap((s) => s.entries)) {
+    if (entry.projectSlug && !allProjects.some((p) => p.slug === entry.projectSlug)) {
+      throw new Error(`résumé ${track.id} references unknown project ${entry.projectSlug}`);
+    }
+  }
+}
+export function getResumeTrack(id: string) {
+  return resumes.tracks.find((t) => t.id === id);
+}
 
 for (const event of experience.events) {
   if (event.projectSlug && !allProjects.some((p) => p.slug === event.projectSlug)) {

@@ -1,3 +1,4 @@
+import { RESUME_TRACKS } from "@/lib/content/resume-tracks";
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { z } from "zod";
@@ -18,6 +19,7 @@ const modelOutputSchema = z.object({
       type: z.enum(["navigate", "open_project", "highlight_section", "open_resume", "open_radio", "open_screening_room", "show_contact", "configure_demo", "run_demo"]),
       route: z.enum(ALLOWED_ROUTES).nullable(),
       slug: z.string().nullable(),
+      track: z.enum(RESUME_TRACKS).nullable(),
       section: z.enum(CASE_STUDY_SECTIONS).nullable(),
       params: z
         .object({
@@ -69,6 +71,9 @@ export function toEnvelopes(raw: ModelOutput["actions"], requestId: string): Act
       }
       case "run_demo":
         candidate = { type: a.type, demo: "stochastic-simulation" };
+        break;
+      case "open_resume":
+        candidate = a.track ? { type: a.type, track: a.track } : { type: a.type };
         break;
       default:
         candidate = { type: a.type };
