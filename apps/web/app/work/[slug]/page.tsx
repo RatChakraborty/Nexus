@@ -6,11 +6,12 @@ import { FlowDiagram } from "@/components/work/FlowDiagram";
 import { ProjectMeta } from "@/components/work/ProjectMeta";
 import { SectionHighlighter } from "@/components/work/SectionHighlighter";
 import { TalkButton } from "@/components/nexus/TalkButton";
-import { getProject, profile, projects } from "@/lib/content/registry";
+import { getProject, profile, projectHref, projects } from "@/lib/content/registry";
 import styles from "./case.module.css";
 
 export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+  // Projects with their own page (e.g. /perimeter) have no case study here; next.config redirects them.
+  return projects.filter((p) => !p.page).map((p) => ({ slug: p.slug }));
 }
 export const dynamicParams = false;
 
@@ -224,7 +225,7 @@ export default async function CaseStudy({ params }: { params: Promise<{ slug: st
 
           <nav className={styles.next} aria-label="Next project">
             <span className="eyebrow">Next</span>
-            <Link href={`/work/${next.slug}`}>{next.title} →</Link>
+            <Link href={projectHref(next)}>{next.title} →</Link>
           </nav>
         </div>
       </div>

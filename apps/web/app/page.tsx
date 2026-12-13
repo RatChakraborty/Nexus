@@ -2,7 +2,7 @@ import Link from "next/link";
 import { HeroAnchor } from "@/components/nexus/HeroAnchor";
 import { TalkButton } from "@/components/nexus/TalkButton";
 import { ProjectMeta, StatusLabel } from "@/components/work/ProjectMeta";
-import { archiveProjects, featuredProjects, profile } from "@/lib/content/registry";
+import { archiveProjects, featuredProjects, profile, projectHref } from "@/lib/content/registry";
 import styles from "./home.module.css";
 
 export default function Home() {
@@ -51,7 +51,7 @@ export default function Home() {
             <div>
               <ProjectMeta project={lead} />
               <h3 className={styles.leadTitle}>
-                <Link href={`/work/${lead.slug}`}>{lead.title}</Link>
+                <Link href={projectHref(lead)}>{lead.title}</Link>
               </h3>
               <p className={styles.leadSummary}>{lead.summary}</p>
               {lead.demo ? (
@@ -60,7 +60,7 @@ export default function Home() {
                   calibrate and inspect the results in your browser.
                 </p>
               ) : null}
-              <Link href={`/work/${lead.slug}`} className="btn">
+              <Link href={projectHref(lead)} className="btn">
                 Read the case study
               </Link>
             </div>
@@ -73,7 +73,7 @@ export default function Home() {
               <p className={styles.index}>{String(i + 2).padStart(2, "0")}</p>
               <ProjectMeta project={p} showTech={false} />
               <h3 className={styles.cardTitle}>
-                <Link href={`/work/${p.slug}`}>{p.title}</Link>
+                <Link href={projectHref(p)}>{p.title}</Link>
               </h3>
               <p>{p.summary}</p>
               {p.results[0] ? (
@@ -90,7 +90,7 @@ export default function Home() {
         <ul className={styles.archive}>
           {archiveProjects.map((p) => (
             <li key={p.slug}>
-              <Link href={`/work/${p.slug}`}>{p.title}</Link>
+              <Link href={projectHref(p)}>{p.title}</Link>
               <span className={styles.archiveSummary}>{p.categories.slice(0, 2).join(", ")}</span>
               <StatusLabel project={p} />
             </li>

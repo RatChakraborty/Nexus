@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
   turbopack: { root: repoRoot },
   outputFileTracingRoot: repoRoot,
   poweredByHeader: false,
+  async redirects() {
+    return [{ source: "/work/perimeter", destination: "/perimeter", permanent: true }];
+  },
   async headers() {
     return [
       {

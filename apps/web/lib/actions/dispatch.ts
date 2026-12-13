@@ -1,6 +1,6 @@
 "use client";
 
-import { getProject } from "@/lib/content/registry";
+import { getProject, projectHref } from "@/lib/content/registry";
 import { useNexus } from "@/lib/store";
 import type { ActionEnvelope, ActionResult } from "./schema";
 import { validateAction } from "./validate";
@@ -50,7 +50,7 @@ export function dispatchActions(envelopes: unknown[], opts: { router: Navigator;
         break;
       case "open_project": {
         const project = getProject(action.slug)!;
-        nav(`/work/${action.slug}`, `opened ${project.title}`);
+        nav(projectHref(project), `opened ${project.title}`);
         if (!stale) ctx.demoMounted = Boolean(project.demo);
         break;
       }

@@ -61,6 +61,15 @@ describe("content registry", () => {
     }
   });
 
+  it("routes projects with their own page there, and everything else to a case study", async () => {
+    const { projectHref, perimeterPage } = await import("@/lib/content/registry");
+    const { existsSync } = await import("node:fs");
+    const { join } = await import("node:path");
+    for (const p of allProjects) expect(projectHref(p)).toBe(p.page ?? `/work/${p.slug}`);
+    expect(allProjects.find((p) => p.slug === "perimeter")?.page).toBe("/perimeter");
+    expect(existsSync(join(process.cwd(), "public", perimeterPage.deck))).toBe(true);
+  });
+
   it("marks projects without a public repository as private", () => {
     for (const p of allProjects.filter((x) => !x.links.some((l) => l.kind === "repository"))) {
       if (p.slug === "nexus" || p.slug === "perimeter") continue;

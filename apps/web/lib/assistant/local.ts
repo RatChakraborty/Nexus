@@ -53,10 +53,8 @@ export function scoreProjects(query: string): { project: Project; score: number 
 /** The project the conversation is currently about: the open page, else the latest one mentioned. */
 function contextProject(req: ChatRequest): Project | undefined {
   const m = req.pathname.match(/^\/work\/([a-z0-9-]+)/);
-  if (m) {
-    const p = getProject(m[1]);
-    if (p) return p;
-  }
+  const onPage = m ? getProject(m[1]) : projects.find((p) => p.page === req.pathname);
+  if (onPage) return onPage;
   for (let i = req.messages.length - 2; i >= 0; i--) {
     const top = scoreProjects(req.messages[i].text)[0];
     if (top && top.score >= 3) return top.project;

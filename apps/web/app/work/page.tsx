@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ProjectMeta, StatusLabel } from "@/components/work/ProjectMeta";
-import { archiveProjects, featuredProjects, formatMonth } from "@/lib/content/registry";
+import { archiveProjects, featuredProjects, formatMonth, projectHref } from "@/lib/content/registry";
 import styles from "./work.module.css";
 
 export const metadata: Metadata = {
@@ -28,7 +28,7 @@ export default function WorkIndex() {
             <span className={styles.num}>{String(i + 1).padStart(2, "0")}</span>
             <div className={styles.featureBody}>
               <h2 className={styles.featureTitle}>
-                <Link href={`/work/${p.slug}`}>{p.title}</Link>
+                <Link href={projectHref(p)}>{p.title}</Link>
               </h2>
               <ProjectMeta project={p} />
               <p className={styles.summary}>{p.summary}</p>
@@ -60,7 +60,7 @@ export default function WorkIndex() {
           {archiveProjects.map((p) => (
             <tr key={p.slug}>
               <th scope="row">
-                <Link href={`/work/${p.slug}`}>{p.title}</Link>
+                <Link href={projectHref(p)}>{p.title}</Link>
                 <span className={styles.rowSummary}>{p.summary}</span>
               </th>
               <td>{p.categories.slice(0, 2).join(", ")}</td>

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/work", "/work/stochastic-inference-engine", "/work/nautilus", "/about", "/resume", "/radio", "/screening-room", "/contact", "/privacy"];
+const ROUTES = ["/", "/work", "/work/stochastic-inference-engine", "/work/nautilus", "/perimeter", "/about", "/resume", "/radio", "/screening-room", "/contact", "/privacy"];
 
 test.describe("pages", () => {
   for (const route of ROUTES) {
@@ -37,6 +37,31 @@ test.describe("pages", () => {
     expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
     expect(h["x-content-type-options"]).toBe("nosniff");
     expect(h["permissions-policy"]).toContain("microphone=(self)");
+  });
+});
+
+test.describe("perimeter", () => {
+  test("old case-study URL redirects to the dedicated page", async ({ page }) => {
+    await page.goto("/work/perimeter");
+    await expect(page).toHaveURL(/\/perimeter$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Perimeter");
+  });
+
+  test("demo steps are keyboard operable", async ({ page }) => {
+    await page.goto("/perimeter");
+    const first = page.getByRole("tab", { name: /Allowed/ });
+    await first.focus();
+    await page.keyboard.press("ArrowRight");
+    const blocked = page.getByRole("tab", { name: /Blocked/ });
+    await expect(blocked).toBeFocused();
+    await expect(blocked).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel")).toContainText("Never reached");
+  });
+
+  test("deck download is served as a PDF", async ({ request }) => {
+    const res = await request.get("/perimeter/perimeter-pitch-deck.pdf");
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("application/pdf");
   });
 });
 

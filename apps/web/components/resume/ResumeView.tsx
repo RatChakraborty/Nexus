@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { experience, getProject, profile, resumes } from "@/lib/content/registry";
+import { experience, getProject, profile, projectHref, resumes } from "@/lib/content/registry";
 import type { ResumeTrack } from "@/lib/content/schema";
 import styles from "@/app/page.module.css";
 import own from "./Resume.module.css";
@@ -81,7 +81,7 @@ export function ResumeView({ track }: { track: ResumeTrack }) {
               const project = entry.projectSlug ? getProject(entry.projectSlug) : undefined;
               return (
                 <li key={entry.title}>
-                  <p className={styles.entryTitle}>{project ? <Link href={`/work/${project.slug}`}>{entry.title}</Link> : entry.title}</p>
+                  <p className={styles.entryTitle}>{project ? <Link href={projectHref(project)}>{entry.title}</Link> : entry.title}</p>
                   <p className={styles.entryMeta}>{entry.period}</p>
                   <ul>
                     {entry.bullets.map((b) => (

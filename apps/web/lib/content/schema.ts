@@ -30,6 +30,8 @@ export const projectSchema = z
     summary: z.string().min(20).max(320),
     status: projectStatus,
     statusNote: z.string().optional(),
+    /** A project with its own page (outside /work) links there instead of to a case study. */
+    page: z.string().regex(/^\/[\w-]+$/).optional(),
     featured: z.boolean(),
     order: z.number().int().positive(),
     updated: yearMonth,
@@ -196,3 +198,28 @@ export const resumesSchema = z
   });
 export type Resumes = z.infer<typeof resumesSchema>;
 export type ResumeTrack = Resumes["tracks"][number];
+
+export const perimeterPageSchema = z
+  .object({
+    tagline: z.string(),
+    meta: z.array(z.string()),
+    founders: z.array(z.string()).min(1),
+    problem: z.object({ title: z.string(), points: z.array(z.string()) }),
+    comparison: z.object({ title: z.string(), rows: z.array(z.tuple([z.string(), z.string()])) }),
+    product: z.object({ title: z.string(), body: z.string() }),
+    howItWorks: z.object({ flow: z.array(z.string()).min(2), safe: z.string(), unsafe: z.string(), note: z.string() }),
+    demo: z
+      .array(z.object({ id: z.enum(["allowed", "blocked", "learned"]), label: z.string(), title: z.string(), request: z.string(), verdict: z.string(), caption: z.string() }))
+      .length(3),
+    principles: z.array(z.tuple([z.string(), z.string()])),
+    building: z.array(z.tuple([z.string(), z.enum(["Built", "In development", "Planned"])])),
+    audience: z.array(z.string()),
+    audienceNote: z.string(),
+    pricing: z.object({ title: z.string(), rows: z.array(z.tuple([z.string(), z.string()])) }),
+    fit: z.object({ before: z.array(z.string()), with: z.string() }),
+    closing: z.string(),
+    deck: z.string().regex(/^\/[\w./-]+\.pdf$/),
+    review: reviewSchema,
+  })
+  .strict();
+export type PerimeterPage = z.infer<typeof perimeterPageSchema>;

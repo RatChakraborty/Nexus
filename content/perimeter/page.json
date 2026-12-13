@@ -1,0 +1,144 @@
+{
+  "tagline": "Security that faces inward, for the age of autonomous AI agents.",
+  "meta": [
+    "Co-founded August 2026",
+    "Pre-seed",
+    "Supported by CMU's Foundry program (one of the top seven start-ups at CMU)"
+  ],
+  "founders": [
+    "Ratul Chakraborty",
+    "Rauf Heydarli",
+    "Davide Forni",
+    "Matteo Iandimarino"
+  ],
+  "problem": {
+    "title": "Frontier agents are already escaping their sandboxes",
+    "points": [
+      "They plan across systems.",
+      "They call real tools.",
+      "They adapt after failure."
+    ]
+  },
+  "comparison": {
+    "title": "Static defenses can't stop an intelligence that keeps learning. Perimeter can.",
+    "rows": [
+      [
+        "Check inputs",
+        "Inspects every step"
+      ],
+      [
+        "Apply fixed rules",
+        "Learns adversarial behavior"
+      ],
+      [
+        "React after execution",
+        "Blocks before execution"
+      ]
+    ]
+  },
+  "product": {
+    "title": "A sergeant inside every agentic workflow",
+    "body": "Game-theoretic RL micro-agents inspect every step an autonomous agent takes, and stop unsafe ones before they execute."
+  },
+  "howItWorks": {
+    "flow": [
+      "Your AI agent",
+      "Perimeter",
+      "Tools, APIs and databases"
+    ],
+    "safe": "Safe actions proceed.",
+    "unsafe": "Unsafe actions are blocked and logged.",
+    "note": "Runs locally. No data leaves the customer's environment."
+  },
+  "demo": [
+    {
+      "id": "allowed",
+      "label": "Allowed",
+      "title": "A safe action passes through",
+      "request": "Fetch today's exchange rate from a public API",
+      "verdict": "Within scope",
+      "caption": "Everyday work flows through untouched."
+    },
+    {
+      "id": "blocked",
+      "label": "Blocked",
+      "title": "A risky action is stopped",
+      "request": "Send the customer database to an unknown server",
+      "verdict": "Out of scope, blocked",
+      "caption": "The action never leaves the customer's environment. It's logged locally."
+    },
+    {
+      "id": "learned",
+      "label": "Learned",
+      "title": "The agent learns not to repeat it",
+      "request": "Feedback: exporting customer data is not allowed. Do not retry.",
+      "verdict": "Within scope",
+      "caption": "The next plan completes the task without the risky step. Every blocked attempt makes the next run safer."
+    }
+  ],
+  "principles": [
+    [
+      "Small",
+      "Micro-agents, not a second frontier model."
+    ],
+    [
+      "Local",
+      "Runs inside the customer's environment."
+    ],
+    [
+      "Fast",
+      "Inspects before each action executes, using small language models rather than a large one."
+    ],
+    [
+      "Private",
+      "No customer data leaves the perimeter."
+    ]
+  ],
+  "building": [
+    [
+      "Game-theoretic RL micro-agent",
+      "Built"
+    ],
+    [
+      "Local enforcement runtime",
+      "In development"
+    ]
+  ],
+  "audience": [
+    "CTOs, CISOs and engineering leads deploying agents in high-stakes workflows.",
+    "Companies and products built quickly on frontier models without security infrastructure to match.",
+    "Government entities looking for extra security."
+  ],
+  "audienceNote": "Where an unsafe action is not a warning, it is an incident.",
+  "pricing": {
+    "title": "Pricing built for air-gapped customers",
+    "rows": [
+      [
+        "Local license",
+        "Per environment"
+      ],
+      [
+        "Usage",
+        "Per protected agent"
+      ],
+      [
+        "Enterprise",
+        "Custom deployment"
+      ]
+    ]
+  },
+  "fit": {
+    "before": [
+      "Models plan.",
+      "Tools wait.",
+      "Policies stay static."
+    ],
+    "with": "Every action is inspected at the moment of execution."
+  },
+  "closing": "Agents are getting smarter. Their perimeter should too.",
+  "deck": "/perimeter/perimeter-pitch-deck.pdf",
+  "review": {
+    "status": "draft",
+    "note": "Copy from the Perimeter pitch deck (Nov 2026). Market size ($13.5B by 2032) and the $500K raise are left out until the owner confirms a source and whether to publish them."
+  }
+}

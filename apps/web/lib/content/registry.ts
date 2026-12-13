@@ -23,17 +23,20 @@ import p12 from "@content/projects/molecular-embeddings.json";
 import p13 from "@content/projects/greek-linguistic-evolution.json";
 import p14 from "@content/projects/perimeter.json";
 import resumesJson from "@content/resumes.json";
+import perimeterJson from "@content/perimeter/page.json";
 import {
   experienceSchema,
   filmsSchema,
   profileSchema,
   projectSchema,
+  perimeterPageSchema,
   radioSchema,
   resumesSchema,
   type Experience,
   type Films,
   type Profile,
   type Project,
+  type PerimeterPage,
   type Radio,
   type Resumes,
 } from "./schema";
@@ -71,6 +74,12 @@ export const projects: Project[] = allProjects.filter((p) => showUnreviewed || p
 export const profile: Profile = parse("profile.json", profileSchema, profileJson);
 export const experience: Experience = parse("experience.json", experienceSchema, experienceJson);
 export const resumes: Resumes = parse("resumes.json", resumesSchema, resumesJson);
+export const perimeterPage: PerimeterPage = parse("perimeter/page.json", perimeterPageSchema, perimeterJson);
+
+/** Where a project lives on the site: its own page if it has one, otherwise its case study. */
+export function projectHref(p: Pick<Project, "slug" | "page">): string {
+  return p.page ?? `/work/${p.slug}`;
+}
 for (const track of resumes.tracks) {
   for (const entry of track.sections.flatMap((s) => s.entries)) {
     if (entry.projectSlug && !allProjects.some((p) => p.slug === entry.projectSlug)) {

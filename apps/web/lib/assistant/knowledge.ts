@@ -2,15 +2,11 @@
  * Builds the approved, public knowledge the assistant may use. Everything here
  * comes from the validated content registry; nothing else reaches the model.
  */
-import { experience, films, profile, projects, radio, resumes, STATUS_LABEL, formatMonth } from "@/lib/content/registry";
+import { experience, films, perimeterPage, profile, projectHref, projects, radio, resumes, STATUS_LABEL, formatMonth } from "@/lib/content/registry";
 import type { Source } from "./types";
 
-export function projectHref(slug: string) {
-  return `/work/${slug}`;
-}
-
 export const SOURCE_INDEX: Record<string, Source> = Object.fromEntries([
-  ...projects.map((p) => [p.slug, { id: p.slug, title: p.title, href: projectHref(p.slug) }] as const),
+  ...projects.map((p) => [p.slug, { id: p.slug, title: p.title, href: projectHref(p) }] as const),
   ["profile", { id: "profile", title: "About", href: "/about" }],
   ["experience", { id: "experience", title: "Experience", href: "/about#experience" }],
   ["resume", { id: "resume", title: "Résumé", href: "/resume" }],
@@ -70,6 +66,18 @@ export function buildKnowledge(): string {
     if (p.limitations.length) lines.push(`Limitations:\n${bullet(p.limitations)}`);
     lines.push(`Tests: ${p.testEvidence ?? "no test evidence published"}`);
     if (p.demo) lines.push(`Interactive demo on its page: ${p.demo.label} (${p.demo.provenance} computation).`);
+    if (p.slug === "perimeter") {
+      const pp = perimeterPage;
+      lines.push(
+        `Perimeter page (${projectHref(p)}): ${pp.tagline} ${pp.meta.join(". ")}. Founders: ${pp.founders.join(", ")}.`,
+        `Product: ${pp.product.body} ${pp.howItWorks.note}`,
+        `Principles:\n${bullet(pp.principles.map(([k, v]) => `${k}: ${v}`))}`,
+        `What is being built:\n${bullet(pp.building.map(([k, v]) => `${k}: ${v}`))}`,
+        `Who it serves:\n${bullet(pp.audience)}`,
+        `Pricing model:\n${bullet(pp.pricing.rows.map(([k, v]) => `${k}: ${v}`))}`,
+        `Pitch deck PDF: ${pp.deck}`,
+      );
+    }
     lines.push(`Links: ${p.links.map((l) => `${l.label} ${l.href}`).join("; ")}`);
     parts.push(lines.join("\n"));
   }

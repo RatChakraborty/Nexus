@@ -8,6 +8,7 @@ export function siteUrl(): string {
 
 export const NAV = [
   { href: "/work", label: "Work" },
+  { href: "/perimeter", label: "Perimeter" },
   { href: "/about", label: "About" },
   { href: "/resume", label: "Résumé" },
   { href: "/radio", label: "Radio" },

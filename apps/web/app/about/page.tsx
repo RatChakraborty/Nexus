@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { experience, formatMonth, getProject, profile } from "@/lib/content/registry";
+import { experience, formatMonth, getProject, profile, projectHref } from "@/lib/content/registry";
 import styles from "../page.module.css";
 
 export const metadata: Metadata = { title: "About", description: profile.summary, alternates: { canonical: "/about" } };
@@ -56,7 +56,7 @@ export default function About() {
                     {formatMonth(e.date)} · {e.kind}
                   </p>
                   <p>
-                    {e.summary} {p ? <Link href={`/work/${p.slug}`}>Read about {p.title} →</Link> : null}
+                    {e.summary} {p ? <Link href={projectHref(p)}>Read about {p.title} →</Link> : null}
                   </p>
                 </li>
               );
