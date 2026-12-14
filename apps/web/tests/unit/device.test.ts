@@ -43,6 +43,7 @@ describe("checking the model's reply", () => {
   it("rejects replies in the first person or with unsupported content", () => {
     const r = "Ratul studies computational and applied mathematics at Carnegie Mellon University.";
     expect(acceptDeviceReply("Ratul studies computational and applied mathematics at Carnegie Mellon.", r)).not.toBeNull();
+    expect(acceptDeviceReply("He studies computational and applied mathematics at Carnegie Mellon University.", r)).toBeNull();
     expect(acceptDeviceReply("I study computational and applied mathematics at Carnegie Mellon University.", r)).toBeNull();
     expect(acceptDeviceReply("Ratul published two influential papers on pipeline inspection with autonomous vehicles.", r)).toBeNull();
   });

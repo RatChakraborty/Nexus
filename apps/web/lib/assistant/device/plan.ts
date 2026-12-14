@@ -76,8 +76,8 @@ export function acceptDeviceReply(reply: string, reference: string): string | nu
   if (text.length < 20 || text.length > 700) return null;
   if (unsupportedNumbers(text, reference).length) return null;
   if (/https?:\/\/|www\./i.test(text)) return null;
-  // It speaks about Ratul, never as Ratul.
-  if (/(^|[\s"“])(I|I'm|I've|my|me)\b/.test(text)) return null;
+  // It speaks about Ratul by name: never as Ratul, and without assuming pronouns.
+  if (/(^|[\s"“(])(I|I'm|I've|my|me|he|him|his|she|her|hers)\b/i.test(text)) return null;
   // Nearly every content word must come from the approved text.
   if (support(text, reference) < 0.85) return null;
   return text;
