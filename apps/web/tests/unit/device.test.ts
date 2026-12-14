@@ -8,8 +8,8 @@ describe("on-device answer plan", () => {
   it("lets the small model reword explanatory answers, grounded in their sources", () => {
     const plan = planDeviceAnswer(ask("Tell me about Nautilus"));
     expect(plan.prompt?.[0].content).toBe(systemPrompt());
-    expect(plan.prompt?.[1].content).toContain("[source:nautilus]");
-    expect(plan.reference).toContain(plan.base.reply);
+    expect(plan.prompt?.[1].content).toContain(plan.base.reply);
+    expect(plan.reference).toContain("[source:nautilus]");
     expect(plan.base.actions.map((a) => a.action.type)).toContain("open_project");
   });
 
@@ -40,11 +40,18 @@ describe("checking the model's reply", () => {
     expect(unsupportedNumbers("It cut error by 75%.", ref)).toEqual(["75%"]);
   });
 
+  it("rejects replies in the first person or with unsupported content", () => {
+    const r = "Ratul studies computational and applied mathematics at Carnegie Mellon University.";
+    expect(acceptDeviceReply("Ratul studies computational and applied mathematics at Carnegie Mellon.", r)).not.toBeNull();
+    expect(acceptDeviceReply("I study computational and applied mathematics at Carnegie Mellon University.", r)).toBeNull();
+    expect(acceptDeviceReply("Ratul published two influential papers on pipeline inspection with autonomous vehicles.", r)).toBeNull();
+  });
+
   it("accepts a clean grounded reply and rejects invented figures, links and empty output", () => {
-    expect(acceptDeviceReply("Nautilus reduced the tracking error from 0.994 m to 0.410 m in simulation.", ref)).toMatch(/^Nautilus/);
+    expect(acceptDeviceReply("Nautilus cut the error from 0.994 m to 0.410 m in 2026.", ref)).toMatch(/^Nautilus/);
     expect(acceptDeviceReply("Nautilus won first place with 98% accuracy.", ref)).toBeNull();
     expect(acceptDeviceReply("See https://example.com for more about Nautilus.", ref)).toBeNull();
     expect(acceptDeviceReply("  ", ref)).toBeNull();
-    expect(acceptDeviceReply("**Nautilus** is a controller project for underwater robots.", ref)).toBe("Nautilus is a controller project for underwater robots.");
+    expect(acceptDeviceReply("**Nautilus** cut the error in 2026.", ref)).toBe("Nautilus cut the error in 2026.");
   });
 });

@@ -4,7 +4,7 @@ export const DEVICE_MODEL = {
   label: "Qwen2.5 0.5B Instruct",
   /** Approximate download, for the opt-in prompt. WebGPU uses 4-bit weights; the WebAssembly fallback uses 8-bit. */
   sizeMb: { webgpu: 483, wasm: 512 },
-  maxNewTokens: 160,
+  maxNewTokens: 120,
 } as const;
 
 /** Self-hosted ONNX Runtime files (copied from node_modules by scripts/copy-ort.mjs). */

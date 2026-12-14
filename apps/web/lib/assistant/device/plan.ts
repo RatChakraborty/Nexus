@@ -21,26 +21,27 @@ export type DevicePlan = {
 
 export function systemPrompt(): string {
   return [
-    `You are NEXUS, the guide on ${profile.name}'s portfolio website.`,
-    "Answer the visitor in two to four plain sentences, using only facts from the notes you are given.",
-    `Refer to ${profile.shortName} by name, without gendered pronouns. Never invent numbers, dates, names, results or links.`,
-    "If the notes don't answer the question, say that the site doesn't cover it.",
-    "No lists, no headings, no markdown.",
+    `You rewrite answers for visitors to ${profile.name}'s portfolio website.`,
+    "Rewrite the given answer as two or three friendly, plain sentences that respond to the visitor's question.",
+    "Use only information that is in the given answer. Do not add facts, names, titles, numbers or opinions.",
+    `Refer to ${profile.shortName} by name, never as "I" and without gendered pronouns. No lists, no markdown.`,
   ].join(" ");
 }
 
 export function planDeviceAnswer(req: ChatRequest): DevicePlan {
   const base = localRespond(req);
   if (!base.explain) return { base };
+  // A 0.5B model invents details when handed long notes, so it only rewords the
+  // checked answer. The notes are kept as the reference its wording is judged against.
   const notes = groundingFor(base.explain.sources);
   if (!notes) return { base };
   const question = req.messages[req.messages.length - 1].text;
   return {
     base,
-    reference: `${notes}\n${base.reply}`,
+    reference: `${base.reply}\n${notes}`,
     prompt: [
       { role: "system", content: systemPrompt() },
-      { role: "user", content: `Notes:\n${notes}\n\nA correct short answer:\n${base.reply}\n\nVisitor's question: ${question}` },
+      { role: "user", content: `Visitor's question: ${question}\n\nAnswer to rewrite:\n${base.reply}` },
     ],
   };
 }
@@ -55,11 +56,29 @@ export function unsupportedNumbers(reply: string, reference: string): string[] {
     .filter((n) => n && !ref.includes(n.toLowerCase().replace(/,/g, "")));
 }
 
+const STOP = new Set(
+  "the a an and or but of to in on at for with from by as is are was were be been being it its this that these those he she they them their there here which who whom whose what when where why how not no yes can could will would should may might also more most very just than then so such into about over under after before between through during each other some any all both only own same too his her has have had do does did done using used use well like make makes made one two three include includes including based while where".split(" "),
+);
+const words = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length > 3 && !STOP.has(w));
+const stem = (w: string) => w.replace(/(ings?|ed|es|s|ly)$/, "");
+
+/** Share of the reply's content words that appear in the reference (0 to 1). */
+export function support(reply: string, reference: string): number {
+  const ref = new Set(words(reference).map(stem));
+  const ws = words(reply);
+  if (!ws.length) return 0;
+  return ws.filter((w) => ref.has(stem(w))).length / ws.length;
+}
+
 /** Decide whether the model's reply can replace the keyword answer. */
 export function acceptDeviceReply(reply: string, reference: string): string | null {
   const text = reply.replace(/[*#`_]+/g, "").replace(/\s+/g, " ").trim();
-  if (text.length < 20 || text.length > 1200) return null;
+  if (text.length < 20 || text.length > 700) return null;
   if (unsupportedNumbers(text, reference).length) return null;
   if (/https?:\/\/|www\./i.test(text)) return null;
+  // It speaks about Ratul, never as Ratul.
+  if (/(^|[\s"“])(I|I'm|I've|my|me)\b/.test(text)) return null;
+  // Nearly every content word must come from the approved text.
+  if (support(text, reference) < 0.85) return null;
   return text;
 }
