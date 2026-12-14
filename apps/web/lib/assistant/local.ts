@@ -27,6 +27,59 @@ const ALIASES: Record<string, string[]> = {
   nexus: ["nexus", "this site", "this website", "website", "built you", "how do you work", "how were you"],
 };
 
+const FILM_WORDS = ["film", "movie", "cinema", "letterboxd", "screening", "watch", "director", "flick"];
+const MUSIC_WORDS = ["music", "radio", "spotify", "song", "album", "listen", "playlist", "musician", "genre"];
+const words = (t: string) => new Set(t.split(/\s+/).filter(Boolean));
+
+function listAnd(items: string[]) {
+  return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+/** Fixed answers about the Screening Room, assembled only from content/films. */
+function filmReply(q: string): string | null {
+  const published = films.diary.length > 0 && !films.isExample;
+  const favs = published ? films.favorites.map((id) => films.diary.find((f) => f.id === id)!).filter(Boolean) : [];
+  const qw = words(q);
+  const padded = ` ${q.replace(/\s+/g, " ")} `;
+  // Whole-word matches only: "Lana" must not fire on "explanation".
+  const named = favs.find((f) => padded.includes(` ${norm(f.title).trim().replace(/\s+/g, " ")} `) || (f.director && [...words(norm(f.director))].some((w) => w.length > 3 && qw.has(w))));
+  if (!named && !has(q, FILM_WORDS)) return null;
+  const name = profile.shortName;
+  if (!published) return "Opening the Screening Room. The film diary hasn't been published yet.";
+  if (named) {
+    const rank = favs.indexOf(named) + 1;
+    return `${named.title} (${named.year}${named.director ? `, directed by ${named.director}` : ""}) is number ${rank} of ${name}'s four favourite films${named.rating ? `, rated ${named.rating} out of 5 on Letterboxd` : ""}. Opening the Screening Room.`;
+  }
+  const titles = favs.map((f) => `${f.title} (${f.year})`);
+  if (has(q, ["review", "rating", "rate ", "rates", "ranked", "rank "])) {
+    return `${name} rates films rather than reviewing them, so the Screening Room shows star ratings only. Opening it now.`;
+  }
+  if (has(q, ["recent", "latest", "last", "lately", "logged", "diary", "this week", "this month"])) {
+    return `Opening the Screening Room. Under "Recently logged" are the 50 most recent films from ${name}'s Letterboxd diary, with ratings and watch dates.`;
+  }
+  if (has(q, ["letterboxd", "profile", "username", "account"]) && films.letterboxdUsername) {
+    return `${name} is ${films.letterboxdUsername} on Letterboxd. The Screening Room links to the profile and shows the latest diary entries. Opening it now.`;
+  }
+  if (favs.length && has(q, ["best", "top", "number one", "all time", "all-time", "greatest"])) {
+    return `${name}'s number one is ${titles[0]}. The rest of the top four: ${listAnd(titles.slice(1))}. Opening the Screening Room.`;
+  }
+  if (favs.length) {
+    return `Dimming the lights. ${name}'s four favourite films, in order: ${listAnd(titles)}. Below them in the Screening Room are the 50 most recent films logged on Letterboxd.`;
+  }
+  return "Opening the Screening Room, the film diary.";
+}
+
+/** Fixed answers about the Radio, assembled only from content/radio. */
+function musicReply(q: string): string | null {
+  const qw = words(q);
+  if (!has(q, MUSIC_WORDS) && !["band", "bands", "artist", "artists", "singer"].some((w) => qw.has(w))) return null;
+  const stations = radio.isExample ? [] : radio.stations;
+  if (!stations.length) {
+    return `Opening the Radio. ${profile.shortName}'s music picks haven't been published yet, so there's nothing on air. I'd rather not guess at anyone's taste.`;
+  }
+  return `Tuning in to the Radio: ${listAnd(stations.map((s) => s.title))}. Nothing plays until you press play.`;
+}
+
 function norm(s: string) {
   return s.toLowerCase().replace(/[^a-z0-9\s-]/g, " ");
 }
@@ -119,14 +172,10 @@ export function localRespond(req: ChatRequest): ChatResponse {
   if (has(q, ["contact", "email", "reach", "get in touch", "linkedin", "hire"])) {
     return reply(`Here's how to get in touch. Public channels are ${profile.links.map((l) => l.label).join(" and ")}.`, ["contact"], [{ type: "show_contact" }]);
   }
-  if (has(q, ["music", "radio", "spotify", "song", "album", "listen"])) {
-    const r = radio.stations.length && !radio.isExample ? `Tuning in to the Radio. There are ${radio.stations.length} stations, and nothing plays until you press play.` : "Opening the Radio. The music collection is still being curated, so there's not much on air yet.";
-    return reply(r, ["radio"], [{ type: "open_radio" }]);
-  }
-  if (has(q, ["film", "movie", "cinema", "letterboxd", "screening", "watch"])) {
-    const r = films.diary.length && !films.isExample ? "Opening the Screening Room, the film diary." : "Opening the Screening Room. The film diary hasn't been published yet.";
-    return reply(r, ["films"], [{ type: "open_screening_room" }]);
-  }
+  const music = musicReply(q);
+  if (music) return reply(music, ["radio"], [{ type: "open_radio" }]);
+  const film = filmReply(q);
+  if (film) return reply(film, ["films"], [{ type: "open_screening_room" }]);
 
   const current = contextProject(req);
   const ranked = scoreProjects(text);

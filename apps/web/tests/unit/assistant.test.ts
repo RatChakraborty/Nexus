@@ -35,6 +35,20 @@ describe("local responder", () => {
     expect(types(ask("what music do you like"))).toEqual(["open_radio"]);
     expect(types(ask("favourite films?"))).toEqual(["open_screening_room"]);
   });
+  it("answers film and music questions from content only", () => {
+    const favs = ask("What are his favorite movies?");
+    expect(favs.reply).toMatch(/Cinema Paradiso \(1988\), Memories of Murder \(2003\), Cloud Atlas \(2012\) and Minari \(2020\)/);
+    expect(types(favs)).toEqual(["open_screening_room"]);
+    expect(ask("favourite film of all time?").reply).toMatch(/number one is Cinema Paradiso/);
+    expect(ask("Does he like Bong Joon Ho?").reply).toMatch(/Memories of Murder .* number 2/);
+    expect(ask("does he write movie reviews").reply).toMatch(/rates films rather than reviewing/);
+    expect(ask("what's his letterboxd").reply).toContain("Ulratak");
+    expect(ask("Give me an explanation of Pact").reply).not.toMatch(/favourite films/);
+    const music = ask("who is his favourite artist?");
+    expect(types(music)).toEqual(["open_radio"]);
+    expect(music.reply).toMatch(/haven't been published/);
+    expect(types(ask("Tell me about Tracking linguistic evolution in Greek"))).not.toContain("open_radio");
+  });
   it("admits unknowns instead of inventing", () => {
     const r = ask("What was his GPA at university?");
     expect(r.reply).toMatch(/approved material|haven't been published/);
