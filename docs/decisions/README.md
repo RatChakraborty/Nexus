@@ -61,13 +61,17 @@ assistant until approved. `NEXUS_SHOW_UNREVIEWED=1` shows it for local review.
 
 ## 010: Opt-in on-device model (transformers.js)
 
-Visitors can turn on Qwen2.5-0.5B-Instruct (ONNX, from `onnx-community`), run in a Web Worker by
-transformers.js: WebGPU with 4-bit weights where the GPU supports fp16, otherwise WebAssembly with 8-bit weights.
+Visitors can turn on a fine-tuned Qwen2.5-0.5B-Instruct (4-bit ONNX, published as
+`LutarianBlackBeard/nexus-qwen2.5-0.5b-instruct-onnx`), run in a Web Worker by transformers.js on WebGPU or
+WebAssembly.
 Hosting costs nothing: Hugging Face serves the weights, and the ONNX Runtime files are copied into `public/ort` at
 build time (`scripts/copy-ort.mjs`) instead of loading from a CDN.
 
 The model never chooses actions. The keyword responder still picks sources and site actions in the browser, and
 the model only rewrites explanatory answers from those sources. A reply is rejected, and the keyword answer is
 used instead, if it is empty, contains a link, or contains a number that isn't in the source text. Navigation,
-contact, résumé, refusals and fallbacks always use the fixed answers. Not fine-tuned: with this little content,
-fine-tuning would teach style rather than facts and add invention risk; revisit with a LoRA if the voice matters.
+contact, résumé, refusals and fallbacks always use the fixed answers. The stock model invented facts
+and slipped into first person, so it was LoRA fine-tuned on 148 rewordings generated from the site's content
+(`scripts/finetune`). On 98 test questions the 4-bit export passes the checks 96% of the time (100% on three
+projects held out of training), against 13% for the stock model. Asymmetric 4-bit quantization was chosen over
+symmetric (87%). Every reply is still checked, since the model can drop details or word them tersely.

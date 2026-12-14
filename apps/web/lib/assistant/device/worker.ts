@@ -44,7 +44,7 @@ async function load() {
   let last = -1;
   generator = (await pipeline("text-generation", DEVICE_MODEL.id, {
     device: backend,
-    dtype: webgpu ? "q4f16" : "q4",
+    dtype: DEVICE_MODEL.dtype,
     progress_callback: (info: { status: string; progress?: number }) => {
       if (info.status === "progress_total" && typeof info.progress === "number") {
         const p = Math.floor(info.progress);

@@ -27,10 +27,13 @@ answer. No private data.
 
 **Evaluation.** 98 held-out questions, including three projects excluded from training. The site checks
 every reply (numbers, links, pronouns, vocabulary, item/detail pairs, repetition) and falls back to the
-fixed answer if a check fails. Pass rates, full precision: 95% overall (base model 13%); 100% on topics seen
-in training; 89% on held-out projects. Manual review found no factual errors in replies that pass.
+fixed answer if a check fails. Pass rates for this 4-bit file, run with transformers.js: 96% overall
+(94/98; the base model passes 13%); 92% on topics seen in training; 100% on held-out projects. The four
+rejections: two shortened a version number (v0.1.0 to v0.1) and two copied a first-person phrase from the
+source text, which has since been rewritten. A manual review of the passing replies found no invented
+facts; some are terser than the full-precision model ("Status: Experimental, ...") or drop a detail.
 
 **Limitations.** Small model: it can still mis-combine details, which is why the site checks every reply
 and never lets it choose actions. English only.
 
-Files: `onnx/model_q4.onnx` (MatMulNBits, block size 32), tokenizer and config.
+Files: `onnx/model_q4.onnx` (MatMulNBits, 4-bit asymmetric, block size 32; about 775 MB), tokenizer and config.

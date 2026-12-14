@@ -17,6 +17,6 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 3. **Evaluate**: `python generate.py /tmp/ft-run/merged /tmp/ft-data/test.jsonl /tmp/out.json`, then
    `OUTS=/tmp/out.json npx vitest run -c scripts/finetune/vitest.config.ts score` writes `out.json.report.md`.
 4. **Export for the browser**: `optimum-cli export onnx --model /tmp/ft-run/merged --task text-generation-with-past /tmp/ft-onnx`,
-   then `python quantize.py /tmp/ft-onnx /tmp/ft-run/merged /tmp/ft-web` and copy the base model's
+   then `python quantize.py /tmp/ft-onnx /tmp/ft-run/merged /tmp/ft-web --asymmetric` and copy the base model's
    `tokenizer_config.json` (it carries the chat template) into `/tmp/ft-web`.
 5. Re-score the 4-bit export with transformers.js before publishing it, since quantization can change outputs.

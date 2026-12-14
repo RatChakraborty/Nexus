@@ -1,12 +1,11 @@
 /** The small model the on-device assistant runs, and what visitors download. */
 export const DEVICE_MODEL = {
-  id: "onnx-community/Qwen2.5-0.5B-Instruct",
-  label: "Qwen2.5 0.5B Instruct",
-  /**
-   * Approximate download. Both paths use 4-bit weights: fp16 activations on WebGPU, fp32 on WebAssembly.
-   * The 8-bit ("quantized") export of this model ignores its prompt entirely, so it is never used.
-   */
-  sizeMb: { webgpu: 483, wasm: 786 },
+  /** Qwen2.5-0.5B-Instruct fine-tuned on rewordings of this site's content (scripts/finetune). */
+  id: "LutarianBlackBeard/nexus-qwen2.5-0.5b-instruct-onnx",
+  label: "fine-tuned Qwen2.5 0.5B",
+  /** The only export: 4-bit weights (asymmetric, block 32), fp32 activations, on WebGPU and WebAssembly alike. */
+  dtype: "q4",
+  sizeMb: { webgpu: 775, wasm: 775 },
   maxNewTokens: 120,
 } as const;
 

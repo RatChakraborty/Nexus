@@ -25,8 +25,8 @@ export default function Privacy() {
         </p>
         <h2>The on-device model</h2>
         <p>
-          NEXUS can optionally run a small language model (Qwen2.5 0.5B Instruct) inside your browser. It only starts if you turn it on. Your
-          browser then downloads the model files (500 to 800 MB) directly from Hugging Face, so Hugging Face sees that request and your network
+          NEXUS can optionally run a small language model (Qwen2.5 0.5B Instruct, fine-tuned on this site&apos;s public content) inside your browser. It only starts if you turn it on. Your
+          browser then downloads the model files (about 800 MB) directly from Hugging Face, so Hugging Face sees that request and your network
           address. The files stay in your browser&apos;s cache until you clear it. While it is on, your questions are answered entirely in your
           browser and are not sent to this site&apos;s server. Turning it on is remembered in local storage so it reloads the next time you open
           NEXUS; turning it off forgets that choice.

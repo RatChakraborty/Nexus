@@ -17,7 +17,8 @@ export function DeviceModelControl() {
     if (deviceOptedIn() && useNexus.getState().device === "off") enableDevice();
   }, []);
 
-  const size = `${Math.round(DEVICE_MODEL.sizeMb.webgpu / 100) * 100}–${Math.round(DEVICE_MODEL.sizeMb.wasm / 100) * 100} MB`;
+  const [lo, hi] = [DEVICE_MODEL.sizeMb.webgpu, DEVICE_MODEL.sizeMb.wasm].map((mb) => Math.round(mb / 100) * 100);
+  const size = lo === hi ? `about ${lo} MB` : `${lo}–${hi} MB`;
 
   return (
     <div className={styles.device} data-state={device}>
