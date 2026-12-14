@@ -8,7 +8,7 @@ tok = AutoTokenizer.from_pretrained(model_dir)
 model = AutoModelForCausalLM.from_pretrained(model_dir, torch_dtype=torch.float32).eval()
 rows = [json.loads(l) for l in open(split)]
 for i, r in enumerate(rows):
-    ids = tok.apply_chat_template(r["messages"], add_generation_prompt=True, return_tensors="pt")
+    ids = tok.apply_chat_template(r["messages"], add_generation_prompt=True, return_tensors="pt", return_dict=True)["input_ids"]
     t = time.time()
     with torch.no_grad():
         o = model.generate(ids, max_new_tokens=160, do_sample=False, repetition_penalty=1.1)
