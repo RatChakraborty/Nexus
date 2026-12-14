@@ -3,3 +3,5 @@ transformers>=4.50
 peft>=0.14
 accelerate>=1.0
 safetensors
+onnx_ir
+optimum-onnx[onnxruntime]
