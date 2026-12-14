@@ -155,7 +155,7 @@ export function localRespond(req: ChatRequest): ChatResponse {
       [{ type: "open_project", slug: subject.slug }, { type: "highlight_section", section: "results" }],
     );
   }
-  if (subject && has(q, ["architecture", "how does it work", "how it works", "design", "built"])) {
+  if (subject && (has(q, ["architecture", "how does it work", "how it works", "design", "built", "under the hood"]) || /\bhow (does|do|is)\b.*\b(work|works|built|made)\b/.test(q))) {
     return reply(
       subject.architecture ? `${subject.title}, in short: ${subject.architecture.flow.join(", then ")}. ${subject.architecture.text}` : `${subject.title}: ${subject.approach[0]}`,
       [subject.slug],

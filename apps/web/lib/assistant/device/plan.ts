@@ -57,7 +57,10 @@ export function unsupportedNumbers(reply: string, reference: string): string[] {
 }
 
 const STOP = new Set(
-  "the a an and or but of to in on at for with from by as is are was were be been being it its this that these those he she they them their there here which who whom whose what when where why how not no yes can could will would should may might also more most very just than then so such into about over under after before between through during each other some any all both only own same too his her has have had do does did done using used use well like make makes made one two three include includes including based while where".split(" "),
+  ("the a an and or but of to in on at for with from by as is are was were be been being it its this that these those he she they them their there here which who whom whose what when where why how not no yes can could will would should may might also more most very just than then so such into about over under after before between through during each other some any all both only own same too his her has have had do does did done using used use well like make makes made one two three include includes including based while where" +
+    // Framing words a rewording may add without stating a fact.
+    " here what's it's that's there's page details project projects documented result results status main caveats limitations limitation steps step order brief overview works work taken part roles still currently sure".split(" ").join(" ")
+  ).split(" "),
 );
 const words = (t: string) => t.toLowerCase().normalize("NFKD").replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length > 3 && !STOP.has(w));
 const stem = (w: string) => w.replace(/(ings?|ed|es|s|ly)$/, "");
@@ -70,15 +73,23 @@ export function support(reply: string, reference: string): number {
   return ws.filter((w) => ref.has(stem(w))).length / ws.length;
 }
 
-/** Decide whether the model's reply can replace the keyword answer. */
-export function acceptDeviceReply(reply: string, reference: string): string | null {
+export type ReplyCheck = { ok: true; text: string } | { ok: false; reason: "length" | "number" | "link" | "pronoun" | "unsupported" };
+
+/** Check the model's reply against the approved reference, saying why it fails. */
+export function checkDeviceReply(reply: string, reference: string): ReplyCheck {
   const text = reply.replace(/[*#`_]+/g, "").replace(/\s+/g, " ").trim();
-  if (text.length < 20 || text.length > 700) return null;
-  if (unsupportedNumbers(text, reference).length) return null;
-  if (/https?:\/\/|www\./i.test(text)) return null;
+  if (text.length < 20 || text.length > 900) return { ok: false, reason: "length" };
+  if (unsupportedNumbers(text, reference).length) return { ok: false, reason: "number" };
+  if (/https?:\/\/|www\./i.test(text)) return { ok: false, reason: "link" };
   // It speaks about Ratul by name: never as Ratul, and without assuming pronouns.
-  if (/(^|[\s"“(])(I|I'm|I've|my|me|he|him|his|she|her|hers)\b/i.test(text)) return null;
+  if (/(^|[\s"“(])(I(?=[\s'’,])|my|me|he|him|his|she|her|hers)\b/i.test(text) || /(^|[\s"“(])I$/.test(text)) return { ok: false, reason: "pronoun" };
   // Nearly every content word must come from the approved text.
-  if (support(text, reference) < 0.85) return null;
-  return text;
+  if (support(text, reference) < 0.85) return { ok: false, reason: "unsupported" };
+  return { ok: true, text };
+}
+
+/** The reply to show, or null to keep the keyword answer. */
+export function acceptDeviceReply(reply: string, reference: string): string | null {
+  const c = checkDeviceReply(reply, reference);
+  return c.ok ? c.text : null;
 }
