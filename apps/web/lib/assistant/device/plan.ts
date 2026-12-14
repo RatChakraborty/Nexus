@@ -73,7 +73,32 @@ export function support(reply: string, reference: string): number {
   return ws.filter((w) => ref.has(stem(w))).length / ws.length;
 }
 
-export type ReplyCheck = { ok: true; text: string } | { ok: false; reason: "length" | "number" | "link" | "pronoun" | "unsupported" };
+export type ReplyCheck = { ok: true; text: string } | { ok: false; reason: "length" | "number" | "link" | "pronoun" | "unsupported" | "mismatch" | "repetition" };
+
+const squash = (t: string) => t.toLowerCase().replace(/\s+/g, " ");
+
+/** "Name (detail)" pairs must appear as written: catches details moved onto the wrong item. */
+export function mismatchedPairs(reply: string, reference: string): string[] {
+  const ref = squash(reference);
+  return [...reply.matchAll(/([A-Z][\w.+-]*) \(([^()]{2,80})\)/g)].map((m) => m[0]).filter((pair) => !ref.includes(squash(pair)));
+}
+
+const sixGrams = (t: string) => {
+  const w = squash(t).replace(/[^a-z0-9\s]/g, " ").split(/\s+/).filter(Boolean);
+  const counts = new Map<string, number>();
+  for (let i = 0; i + 6 <= w.length; i++) {
+    const k = w.slice(i, i + 6).join(" ");
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  return counts;
+};
+
+/** True when a run of six words repeats more often than it does in the reference (the model is looping). */
+export function repeats(reply: string, reference = ""): boolean {
+  const ref = sixGrams(reference);
+  for (const [k, n] of sixGrams(reply)) if (n > 1 && n > (ref.get(k) ?? 0)) return true;
+  return false;
+}
 
 /** Check the model's reply against the approved reference, saying why it fails. */
 export function checkDeviceReply(reply: string, reference: string): ReplyCheck {
@@ -85,6 +110,8 @@ export function checkDeviceReply(reply: string, reference: string): ReplyCheck {
   if (/(^|[\s"“(])(I(?=[\s'’,])|my|me|he|him|his|she|her|hers)\b/i.test(text) || /(^|[\s"“(])I$/.test(text)) return { ok: false, reason: "pronoun" };
   // Nearly every content word must come from the approved text.
   if (support(text, reference) < 0.85) return { ok: false, reason: "unsupported" };
+  if (mismatchedPairs(text, reference).length) return { ok: false, reason: "mismatch" };
+  if (repeats(text, reference)) return { ok: false, reason: "repetition" };
   return { ok: true, text };
 }
 

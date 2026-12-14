@@ -55,4 +55,11 @@ describe("checking the model's reply", () => {
     expect(acceptDeviceReply("  ", ref)).toBeNull();
     expect(acceptDeviceReply("**Nautilus** cut the error in 2026.", ref)).toBe("Nautilus cut the error in 2026.");
   });
+
+  it("rejects details attached to the wrong item, and looping text", () => {
+    const ref = "In order: Discover, then Validate (host policy), then Pay (sandbox, explicit consent), then Audit.";
+    expect(acceptDeviceReply("In order: Discover, then Validate (host policy), then Pay (sandbox, explicit consent), then Audit.", ref)).not.toBeNull();
+    expect(acceptDeviceReply("In order: Discover, then Verify (sandbox, explicit consent), then Pay (sandbox, explicit consent), then Audit.", ref)).toBeNull();
+    expect(acceptDeviceReply("In order: Discover, then Validate, then Pay, then Audit. In order: Discover, then Validate, then Pay, then Audit.", ref)).toBeNull();
+  });
 });
