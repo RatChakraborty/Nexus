@@ -10,6 +10,10 @@ browsers with a real microphone, and any Vercel deployment.
   request itself has only been exercised without a key.
 - **Voice** depends on browser support (Chrome/Edge/Safari; not Firefox). Recognition accuracy and the synthetic
   voice are whatever the browser provides. Mobile Safari may stop recognition after silence; press the mic again.
+- **On-device model**: a 0.5B model is slow on CPU (WebAssembly) and can still word things loosely; numbers
+  and links are checked against the source text, other wording is not. Needs about 500 MB of download and
+  several GB of free memory; it is not offered when the browser reports less than 4 GB. Tested in headless
+  Chromium only (see the session notes), not on phones or Safari.
 - **Rate limits are per instance**, so the effective limit scales with the number of warm instances.
 - **Demo cold starts** on Vercel Python may take several seconds the first time.
 - **Analytics**: none installed.

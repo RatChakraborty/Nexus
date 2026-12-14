@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { endSession, interrupt, sendMessage, setSpeakReplies, startVoice, stopVoice } from "@/lib/assistant/client";
 import { useNexus } from "@/lib/store";
+import { DeviceModelControl } from "./DeviceModelControl";
 import { RobotFace } from "./RobotFace";
 import styles from "./Companion.module.css";
 
@@ -31,6 +32,7 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
   const voice = useNexus((s) => s.voice);
   const interim = useNexus((s) => s.interim);
   const speakReplies = useNexus((s) => s.speakReplies);
+  const draft = useNexus((s) => s.draft);
   const [text, setText] = useState("");
   const listRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -43,7 +45,7 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
   useEffect(() => {
     const el = listRef.current;
     if (el) el.scrollTop = el.scrollHeight;
-  }, [transcript.length, interim]);
+  }, [transcript.length, interim, draft]);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -66,7 +68,7 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
           <p className={styles.panelTitle}>NEXUS</p>
           <p className={styles.panelStatus} role="status" aria-live="polite">
             {voice === "requesting" ? "Waiting for microphone permission…" : STATUS_TEXT[avatar]}
-            {lastMode === "local" ? " · answering from the site index" : ""}
+            {lastMode === "local" ? " · answering from the site index" : lastMode === "device" ? " · answered on this device" : ""}
           </p>
           </div>
         </div>
@@ -133,7 +135,12 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
             ) : null}
           </li>
         ))}
-        {pending ? (
+        {draft !== null ? (
+          // Streaming text stays out of the live region; the finished answer is announced once.
+          <li className={styles.msg_assistant} aria-hidden="true" data-draft>
+            <p>{draft}</p>
+          </li>
+        ) : pending ? (
           <li className={styles.msg_pending} aria-label="NEXUS is thinking">
             <span />
             <span />
@@ -181,6 +188,8 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
           <span className="visually-hidden">{voiceOn ? "Turn off microphone" : "Talk with your voice"}</span>
         </button>
       </form>
+
+      <DeviceModelControl />
 
       <footer className={styles.panelFoot}>
         {avatar === "speaking" || pending ? (

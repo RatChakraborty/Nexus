@@ -3,7 +3,7 @@
  * Used when no language model is configured or the model is unavailable. It never
  * generates facts; every sentence is assembled from approved records.
  */
-import { experience, featuredProjects, films, formatMonth, getProject, resumes, profile, projects, radio, STATUS_LABEL } from "@/lib/content/registry";
+import { experience, featuredProjects, films, formatMonth, getProject, projectHref, resumes, profile, projects, radio, STATUS_LABEL } from "@/lib/content/registry";
 import type { Project } from "@/lib/content/schema";
 import type { Action, ActionEnvelope } from "@/lib/actions/schema";
 import { resolveSources } from "./knowledge";
@@ -83,11 +83,12 @@ function describe(p: Project): string {
 export function localRespond(req: ChatRequest): ChatResponse {
   const text = req.messages[req.messages.length - 1].text;
   const q = norm(text);
-  const reply = (r: string, sources: string[], actions: Action[] = []): ChatResponse => ({
+  const reply = (r: string, sources: string[], actions: Action[] = [], explain = false): ChatResponse => ({
     reply: r,
     sources: resolveSources(sources),
     actions: actions.map(envelope),
     mode: "local",
+    ...(explain ? { explain: { sources } } : {}),
   });
 
   if (/^\s*(hi|hello|hey|good (morning|afternoon|evening)|yo)\b/.test(q) && q.split(/\s+/).length <= 4) {
@@ -144,6 +145,7 @@ export function localRespond(req: ChatRequest): ChatResponse {
       subject.limitations.length ? `Limitations of ${subject.title}: ${subject.limitations.slice(0, 3).join(" ")}` : `No limitations are recorded for ${subject.title}.`,
       [subject.slug],
       [{ type: "open_project", slug: subject.slug }, { type: "highlight_section", section: "limitations" }],
+      true,
     );
   }
   if (subject && has(q, ["result", "number", "metric", "how well", "outcome", "perform"])) {
@@ -158,6 +160,7 @@ export function localRespond(req: ChatRequest): ChatResponse {
       subject.architecture ? `${subject.title}, in short: ${subject.architecture.flow.join(", then ")}. ${subject.architecture.text}` : `${subject.title}: ${subject.approach[0]}`,
       [subject.slug],
       [{ type: "open_project", slug: subject.slug }, { type: "highlight_section", section: "architecture" }],
+      true,
     );
   }
   if (subject?.demo && has(q, ["run", "demo", "try", "simulate", "simulation"])) {
@@ -168,15 +171,17 @@ export function localRespond(req: ChatRequest): ChatResponse {
     );
   }
   if (target) {
-    return reply(describe(target), [target.slug], [{ type: "open_project", slug: target.slug }]);
+    return reply(describe(target), [target.slug], [{ type: "open_project", slug: target.slug }], true);
   }
 
   if (profile.current && has(q, ["right now", "currently", "these days", "at the moment", "working on now", "up to"])) {
-    const slug = profile.current.href.startsWith("/work/") ? profile.current.href.slice(6) : undefined;
+    const href = profile.current.href;
+    const slug = projects.find((p) => projectHref(p) === href)?.slug;
     return reply(
       profile.current.text.replace(/^Currently /, `${profile.shortName} is currently `),
       slug ? [slug] : ["profile"],
       slug ? [{ type: "open_project", slug }] : [],
+      true,
     );
   }
   // Personal details that are never published: say so instead of guessing.
@@ -189,7 +194,7 @@ export function localRespond(req: ChatRequest): ChatResponse {
   if (has(q, ["hackathon", "competition", "codegeist", "award", "prize"])) {
     if (!experience.events.length) return reply("No events or competitions have been published on this site yet.", ["experience"]);
     const list = experience.events.map((e) => `${e.title} (${formatMonth(e.date)}): ${e.summary}`).join(" ");
-    return reply(list, ["experience"], [{ type: "navigate", route: "/about" }]);
+    return reply(list, ["experience"], [{ type: "navigate", route: "/about" }], true);
   }
   if (has(q, ["about him", "about ratul", "about them", "who is", "who's", "background", "education", "study", "studied", "university", "college", "school", "degree", "major", "carnegie", "cmu", "research", "advisor", "experience", "skills", "worked", "work history", "compan", "employ", "job", "internship"])) {
     const edu = experience.education.map((e) => `${e.degree} at ${e.institution} (${e.period.toLowerCase()})`).join("; ");
@@ -199,7 +204,7 @@ export function localRespond(req: ChatRequest): ChatResponse {
     if (roles) parts.push(`Research: ${roles}.`);
     if (!edu && !roles) parts.push("Education and work history haven't been published on this site yet, so I can't answer questions about them.");
     else parts.push("No industry employment is listed beyond that.");
-    return reply(parts.join(" "), ["profile", "experience"], [{ type: "navigate", route: "/about" }]);
+    return reply(parts.join(" "), ["profile", "experience"], [{ type: "navigate", route: "/about" }], true);
   }
   if (has(q, ["project", "work", "portfolio", "built", "show me", "best", "featured", "machine learning", " ml", " ai", "research"])) {
     return reply(

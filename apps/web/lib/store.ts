@@ -16,9 +16,12 @@ export type TranscriptEntry = {
   text: string;
   sources?: Source[];
   results?: ActionResult[];
-  mode?: "model" | "local";
+  mode?: "model" | "local" | "device";
   runOffer?: boolean;
 };
+
+/** The opt-in small model that runs in the visitor's browser. */
+export type DeviceStatus = "off" | "loading" | "ready" | "error" | "unsupported";
 
 export type VoiceStatus = "off" | "unsupported" | "requesting" | "ready" | "denied" | "error";
 
@@ -50,6 +53,12 @@ type State = {
   /** Hero anchor box in document coordinates (home page only). */
   hero: { top: number; left: number; size: number } | null;
   heroVisible: boolean;
+  device: DeviceStatus;
+  /** Download progress, 0 to 100, while loading. */
+  deviceProgress: number;
+  deviceBackend: "webgpu" | "wasm" | null;
+  /** Text the on-device model is still writing; shown outside the live transcript. */
+  draft: string | null;
 };
 
 type Actions = {
@@ -83,6 +92,10 @@ const initial: State = {
   runRequest: 0,
   hero: null,
   heroVisible: false,
+  device: "off",
+  deviceProgress: 0,
+  deviceBackend: null,
+  draft: null,
 };
 
 export const useNexus = create<State & Actions>((set) => ({
@@ -96,7 +109,7 @@ export const useNexus = create<State & Actions>((set) => ({
   update: (id, patch) => set((s) => ({ transcript: s.transcript.map((t) => (t.id === id ? { ...t, ...patch } : t)) })),
   activate: () => set((s) => (s.activated ? { panelOpen: true } : { activated: true, panelOpen: true, avatar: "happy" })),
   reset: () => {
-    const { presentation, hero, heroVisible, navSeq, demoMounted } = useNexus.getState();
-    set({ ...initial, presentation, hero, heroVisible, navSeq, demoMounted, activated: true });
+    const { presentation, hero, heroVisible, navSeq, demoMounted, device, deviceProgress, deviceBackend } = useNexus.getState();
+    set({ ...initial, presentation, hero, heroVisible, navSeq, demoMounted, device, deviceProgress, deviceBackend, activated: true });
   },
 }));

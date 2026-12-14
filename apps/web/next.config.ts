@@ -26,11 +26,14 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: [
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
+              // 'wasm-unsafe-eval' lets the opt-in on-device model compile WebAssembly; it does not allow eval().
+              "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
               "style-src 'self' 'unsafe-inline'",
               "img-src 'self' data: https://i.scdn.co https://a.ltrbxd.com",
               "font-src 'self'",
-              "connect-src 'self'",
+              // Model weights for the opt-in on-device assistant come from Hugging Face.
+              "connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co",
+              "worker-src 'self' blob:",
               "frame-src https://open.spotify.com",
               "media-src 'self'",
               "object-src 'none'",

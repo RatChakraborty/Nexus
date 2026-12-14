@@ -3,7 +3,8 @@
 import { dispatchActions, type Navigator } from "@/lib/actions/dispatch";
 import { useNexus } from "@/lib/store";
 import { VoiceSession, voiceSupport } from "@/lib/voice/speech";
-import type { ChatResponse } from "./types";
+import { generateOnDevice, interruptDevice } from "./device";
+import type { ActionResult, ChatResponse } from "./types";
 
 let voice: VoiceSession | null = null;
 let controller: AbortController | null = null;
@@ -79,6 +80,16 @@ export async function sendMessage(text: string, ctx: Ctx) {
   const actionResults = store.unreportedResults;
   useNexus.setState({ unreportedResults: [] });
 
+  if (useNexus.getState().device === "ready") {
+    try {
+      await answerOnDevice(history, actionResults, ctx, navSeqAtRequest, signal);
+      return;
+    } catch {
+      // Fall through to the server if the on-device path fails outright.
+      useNexus.setState({ draft: null });
+    }
+  }
+
   try {
     const res = await fetch("/api/assistant/chat", {
       method: "POST",
@@ -91,13 +102,7 @@ export async function sendMessage(text: string, ctx: Ctx) {
     const data = (await res.json()) as ChatResponse;
     if (signal.aborted) return;
     const entryId = useNexus.getState().push({ role: "assistant", text: data.reply, sources: data.sources, mode: data.mode });
-    const results = dispatchActions(data.actions, { router: ctx.router, pathname: ctx.pathname, navSeqAtRequest, entryId });
-    if (results.length) {
-      useNexus.getState().update(entryId, { results });
-      useNexus.setState({ unreportedResults: results });
-    }
-    useNexus.setState({ pending: false });
-    say(data.reply);
+    finish(data, entryId, ctx, navSeqAtRequest, data.reply);
   } catch (err) {
     if ((err as Error).name === "AbortError") return;
     const msg =
@@ -110,6 +115,58 @@ export async function sendMessage(text: string, ctx: Ctx) {
       if (useNexus.getState().avatar === "error") useNexus.setState({ avatar: "idle" });
     }, 4000);
   }
+}
+
+type History = { role: "user" | "assistant"; text: string }[];
+
+/**
+ * Answer entirely in the browser: the keyword responder picks sources and
+ * actions, and the small model rewrites the answer from those sources.
+ */
+async function answerOnDevice(history: History, actionResults: ActionResult[], ctx: Ctx, navSeqAtRequest: number, signal: AbortSignal) {
+  const { planDeviceAnswer, acceptDeviceReply } = await import("./device/plan");
+  const plan = planDeviceAnswer({ messages: history, pathname: ctx.pathname, actionResults });
+  if (signal.aborted) return;
+  const { base } = plan;
+
+  if (!plan.prompt || !plan.reference) {
+    const entryId = useNexus.getState().push({ role: "assistant", text: base.reply, sources: base.sources, mode: "local" });
+    finish(base, entryId, ctx, navSeqAtRequest, base.reply);
+    return;
+  }
+
+  // Actions don't depend on the wording, so the page can move while the model writes.
+  const results = dispatchActions(base.actions, { router: ctx.router, pathname: ctx.pathname, navSeqAtRequest });
+  const stop = () => interruptDevice();
+  signal.addEventListener("abort", stop, { once: true });
+  let text: string | null = null;
+  try {
+    const raw = await generateOnDevice(plan.prompt, (t) => {
+      if (!signal.aborted) useNexus.setState({ draft: t, pending: false });
+    });
+    text = acceptDeviceReply(raw, plan.reference);
+  } catch {
+    text = null;
+  } finally {
+    signal.removeEventListener("abort", stop);
+    useNexus.setState({ draft: null });
+  }
+  if (signal.aborted) return;
+  const final = text ?? base.reply;
+  useNexus.getState().push({ role: "assistant", text: final, sources: base.sources, mode: text ? "device" : "local", ...(results.length ? { results } : {}) });
+  if (results.length) useNexus.setState({ unreportedResults: results });
+  useNexus.setState({ pending: false });
+  say(final);
+}
+
+function finish(data: ChatResponse, entryId: string, ctx: Ctx, navSeqAtRequest: number, spoken: string) {
+  const results = dispatchActions(data.actions, { router: ctx.router, pathname: ctx.pathname, navSeqAtRequest, entryId });
+  if (results.length) {
+    useNexus.getState().update(entryId, { results });
+    useNexus.setState({ unreportedResults: results });
+  }
+  useNexus.setState({ pending: false });
+  say(spoken);
 }
 
 let ctxRef: Ctx | null = null;

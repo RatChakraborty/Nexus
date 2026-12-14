@@ -23,6 +23,14 @@ export default function Privacy() {
           the browser vendor&apos;s speech service. The microphone is only requested when you press the microphone button, and it is released
           when you turn voice off or end the session. Spoken replies use your device&apos;s speech synthesis.
         </p>
+        <h2>The on-device model</h2>
+        <p>
+          NEXUS can optionally run a small language model (Qwen2.5 0.5B Instruct) inside your browser. It only starts if you turn it on. Your
+          browser then downloads the model files (about 500 MB) directly from Hugging Face, so Hugging Face sees that request and your network
+          address. The files stay in your browser&apos;s cache until you clear it. While it is on, your questions are answered entirely in your
+          browser and are not sent to this site&apos;s server. Turning it on is remembered in local storage so it reloads the next time you open
+          NEXUS; turning it off forgets that choice.
+        </p>
         <h2>Demos</h2>
         <p>Simulation parameters you submit are sent to a separate computation service and are not stored.</p>
         <h2>Embeds</h2>
@@ -31,7 +39,7 @@ export default function Privacy() {
           policy applies to them.
         </p>
         <h2>Local storage</h2>
-        <p>The site remembers that you have seen the introduction, in your browser&apos;s local storage. Nothing else.</p>
+        <p>The site remembers, in your browser&apos;s local storage, that you have seen the introduction and whether you turned on the on-device model. Nothing else.</p>
         <h2>Abuse limits</h2>
         <p>To keep costs bounded, the server counts requests per network address for a few minutes. These counters are kept in memory only.</p>
       </div>

@@ -92,3 +92,26 @@ export function buildKnowledge(): string {
   parts.push(`[source:contact]\nPublic contact channels are listed on /contact: ${profile.links.map((l) => l.label).join(", ")}.`);
   return parts.join("\n\n");
 }
+
+let blocks: Record<string, string> | null = null;
+
+/** The knowledge text split by source id, so a caller can pick only the relevant parts. */
+export function knowledgeBlocks(): Record<string, string> {
+  if (blocks) return blocks;
+  blocks = {};
+  for (const part of buildKnowledge().split("\n\n")) {
+    const m = part.match(/^\[source:([\w-]+)\]/);
+    if (m) blocks[m[1]] = part;
+  }
+  return blocks;
+}
+
+/** Approved text for the given sources, each trimmed, for a small model's limited context. */
+export function groundingFor(ids: string[], maxPerSource = 1800): string {
+  const all = knowledgeBlocks();
+  return ids
+    .map((id) => all[id])
+    .filter((b): b is string => Boolean(b))
+    .map((b) => (b.length > maxPerSource ? `${b.slice(0, maxPerSource).replace(/\s+\S*$/, "")} …` : b))
+    .join("\n\n");
+}

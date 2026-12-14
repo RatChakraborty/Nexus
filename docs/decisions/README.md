@@ -58,3 +58,16 @@ Google requests). Warm paper background with ink, rust and blue-grey accents; te
 
 Content that needs permission (e.g. a collaborator's repository) is excluded from pages, the sitemap and the
 assistant until approved. `NEXUS_SHOW_UNREVIEWED=1` shows it for local review.
+
+## 010: Opt-in on-device model (transformers.js)
+
+Visitors can turn on Qwen2.5-0.5B-Instruct (ONNX, from `onnx-community`), run in a Web Worker by
+transformers.js: WebGPU with 4-bit weights where the GPU supports fp16, otherwise WebAssembly with 8-bit weights.
+Hosting costs nothing: Hugging Face serves the weights, and the ONNX Runtime files are copied into `public/ort` at
+build time (`scripts/copy-ort.mjs`) instead of loading from a CDN.
+
+The model never chooses actions. The keyword responder still picks sources and site actions in the browser, and
+the model only rewrites explanatory answers from those sources. A reply is rejected, and the keyword answer is
+used instead, if it is empty, contains a link, or contains a number that isn't in the source text. Navigation,
+contact, résumé, refusals and fallbacks always use the fixed answers. Not fine-tuned: with this little content,
+fine-tuning would teach style rather than facts and add invention risk; revisit with a LoRA if the voice matters.

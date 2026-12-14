@@ -6,3 +6,6 @@ __pycache__
 .env
 .env*.local
 .vercel
+
+# Copied from node_modules at build time (scripts/copy-ort.mjs)
+apps/web/public/ort/

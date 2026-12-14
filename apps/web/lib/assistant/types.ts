@@ -24,7 +24,9 @@ export type ChatResponse = {
   reply: string;
   sources: Source[];
   actions: ActionEnvelope[];
-  mode: "model" | "local";
+  mode: "model" | "local" | "device";
+  /** Set by the keyword responder when its reply may be reworded by the on-device model from these sources. */
+  explain?: { sources: string[] };
 };
 
 export type { ActionResult };
