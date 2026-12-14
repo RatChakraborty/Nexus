@@ -111,7 +111,9 @@ export function checkDeviceReply(reply: string, reference: string): ReplyCheck {
   // Nearly every content word must come from the approved text.
   if (support(text, reference) < 0.85) return { ok: false, reason: "unsupported" };
   if (mismatchedPairs(text, reference).length) return { ok: false, reason: "mismatch" };
-  if (repeats(text, reference)) return { ok: false, reason: "repetition" };
+  // Repetition is judged against the answer being reworded, not the notes (which restate it).
+  const draft = reference.split("\n[source:")[0];
+  if (repeats(text, draft)) return { ok: false, reason: "repetition" };
   return { ok: true, text };
 }
 
