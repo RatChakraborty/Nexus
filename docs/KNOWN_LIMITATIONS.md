@@ -5,7 +5,7 @@ demo against the real library. Not verified: the Claude model path (no API key w
 browsers with a real microphone, and any Vercel deployment.
 
 - **Content**: facts now come from the owner's résumé; open items (PDF, email, teammate credits) are in `CONTENT_REVIEW.md`.
-- **Radio and Screening Room are empty** until Spotify links and a Letterboxd username are supplied.
+- **Radio is empty** until Spotify links are supplied. The Screening Room's recent diary depends on Letterboxd's public RSS feed; if it is down, the last good copy (per server instance) or a short notice is shown, and the favourites still render.
 - **Model path untested end to end.** Unit tests cover the mapping from model output to validated actions; the
   request itself has only been exercised without a key.
 - **Voice** depends on browser support (Chrome/Edge/Safari; not Firefox). Recognition accuracy and the synthetic

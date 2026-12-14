@@ -18,8 +18,18 @@ describe("letterboxd", () => {
   it("parses diary entries, decodes CDATA, drops lists, bad links and duplicates", () => {
     const entries = parseLetterboxdRss(RSS);
     expect(entries).toHaveLength(1);
-    expect(entries[0]).toMatchObject({ title: "Film A & Co", year: 1968, rating: 5, watched: "2026-11-20", rewatch: false });
+    expect(entries[0]).toMatchObject({ title: "Film A & Co", year: 1968, rating: 5, watched: "2026-11-20", rewatch: false, liked: false, poster: null });
     expect(JSON.stringify(entries)).not.toContain("review text");
+  });
+  it("reads the poster (Letterboxd CDN only) and like flag, never the review text, and caps at 50", () => {
+    const item = (n: number, img: string) =>
+      `<item><link>https://letterboxd.com/someone/film/f-${n}/</link><letterboxd:watchedDate>2026-11-20</letterboxd:watchedDate><letterboxd:filmTitle>F ${n}</letterboxd:filmTitle><letterboxd:filmYear>2001</letterboxd:filmYear><letterboxd:memberLike>Yes</letterboxd:memberLike><description><![CDATA[ <p><img src="${img}"/></p> <p>Loved it, a long review.</p> ]]></description></item>`;
+    const good = "https://a.ltrbxd.com/resized/film-poster/1/2/12-f-0-600-0-900-crop.jpg?v=abc";
+    const entries = parseLetterboxdRss(`<rss>${item(0, good)}${item(1, "https://evil.example/x.jpg")}${Array.from({ length: 60 }, (_, i) => item(i + 2, good)).join("")}</rss>`);
+    expect(entries).toHaveLength(50);
+    expect(entries[0]).toMatchObject({ liked: true, poster: good, rating: null });
+    expect(entries[1].poster).toBeNull();
+    expect(JSON.stringify(entries)).not.toContain("review");
   });
   it("keeps the last good snapshot when the feed fails", async () => {
     const ok = vi.fn().mockResolvedValue(new Response(RSS, { status: 200 }));

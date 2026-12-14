@@ -29,7 +29,7 @@ Environment variables (Production and Preview). All are optional; see `apps/web/
 | `SIMULATION_API_URL` | Base URL of `nexus-sim`, no trailing slash | no |
 | `SIMULATION_SHARED_SECRET` | Must equal the value on `nexus-sim` | yes |
 | `DEMO_RATE_PER_MINUTE` | Per-IP demo runs (default 10) | no |
-| `LETTERBOXD_USERNAME` | Turns on the live diary | no |
+| `LETTERBOXD_USERNAME` | Overrides the Letterboxd username in content (the diary is on by default) | no |
 | `NEXT_PUBLIC_SITE_URL` | Canonical URL once a domain is chosen | no |
 
 ### 2. `nexus-sim` (the live demo backend)
@@ -59,7 +59,7 @@ Risks to check on the first deploy:
 1. Deploy `nexus-sim`, then open `https://<sim>/health`, which should report `{"ok": true, "version": ...}`.
 2. Set `SIMULATION_API_URL` and the shared secret on `nexus-web`, then deploy.
 3. Open `https://<web>/api/health`. It reports which optional features are on, e.g.
-   `{"assistant":"local","simulation":true,"letterboxd":false}`.
+   `{"assistant":"local","simulation":true,"letterboxd":true}`.
 4. Smoke test on the production URL:
    - the 30-second recruiter path: home → featured project → résumé → contact
    - ask NEXUS "show me the simulation demo", press Run, and confirm live results with a provenance line

@@ -141,6 +141,8 @@ export const filmSchema = z.object({
   watched: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
   note: z.string().nullable(),
   letterboxdUrl: z.string().regex(/^https:\/\/letterboxd\.com\//).nullable(),
+  /** Poster art served by Letterboxd's image CDN; without it a typographic poster is drawn. */
+  poster: z.string().regex(/^https:\/\/a\.ltrbxd\.com\/[^\s"'<>]+$/).nullable().optional(),
 });
 export type Film = z.infer<typeof filmSchema>;
 

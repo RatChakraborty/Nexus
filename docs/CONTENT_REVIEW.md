@@ -62,9 +62,14 @@ were team projects. Applied:
 
 ## Screening Room (`content/films/collection.json`)
 
-- [ ] Letterboxd username (set `LETTERBOXD_USERNAME` too, to enable the live diary)
-- [ ] Favourite films, "now screening", ratings and notes
-- [ ] Poster use: currently text-only "poster" cards; no studio artwork is used.
+- [x] Letterboxd username: Ulratak. The live diary reads the public RSS feed (latest 50 entries,
+      ratings, likes and rewatches only; review text is never read).
+- [x] Four favourites, in order: Cinema Paradiso, Memories of Murder, Cloud Atlas, Minari
+      (ratings are the owner's own on Letterboxd).
+- [x] No reviews or notes: the owner rates, doesn't review.
+- [ ] Intro line ("Ratul doesn't write reviews, just ratings…"): written from the owner's message; confirm wording.
+- [ ] "Now screening" (optional).
+- Posters are Letterboxd's own poster images, loaded from a.ltrbxd.com (already allowed by the CSP).
 
 ## Preview fixtures
 

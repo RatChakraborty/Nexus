@@ -38,6 +38,10 @@ export default function Privacy() {
           Music players on the Radio page are official Spotify embeds and only load when you choose to open them. Spotify&apos;s own privacy
           policy applies to them.
         </p>
+        <p>
+          Film posters in the Screening Room are loaded from Letterboxd&apos;s image server (a.ltrbxd.com), which sees that request and your
+          network address. The diary itself is fetched by this site&apos;s server from Letterboxd&apos;s public feed, not by your browser.
+        </p>
         <h2>Local storage</h2>
         <p>The site remembers, in your browser&apos;s local storage, that you have seen the introduction and whether you turned on the on-device model. Nothing else.</p>
         <h2>Abuse limits</h2>

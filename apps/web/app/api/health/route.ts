@@ -1,3 +1,4 @@
+import { films } from "@/lib/content/registry";
 import { NextResponse } from "next/server";
 import { isModelConfigured } from "@/lib/assistant/claude";
 
@@ -9,6 +10,6 @@ export async function GET() {
     ok: true,
     assistant: isModelConfigured() && process.env.ASSISTANT_DISABLE_MODEL !== "1" ? "model" : "local",
     simulation: Boolean(process.env.SIMULATION_API_URL),
-    letterboxd: Boolean(process.env.LETTERBOXD_USERNAME),
+    letterboxd: Boolean(process.env.LETTERBOXD_USERNAME || (!films.isExample && films.letterboxdUsername)),
   });
 }

@@ -1,9 +1,54 @@
 {
-  "intro": null,
-  "letterboxdUsername": null,
+  "intro": "Ratul doesn't write reviews, just ratings. Four favourites, then everything logged lately, straight from Letterboxd.",
+  "letterboxdUsername": "Ulratak",
   "nowScreening": null,
-  "favorites": [],
-  "diary": [],
+  "favorites": ["cinema-paradiso", "memories-of-murder", "cloud-atlas", "minari"],
+  "diary": [
+    {
+      "id": "cinema-paradiso",
+      "title": "Cinema Paradiso",
+      "year": 1988,
+      "director": "Giuseppe Tornatore",
+      "rating": 5,
+      "watched": null,
+      "note": null,
+      "letterboxdUrl": "https://letterboxd.com/ulratak/film/cinema-paradiso/",
+      "poster": "https://a.ltrbxd.com/resized/film-poster/4/5/4/9/3/45493-cinema-paradiso-0-600-0-900-crop.jpg?v=8e66264ed4"
+    },
+    {
+      "id": "memories-of-murder",
+      "title": "Memories of Murder",
+      "year": 2003,
+      "director": "Bong Joon Ho",
+      "rating": 5,
+      "watched": null,
+      "note": null,
+      "letterboxdUrl": "https://letterboxd.com/ulratak/film/memories-of-murder/",
+      "poster": "https://a.ltrbxd.com/resized/sm/upload/84/xt/e8/mw/gawnVe9cFowdoDLo9Pok12NTw39-0-600-0-900-crop.jpg?v=7cad204593"
+    },
+    {
+      "id": "cloud-atlas",
+      "title": "Cloud Atlas",
+      "year": 2012,
+      "director": "Lana Wachowski, Tom Tykwer, Lilly Wachowski",
+      "rating": 5,
+      "watched": null,
+      "note": null,
+      "letterboxdUrl": "https://letterboxd.com/ulratak/film/cloud-atlas/",
+      "poster": "https://a.ltrbxd.com/resized/film-poster/6/9/9/9/8/69998-cloud-atlas-0-600-0-900-crop.jpg?v=f10528fcd0"
+    },
+    {
+      "id": "minari",
+      "title": "Minari",
+      "year": 2020,
+      "director": "Lee Isaac Chung",
+      "rating": 5,
+      "watched": null,
+      "note": null,
+      "letterboxdUrl": "https://letterboxd.com/ulratak/film/minari/",
+      "poster": "https://a.ltrbxd.com/resized/film-poster/5/4/2/4/4/9/542449-minari-0-600-0-900-crop.jpg?v=29fbd9f379"
+    }
+  ],
   "collections": [],
-  "review": { "status": "needs-owner", "note": "Owner to supply Letterboxd username, favourite films, ratings and notes." }
+  "review": { "status": "approved", "note": "Username and four favourites (in this order) supplied by the owner. Ratings are the owner's own public Letterboxd ratings. No reviews: the owner only rates." }
 }

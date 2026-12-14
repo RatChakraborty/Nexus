@@ -5,7 +5,7 @@ import styles from "@/components/screening/Screening.module.css";
 import { films } from "@/lib/content/registry";
 import page from "../page.module.css";
 
-export const metadata: Metadata = { title: "Screening Room", description: "A film diary: favourites, recent watches and notes.", alternates: { canonical: "/screening-room" } };
+export const metadata: Metadata = { title: "Screening Room", description: "A film diary: four favourites and everything logged lately on Letterboxd.", alternates: { canonical: "/screening-room" } };
 
 function longDate(d: string) {
   return new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
@@ -60,18 +60,21 @@ export default function ScreeningRoom() {
           {favorites.length ? (
             <section aria-labelledby="favorites">
               <h2 id="favorites">Favourites</h2>
-              <ul className={styles.row}>
+              <ol className={styles.row}>
                 {favorites.map((f, i) => (
                   <li key={f.id}>
                     <figure>
                       <Poster film={f} index={i + 1} />
                       <figcaption>
+                        <span className={styles.rank} aria-hidden>
+                          No. {i + 1}
+                        </span>
                         {f.letterboxdUrl ? <a href={f.letterboxdUrl}>{f.title}</a> : f.title} ({f.year}) <Stars rating={f.rating} />
                       </figcaption>
                     </figure>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </section>
           ) : null}
 

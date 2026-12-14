@@ -87,7 +87,7 @@ export function buildKnowledge(): string {
     `[source:radio]\n${radio.stations.length && !radio.isExample ? radio.stations.map((s) => `${s.title} (${s.kind})${s.note ? `: ${s.note}` : ""}`).join("\n") : "The music collection has not been published yet."}`,
   );
   parts.push(
-    `[source:films]\n${films.diary.length && !films.isExample ? films.diary.map((f) => `${f.title} (${f.year})${f.rating ? `, ${f.rating}/5` : ""}${f.note ? `: ${f.note}` : ""}`).join("\n") : "The film diary has not been published yet."}`,
+    `[source:films]\n${films.diary.length && !films.isExample ? [films.letterboxdUsername ? `On Letterboxd as ${films.letterboxdUsername}. Ratul rates films rather than writing reviews; the Screening Room also shows the 50 most recent diary entries from Letterboxd.` : null, films.favorites.length ? `Four favourite films, in order: ${films.favorites.map((id, i) => { const f = films.diary.find((d) => d.id === id)!; return `${i + 1}. ${f.title} (${f.year}${f.director ? `, ${f.director}` : ""})`; }).join("; ")}.` : null, ...films.diary.filter((f) => !films.favorites.includes(f.id)).map((f) => `${f.title} (${f.year})${f.rating ? `, ${f.rating}/5` : ""}${f.note ? `: ${f.note}` : ""}`)].filter(Boolean).join("\n") : "The film diary has not been published yet."}`,
   );
   parts.push(`[source:contact]\nPublic contact channels are listed on /contact: ${profile.links.map((l) => l.label).join(", ")}.`);
   return parts.join("\n\n");
