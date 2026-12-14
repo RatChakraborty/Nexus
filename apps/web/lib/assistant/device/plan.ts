@@ -53,7 +53,12 @@ export function unsupportedNumbers(reply: string, reference: string): string[] {
   const ref = reference.toLowerCase().replace(/,/g, "");
   return (reply.match(NUMBER) ?? [])
     .map((n) => n.trim().replace(/[.,]+$/, ""))
-    .filter((n) => n && !ref.includes(n.toLowerCase().replace(/,/g, "")));
+    // Whole-number match: "v0.1" is not supported by "v0.1.0", nor "20" by "2020".
+    .filter((n) => {
+      if (!n) return false;
+      const esc = n.toLowerCase().replace(/,/g, "").replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      return !new RegExp(`(?<![\\d.])${esc}(?!\\.?\\d)`).test(ref);
+    });
 }
 
 const STOP = new Set(

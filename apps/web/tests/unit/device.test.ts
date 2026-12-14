@@ -38,6 +38,9 @@ describe("checking the model's reply", () => {
   it("flags numbers that aren't in the approved text", () => {
     expect(unsupportedNumbers("It cut error by 59% in 2026.", ref)).toEqual([]);
     expect(unsupportedNumbers("It cut error by 75%.", ref)).toEqual(["75%"]);
+    expect(unsupportedNumbers("Released as v0.1.", "Complete (alpha, v0.1.0).")).toEqual(["0.1"]);
+    expect(unsupportedNumbers("Released as v0.1.0.", "Complete (alpha, v0.1.0).")).toEqual([]);
+    expect(unsupportedNumbers("Started in 20.", "Started in 2020.")).toEqual(["20"]);
   });
 
   it("rejects replies in the first person or with unsupported content", () => {

@@ -1,7 +1,7 @@
 {
   "slug": "assembly-snake",
   "title": "Snake in a custom assembly language",
-  "summary": "Snake written in a Turing-complete assembly language of my own design, rendered to a 320×200 palette display.",
+  "summary": "Snake written in a Turing-complete assembly language of Ratul's own design, rendered to a 320×200 palette display.",
   "status": "archived",
   "statusNote": "Small systems exercise",
   "featured": false,
