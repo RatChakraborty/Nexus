@@ -256,7 +256,7 @@ table) without losing it?
 | + layer 3 fp32 | 425 MB | 99.4 % | 97.3 % | 2.1 % | 0.94 | 100 / 99.2 / 0.8 % |
 | + layers 3, 31, 18 fp32 | 491 MB | 97.6 % | 94.9 % | 2.7 % | 0.93 | 100 / 99.2 / 0.8 % |
 | HQQ | 426 MB | 97.9 % | 96.1 % | 1.8 % | 0.93 | 97.7 / 97.0 / 0.8 % |
-| block 64 | 370 MB | 96.1 % (rule check; judge pending) | | | | |
+| block 64 | 370 MB | 96.1 % | 92.8 % | 3.3 % | 0.90 | 97.7 / 96.2 / 1.5 % |
 | embedding + output 4-bit | _pending_ | | | | | |
 | embedding + output 4-bit, layer 3 fp32 | _pending_ | | | | | |
 | GPTQ | _pending_ | | | | | |
