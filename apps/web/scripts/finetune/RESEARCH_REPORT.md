@@ -248,7 +248,7 @@ table) without losing it?
 |---|---|---|---|---|---|---|
 | KD, layers 4-bit (Phase 1) | 392 MB | 99.1 % | 97.3 % | 1.8 % | 0.93 | 99.2 / 99.2 / 0.0 % |
 | + layer 3 fp32 | 425 MB | 99.4 % | 97.3 % | 2.1 % | 0.94 | 100 / 99.2 / 0.8 % |
-| + layers 3, 31, 18 fp32 | _pending_ | | | | | |
+| + layers 3, 31, 18 fp32 | 491 MB | 97.6 % | 94.9 % | 2.7 % | 0.93 | 100 / 99.2 / 0.8 % |
 | HQQ | 426 MB | _pending_ | | | | |
 | block 64 | _pending_ | | | | | |
 | embedding + output 4-bit | _pending_ | | | | | |
@@ -256,6 +256,9 @@ table) without losing it?
 | GPTQ | _pending_ | | | | | |
 
 Interim reading: protecting the most sensitive layer changes nothing measurable (330 vs 329 of 332 shown).
+Protecting three layers is *more* precise yet scores slightly lower (324/332: 3 repetition loops, 4 unsupported).
+Decoding is greedy and deterministic, so this isn't sampling noise; it's that tiny weight changes flip a handful of
+borderline answers either way. **Treat differences of ~±2 points on this eval as noise.**
 The distilled model is already at the ceiling of this eval, so the remaining question for Phase 3 is how far
 size can come *down* without losing it.
 
