@@ -1,0 +1,108 @@
+# Making SmolLM2-360M better and smaller: research log (December 2026)
+
+A running report on the curiosity study: can knowledge distillation, structured pruning, mixed-precision
+quantization and a few other compression methods make the small on-device NEXUS model (SmolLM2-360M,
+fine-tuned) more accurate and/or smaller? Each phase is filled in as it finishes. Numbers here are measured;
+nothing is estimated unless it says so.
+
+Status: **Phase 1 running** · Phases 2–5 queued, in order.
+
+---
+
+## 0. Setup (how every experiment is measured)
+
+### Why a new evaluation
+The first size study (`EXPERIMENTS.md`) used 98 questions, most phrased like the training data, and a single
+pass/fail check. That can't tell "memorised the template" from "learned to answer", and it misses fabrication
+the rule-based check can't see. So, before any experiment:
+
+| Decision | Why |
+|---|---|
+| **332-question eval set** (`research.ts → buildEvalSet`), 132 of them about **held-out projects** the student never trains on | Separates generalisation from memorisation. Held-out projects get every question phrasing. |
+| **Eval and distillation question templates are disjoint** (unit test asserts it) | Distillation prompts can't leak eval phrasings. |
+| **355 distillation prompts** (`buildDistillPrompts`), non-held-out projects only | Training inputs for Phase 1. |
+| **Rule check** (`checkDeviceReply`, the same gate the live site uses) → "shown" | What a visitor would actually see; anything failing falls back to the grounded draft. |
+| **NLI fact-checker** (`faithfulness.py`, DeBERTa-v3-base MNLI/FEVER/ANLI) | Catches invented facts the rule check passes. Each reply sentence must be entailed (p ≥ 0.5) by the grounded draft it rewrites. |
+| **Coverage** = share of draft sentences the reply entails | Stops a model from "winning" by saying almost nothing. |
+
+### Fact-checker calibration (engineering decisions)
+The first NLI run flagged 8 answers from the published Qwen model; manual review found 0 real fabrications.
+Fixes, each verified to keep true positives:
+- Sentence splitter re-joins abbreviations ("Prof.", "e.g.") — it was cutting sentences mid-way.
+- A `SUBJECT:` prefix gives the premise context ("It uses…" → which project).
+- Framing clauses ("Here's how it works:") are stripped before checking; if a whole sentence fails, its
+  clauses are checked one by one (fallback).
+- Copy check: a sentence that reuses ≥ 80 % of its word trigrams (plurals normalised) from the draft counts
+  as supported — NLI is unreliable on lists like "X, then Y". Bigrams let fabrications through, so trigrams.
+
+After calibration: published Qwen → 0 flags (matches manual review); SmolLM2 → flags its real fabrications
+("learns new things", "It works well so far…", "implemented Pact for…"). Six hand-labelled sentences: 6/6 right.
+
+### Metrics reported per model
+pass rate (shown), shown & faithful, shown & unsupported (fabrication that reaches a visitor), coverage —
+each for all 332 / held-out 132 / seen 200.
+
+### Baselines (new 332-question set)
+| Model | Size | Shown, all | Shown, held-out |
+|---|---|---|---|
+| Published Qwen2.5-0.5B fine-tune (4-bit asym) | 775 MB | 309/332 (93 %) | 97 % |
+| SmolLM2-360M original fine-tune (layers 4-bit) | 392 MB | 247/332 (74 %) | 76 % |
+
+Faithfulness and coverage for the baselines: _pending (running now)_.
+
+---
+
+## Phase 1 — Knowledge distillation (sequence-level) vs a no-teacher control
+
+**Question.** Does training SmolLM2 on the bigger model's answers beat training it on the same number of
+template answers?
+
+**How it's run.**
+1. Teacher = the published Qwen q4 model, run in Node exactly as the browser runs it (`teacher.mjs`):
+   4 answers per distillation prompt (1 greedy + 3 sampled at T = 0.8, top-k 50) → 1420 answers, ~89 min.
+2. Filter (`build_distill.py`): keep an answer only if it passes the site's rule check, has **no**
+   NLI-unsupported sentence, covers ≥ 60 % of the draft, and isn't a duplicate.
+3. **Control:** same prompts and the same per-prompt counts, but targets are the hand-written templates
+   (every one asserted to pass the rule check). Same count of examples, so the only difference is the teacher.
+4. Both: identical LoRA recipe as the original fine-tune (r16/α32, all projections, lr 2e-4, batch 4,
+   3 epochs, loss on answer tokens only) → ONNX → 4-bit asymmetric (layers) → same eval.
+
+**Engineering decisions.**
+- *Sequence-level, not logit KD:* Qwen's tokenizer (151k) and SmolLM2's (49k) differ, so token
+  distributions can't be matched. Logit KD would need a same-tokenizer teacher (SmolLM2-1.7B, optional #6).
+- *Filter the teacher hard:* the student copies the teacher's mistakes; only verified answers go in.
+- *A control arm:* without it, any gain could just be "more training data".
+
+**Teacher-data findings so far.**
+- Rule-check pass 84 % (failures: version-number truncation 101, repetition 50, unsupported 52).
+- 799 unique passing answers over 341 prompts. Sampling diversity was low: the teacher mostly reproduces
+  template-style answers, which limits how much new signal distillation can add.
+
+**Results.** _pending_
+
+---
+
+## Phase 2 — Structured layer pruning + healing
+**Plan.** Score each of SmolLM2's 32 layers by block influence (ShortGPT: 1 − cos similarity between a
+layer's input and output hidden states, `prune.py score`); drop the 4 / 8 / 12 least influential (never the
+first or last); heal with the Phase 1 winning data; export, quantize, eval, and time in Chromium (1 vs 4
+threads). **Results.** _pending_
+
+## Phase 3 — Mixed precision, HQQ, GPTQ
+**Plan.** Per-layer sensitivity (`sensitivity.py`: KL of next-token distributions when only that layer is
+4-bit); keep the most sensitive layers at higher precision; compare RTN vs HQQ vs GPTQ and block sizes.
+**Results.** _pending_
+
+## Phase 4 — Vocabulary compression
+**Plan.** Keep only the tokens the site's content uses plus byte fallbacks; shrink the embedding / output
+table. **Results.** _pending_
+
+## Phase 5 — Lossless compression, SVD, unstructured pruning, constrained decoding
+**Plan.** gzip/brotli transfer sizes; SVD low-rank on MLPs; magnitude pruning (expected no size gain without
+sparse kernels — a negative control); constrained decoding (`constrained.py`: the model may only emit tokens
+from the grounded draft plus connectors). **Results.** _pending_
+
+---
+
+## Summary table (accuracy · size · speed)
+_Filled in at the end._
