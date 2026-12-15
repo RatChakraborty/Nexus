@@ -162,7 +162,7 @@ recovered by retraining on the distilled data?
 
 **Layer ranking.** Influence is high at the edges and low in the middle-to-late stack:
 layer 0 = 0.99, layer 31 = 0.69, layers 1–8 ≈ 0.035–0.063, layers 9–21 ≈ 0.025–0.033, layers 22–24
-≈ 0.04–0.047. Lowest first: 20, 19, 15, 17, 16, 10, 28, 29, 18, 9, 11, 14 ….
+≈ 0.04–0.047. Lowest first: 20, 19, 15, 17, 28, 16, 10, 29, 18, 9, 11, 14 ….
 Dropped: 4 layers → [15, 17, 19, 20] (322 M parameters left of 362 M).
 
 **Cross-check with Phase 3's sensitivity data:** the layers that matter least for the *output*
