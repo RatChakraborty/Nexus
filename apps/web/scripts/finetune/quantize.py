@@ -1,7 +1,7 @@
 """Weight quantization of an exported ONNX decoder, in the layout transformers.js loads.
 
 Usage: python quantize.py ONNX_DIR HF_MODEL_DIR OUT_DIR [--asymmetric] [--block N]
-                          [--lm-head BITS] [--embed BITS]
+                          [--lm-head BITS] [--embed BITS] [--keep 3,18] [--algo hqq|gptq] [--calib TRAIN.jsonl]
 
 Writes OUT_DIR/onnx/model_q4.onnx plus the config and tokenizer files. Visitors' browsers download this
 folder from Hugging Face.
@@ -12,6 +12,11 @@ folder from Hugging Face.
   With --lm-head the tie is broken and lm_head gets its own MatMulNBits weights at that many bits.
 - With --embed the embedding lookup becomes a GatherBlockQuantized at that many bits.
 Without those two flags both stay fp32 (the original behaviour).
+- --keep leaves the listed decoder layers in fp32 (mixed precision: protect the layers most sensitive to
+  4-bit rounding, as ranked by sensitivity.py).
+- --algo picks how the 4-bit layer weights are chosen. Default: round-to-nearest per block. hqq: Half-
+  Quadratic Quantization (optimises scales/zero points, no data). gptq: GPTQ (corrects rounding error using
+  activations from --calib prompts).
 """
 import shutil, sys
 from pathlib import Path
@@ -19,7 +24,8 @@ from pathlib import Path
 import numpy as np
 import onnx
 from onnx import numpy_helper
-from onnxruntime.quantization.matmul_nbits_quantizer import MatMulNBitsQuantizer
+from onnxruntime.quantization.matmul_nbits_quantizer import (GPTQWeightOnlyQuantConfig, HQQWeightOnlyQuantConfig,
+                                                              MatMulNBitsQuantizer)
 
 
 def arg(name, default=None):
@@ -30,6 +36,8 @@ src, hf, out = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
 symmetric = "--asymmetric" not in sys.argv
 block = arg("--block", 32)
 lm_bits, emb_bits = arg("--lm-head"), arg("--embed")
+keep = [int(x) for x in sys.argv[sys.argv.index("--keep") + 1].split(",")] if "--keep" in sys.argv else []
+algo = sys.argv[sys.argv.index("--algo") + 1] if "--algo" in sys.argv else "default"
 (out / "onnx").mkdir(parents=True, exist_ok=True)
 model = onnx.load(src / "model.onnx")
 g = model.graph
@@ -45,15 +53,62 @@ if lm_bits:
     g.node.remove(transpose)
 
 
-def quantize(m, bits, include=None, exclude=(), ops=("MatMul",)):
+def quantize(m, bits, include=None, exclude=(), ops=("MatMul",), algo_config=None):
     q = MatMulNBitsQuantizer(m, bits=bits, block_size=block, is_symmetric=symmetric, nodes_to_include=include,
                              nodes_to_exclude=list(exclude), op_types_to_quantize=ops,
-                             quant_axes=(("MatMul", 0), ("Gather", 1)))
+                             quant_axes=(("MatMul", 0), ("Gather", 1)), algo_config=algo_config)
     q.process()
     return q.model.model
 
 
-model = quantize(model, 4, exclude=[lm_node.name])
+def calibration_reader(m, n=16):
+    """Feeds GPTQ real prompts (chat-formatted, as the site sends them) with an empty KV cache."""
+    import json
+    from transformers import AutoTokenizer
+    tok = AutoTokenizer.from_pretrained(hf)
+    path = sys.argv[sys.argv.index("--calib") + 1]
+    rows = [json.loads(l) for l in open(path)]
+    rows = rows[:: max(1, len(rows) // n)][:n]
+    inputs = {i.name: i for i in m.graph.input}
+    cfg = __import__("json").load(open(src / "config.json"))
+    kv, hd = cfg["num_key_value_heads"], cfg.get("head_dim") or cfg["hidden_size"] // cfg["num_attention_heads"]
+    feeds = []
+    for r in rows:
+        ids = tok(tok.apply_chat_template(r["messages"], tokenize=False, add_generation_prompt=True), add_special_tokens=False)["input_ids"][:512]
+        f = {"input_ids": np.array([ids], dtype=np.int64), "attention_mask": np.ones((1, len(ids)), dtype=np.int64)}
+        if "position_ids" in inputs:
+            f["position_ids"] = np.arange(len(ids), dtype=np.int64)[None]
+        for name in inputs:
+            if name.startswith("past_key_values"):
+                f[name] = np.zeros((1, kv, 0, hd), dtype=np.float32)
+        feeds.append(f)
+
+    class Reader:
+        def __init__(self):
+            self.it = iter(feeds)
+
+        def get_next(self):
+            return next(self.it, None)
+
+        def __iter__(self):
+            return iter(feeds)
+
+    return Reader()
+
+
+kept = [n.name for n in g.node if n.op_type == "MatMul" and any(n.name.startswith(f"/model/layers.{i}/") for i in keep)]
+exclude = [lm_node.name] + kept
+if algo == "hqq":
+    model = quantize(model, 4, exclude=exclude, algo_config=HQQWeightOnlyQuantConfig(block_size=block, bits=4))
+elif algo == "gptq":
+    cfg = GPTQWeightOnlyQuantConfig(calibration_data_reader=calibration_reader(model), block_size=128)
+    q = MatMulNBitsQuantizer(model, bits=4, block_size=block, is_symmetric=symmetric, algo_config=cfg)
+    base_cfg = q._generate_q4_node_config
+    q._generate_q4_node_config = lambda: {k: ("fp32" if k in exclude else v) for k, v in base_cfg().items()}
+    q.process()
+    model = q.model.model
+else:
+    model = quantize(model, 4, exclude=exclude)
 if lm_bits:
     model = quantize(model, lm_bits, include=[lm_node.name])
 if emb_bits:
@@ -64,4 +119,5 @@ for f in ["config.json", "generation_config.json"]:
 for f in ["tokenizer.json", "tokenizer_config.json", "chat_template.jinja"]:
     if (hf / f).exists():
         shutil.copy(hf / f, out / f)
+print("kept fp32:", keep or "none", "| algo:", algo)
 print("wrote", out, round((out / "onnx" / "model_q4.onnx").stat().st_size / 1e6), "MB")
