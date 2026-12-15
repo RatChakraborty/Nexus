@@ -169,7 +169,12 @@ Dropped: 4 layers → [15, 17, 19, 20] (322 M parameters left of 362 M).
 (15–20) are also the ones *most* sensitive to 4-bit rounding (KL 0.0013–0.0022, vs ≤ 0.0006 for most
 early layers). So pruning should remove some of the quantization error too. Measured below.
 
-**Results.** _pending (training the 4-layer variant)_
+- *Fix logged:* the first eval of the 4-layer model failed before generating anything. Saving the pruned model
+  with the current Python `transformers` writes the chat template to `chat_template.jinja`, and
+  transformers.js only reads it from `tokenizer_config.json`. `quantize.py` now folds the template back in
+  (verified identical to the original); the eval is re-queued. The trained model was unaffected.
+
+**Results.** _pending_
 
 ## Phase 3 — Mixed precision, HQQ, GPTQ
 **Plan.** Per-layer sensitivity (`sensitivity.py`: KL of next-token distributions when only that layer is
