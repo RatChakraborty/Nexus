@@ -46,7 +46,7 @@ describe("local responder", () => {
     expect(ask("Give me an explanation of Pact").reply).not.toMatch(/favourite films/);
     const music = ask("who is his favourite artist?");
     expect(types(music)).toEqual(["open_radio"]);
-    expect(music.reply).toMatch(/haven't been published/);
+    expect(music.reply).toMatch(/The New Abnormal · The Strokes, Academy Award Themes · London Philharmonic Orchestra and Starboy · The Weeknd/);
     expect(types(ask("Tell me about Tracking linguistic evolution in Greek"))).not.toContain("open_radio");
   });
   it("admits unknowns instead of inventing", () => {

@@ -11,7 +11,7 @@ export default function Radio() {
       <header className={styles.head}>
         <p className="eyebrow">Radio</p>
         <h1>On the stereo</h1>
-        <p className="lede">{radio.intro && !radio.isExample ? radio.intro : "Records, playlists and the odd track on repeat. Pick a station; nothing plays until you ask."}</p>
+        <p className="lede">{radio.intro && !radio.isExample ? radio.intro : "What\u2019s on the stereo. Pick a station; nothing plays until you ask."}</p>
       </header>
       {radio.isExample ? <p className="banner-example">Preview with example data. These are not Ratul&apos;s stations. {radio.intro}</p> : null}
       {radio.stations.length ? (

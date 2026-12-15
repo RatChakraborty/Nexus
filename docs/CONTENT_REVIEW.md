@@ -56,9 +56,9 @@ were team projects. Applied:
 
 ## Radio (`content/radio/collection.json`)
 
-- [ ] Spotify album / playlist / track URLs (open.spotify.com links), each with a frequency label and a
-      one-line note. Empty until supplied; nothing autoplays.
-- [ ] Spotify profile URL (optional)
+- [x] Three albums, in the owner's order: The New Abnormal (The Strokes), Academy Award Themes
+      (London Philharmonic Orchestra), Starboy (The Weeknd). No notes, at the owner's request.
+- [x] Spotify profile (Chakrate) linked.
 
 ## Screening Room (`content/films/collection.json`)
 

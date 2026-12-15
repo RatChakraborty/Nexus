@@ -1,6 +1,34 @@
 {
   "intro": null,
-  "spotifyProfile": null,
-  "stations": [],
-  "review": { "status": "needs-owner", "note": "Owner to supply Spotify playlist/album/track URLs and short notes." }
+  "spotifyProfile": "https://open.spotify.com/user/317fvajnk562pyy6kvpf6yfyii4e",
+  "stations": [
+    {
+      "id": "the-new-abnormal",
+      "frequency": "88.1",
+      "title": "The New Abnormal · The Strokes",
+      "kind": "album",
+      "spotifyUrl": "https://open.spotify.com/album/2xkZV2Hl1Omi8rk2D7t5lN",
+      "note": null,
+      "artwork": null
+    },
+    {
+      "id": "academy-award-themes",
+      "frequency": "94.7",
+      "title": "Academy Award Themes · London Philharmonic Orchestra",
+      "kind": "album",
+      "spotifyUrl": "https://open.spotify.com/album/3NUDYyHSXlmD7GOxmlz8Af",
+      "note": null,
+      "artwork": null
+    },
+    {
+      "id": "starboy",
+      "frequency": "101.3",
+      "title": "Starboy · The Weeknd",
+      "kind": "album",
+      "spotifyUrl": "https://open.spotify.com/album/2ODvWsOgouMbaA5xf0RkJe",
+      "note": null,
+      "artwork": null
+    }
+  ],
+  "review": { "status": "approved", "note": "Profile and three albums supplied by the owner, in this order. No notes, at the owner's request. Titles and artists taken from Spotify." }
 }

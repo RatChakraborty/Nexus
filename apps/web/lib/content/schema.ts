@@ -126,7 +126,10 @@ export type Station = z.infer<typeof stationSchema>;
 
 export const radioSchema = z.object({
   intro: z.string().nullable(),
-  spotifyProfile: spotifyUrl.nullable(),
+  spotifyProfile: z
+    .string()
+    .regex(/^https:\/\/open\.spotify\.com\/user\/[A-Za-z0-9._-]{1,64}$/, "must be an open.spotify.com/user/ profile URL")
+    .nullable(),
   stations: z.array(stationSchema),
   review: reviewSchema.optional(),
 });
