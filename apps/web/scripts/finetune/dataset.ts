@@ -27,7 +27,7 @@ function statusLine(p: Project): string {
 /** Content written in the first person becomes third person, naming Ratul. */
 const thirdPerson = (t: string) => t.replace(/\bmy own\b/g, `${name}'s own`).replace(/\bmy\b/g, `${name}'s`);
 
-function describeTarget(p: Project, v: number): string {
+export function describeTarget(p: Project, v: number): string {
   const [first, ...rest] = sentences(thirdPerson(p.summary));
   const lead = /^(A|An) /.test(first) ? `${p.title} is ${lcFirst(first)}` : `${p.title}: ${first}`;
   const parts = [lead, ...rest, statusLine(p)];
@@ -36,13 +36,13 @@ function describeTarget(p: Project, v: number): string {
   return parts.join(" ");
 }
 
-function limitationsTarget(p: Project, v: number): string {
+export function limitationsTarget(p: Project, v: number): string {
   const lims = p.limitations.slice(0, 3).map(dot);
   if (!lims.length) return `No limitations are recorded for ${p.title}.`;
   return [v % 2 ? `The main caveats for ${p.title}:` : `${p.title} has a few limitations.`, ...lims].join(" ");
 }
 
-function architectureTarget(p: Project, v: number): string {
+export function architectureTarget(p: Project, v: number): string {
   if (!p.architecture) return `${p.title}, in brief: ${dot(p.approach[0])}`;
   const flow = `In order: ${p.architecture.flow.join(", then ")}.`;
   return v % 2 ? `Here's how ${p.title} works. ${dot(p.architecture.text)} ${flow}` : `${p.title} works in steps. ${flow} ${dot(p.architecture.text)}`;
@@ -58,16 +58,16 @@ const CURRENT = { train: ["What is he working on right now?", "What is Ratul doi
 const EVENTS = { train: ["What hackathons has he done?", "Has Ratul won any competitions?", "Which hackathons did Ratul take part in?", "Any awards or prizes?"], test: ["Tell me about Ratul's hackathons"] };
 const ABOUT = { train: ["Where does Ratul study?", "What is Ratul's background?", "Tell me about his education", "What research does Ratul do?", "Who is Ratul?", "What degree is Ratul doing?"], test: ["What university does Ratul go to?", "What's Ratul's academic background?"] };
 
-function currentTarget(): string {
+export function currentTarget(): string {
   const c = profile.current!.text.replace(/^Since ([A-Z][a-z]+ \d{4}), co-founding/, `Since $1, ${name} has been co-founding`);
   return dot(c);
 }
 
-function eventsTarget(): string {
+export function eventsTarget(): string {
   return [`${name} has taken part in these:`, ...experience.events.map((e) => `${e.title}, ${formatMonth(e.date)}: ${dot(e.summary)}`)].join(" ");
 }
 
-function aboutTarget(v: number): string {
+export function aboutTarget(v: number): string {
   const edu = experience.education.map((e) => `${name} is studying for a ${e.degree} at ${e.institution} (${e.period.toLowerCase()}).`);
   const roles = experience.experience.map((e) => `${e.title} at ${e.organization}, ${e.period}`);
   const parts = v % 2 ? [...edu, `Research and roles: ${roles.join("; ")}.`] : [`${profile.name}: ${dot(profile.role)}`, ...edu, `Research and roles: ${roles.join("; ")}.`];
