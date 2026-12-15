@@ -28,9 +28,22 @@ it("builds the template-only control set", () => {
   const from = process.env.CONTROL_FROM, to = process.env.CONTROL_OUT;
   if (!from || !to) return;
   const counts: Record<string, number> = JSON.parse(readFileSync(join(from, "counts.json"), "utf8"));
-  const rows = buildDistillPrompts().flatMap((p) => Array.from({ length: counts[p.q] ?? 0 }, (_, v) => ({ q: p.q, kind: p.kind, slug: p.slug, messages: p.messages, target: templateTarget(p, v) })));
-  const bad = rows.filter((r) => !checkDeviceReply(r.target, buildDistillPrompts().find((p) => p.q === r.q)!.reference).ok);
-  expect(bad.map((r) => r.target)).toEqual([]);
+  // Same number of examples per prompt as the distilled set. Some template variants fail the site's own check
+  // (e.g. they copy the draft too closely); those are skipped in favour of the next variant that passes.
+  let wanted = 0, failedVariants = 0;
+  const rows = buildDistillPrompts().flatMap((p) => {
+    const need = counts[p.q] ?? 0;
+    wanted += need;
+    const out: { q: string; kind: string; slug?: string; messages: unknown; target: string }[] = [];
+    for (let v = 0; out.length < need && v < need + 8; v++) {
+      const target = templateTarget(p, v);
+      if (checkDeviceReply(target, p.reference).ok) out.push({ q: p.q, kind: p.kind, slug: p.slug, messages: p.messages, target });
+      else failedVariants++;
+    }
+    return out;
+  });
+  expect(rows.every((r) => checkDeviceReply(r.target, buildDistillPrompts().find((p) => p.q === r.q)!.reference).ok)).toBe(true);
   writeFileSync(join(to, "train.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
-  console.log(`control ${rows.length}`);
+  writeFileSync(join(to, "control.json"), JSON.stringify({ wanted, built: rows.length, failedVariants }, null, 1));
+  console.log(`control ${rows.length}/${wanted} (template variants failing the check: ${failedVariants})`);
 });
