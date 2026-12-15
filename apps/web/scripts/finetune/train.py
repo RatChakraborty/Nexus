@@ -1,4 +1,4 @@
-"""LoRA fine-tune of Qwen2.5-0.5B-Instruct to reword NEXUS's checked answers faithfully.
+"""LoRA fine-tune of a small chat model (Qwen2.5-0.5B-Instruct, SmolLM2-360M-Instruct) to reword NEXUS's checked answers faithfully.
 
 Usage: python train.py BASE_MODEL_DIR DATA_DIR OUT_DIR [epochs]
 Loss is computed on the target reply only. Runs on CPU (slowly) or GPU.
@@ -16,6 +16,8 @@ torch.manual_seed(0)
 random.seed(0)
 
 tok = AutoTokenizer.from_pretrained(base)
+# End-of-turn marker: both ChatML models use <|im_end|>; otherwise fall back to the EOS token.
+END = "<|im_end|>" if "<|im_end|>" in tok.get_vocab() else tok.eos_token
 model = AutoModelForCausalLM.from_pretrained(base, torch_dtype=torch.float32)
 model = get_peft_model(model, LoraConfig(r=16, lora_alpha=32, lora_dropout=0.05, task_type="CAUSAL_LM",
                                          target_modules=["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]))
@@ -24,7 +26,7 @@ model.print_trainable_parameters()
 def encode(row):
     prompt = tok.apply_chat_template(row["messages"], tokenize=False, add_generation_prompt=True)
     p_ids = tok(prompt, add_special_tokens=False)["input_ids"]
-    t_ids = tok(row["target"] + "<|im_end|>", add_special_tokens=False)["input_ids"]
+    t_ids = tok(row["target"] + END, add_special_tokens=False)["input_ids"]
     ids = (p_ids + t_ids)[:768]
     labels = ([-100] * len(p_ids) + t_ids)[:768]
     return torch.tensor(ids), torch.tensor(labels)
