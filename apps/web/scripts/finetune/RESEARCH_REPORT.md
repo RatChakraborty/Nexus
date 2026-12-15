@@ -5,7 +5,9 @@ quantization and a few other compression methods make the small on-device NEXUS 
 fine-tuned) more accurate and/or smaller? Each phase is filled in as it finishes. Numbers here are measured;
 nothing is estimated unless it says so.
 
-Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 running** · Phases 4–5 queued · fair robustness re-test queued · **Phase 6 (distillation chain) designed and queued last**.
+Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 running** · Phases 4–5 queued · fair robustness re-test and **Phase 6 (distillation chain) designed, deferred** (Ratul: stop after Phase 5, then host the site).
+
+Chart of every model so far: `charts/status.html` (regenerate with `python charts/make_chart.py charts/status.json charts/status.html`).
 
 ---
 
@@ -301,7 +303,7 @@ from the grounded draft plus connectors). **Results.** _pending_
 
 ---
 
-## Phase 6 — Distillation chain (designed; queued after Phases 3–5 and the robustness re-test)
+## Phase 6 — Distillation chain (designed; deferred, not queued)
 
 **Question.** Can each round's student teach a smaller student, which teaches a smaller one again, and does
 that chain beat training each size straight from the best teacher? Ratul's design; decisions from the scoping
