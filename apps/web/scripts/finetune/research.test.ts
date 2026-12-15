@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import { checkDeviceReply } from "@/lib/assistant/device/plan";
-import { buildDistillPrompts, buildEvalSet, templateTarget } from "./research";
+import { createHash } from "node:crypto";
+import { buildDistillPrompts, buildEvalSet, buildFinalTestSet, templateTarget } from "./research";
 
 it("keeps evaluation and distillation prompts apart", () => {
   const evalSet = buildEvalSet();
@@ -46,4 +47,17 @@ it("builds the template-only control set", () => {
   writeFileSync(join(to, "train.jsonl"), rows.map((r) => JSON.stringify(r)).join("\n") + "\n");
   writeFileSync(join(to, "control.json"), JSON.stringify({ wanted, built: rows.length, failedVariants }, null, 1));
   console.log(`control ${rows.length}/${wanted} (template variants failing the check: ${failedVariants})`);
+});
+
+// FINAL_OUT=/dir npx vitest run -c scripts/finetune/vitest.config.ts research  → final.jsonl + its sha256
+it("keeps the final test apart from every phrasing used before", () => {
+  const norm = (q: string) => q.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const used = new Set([...buildEvalSet(), ...buildDistillPrompts()].map((p) => norm(p.q)));
+  const final = buildFinalTestSet();
+  expect(final.filter((p) => used.has(norm(p.q))).map((p) => p.q)).toEqual([]);
+  expect(new Set(final.map((p) => p.q)).size).toBe(final.length);
+  const text = final.map((p) => JSON.stringify(p)).join("\n") + "\n";
+  const kinds = final.reduce<Record<string, number>>((a, p) => ((a[p.kind] = (a[p.kind] ?? 0) + 1), a), {});
+  console.log(`final ${final.length} (held-out ${final.filter((p) => p.heldOut).length})`, kinds, createHash("sha256").update(text).digest("hex"));
+  if (process.env.FINAL_OUT) writeFileSync(join(process.env.FINAL_OUT, "final.jsonl"), text);
 });

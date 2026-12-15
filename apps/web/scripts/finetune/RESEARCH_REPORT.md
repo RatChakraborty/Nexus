@@ -5,7 +5,7 @@ quantization and a few other compression methods make the small on-device NEXUS 
 fine-tuned) more accurate and/or smaller? Each phase is filled in as it finishes. Numbers here are measured;
 nothing is estimated unless it says so.
 
-Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 running** · Phases 4–5 queued.
+Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 running** · Phases 4–5 queued · fair robustness re-test queued · **Phase 6 (distillation chain) designed and queued last**.
 
 ---
 
@@ -300,6 +300,80 @@ sparse kernels — a negative control); constrained decoding (`constrained.py`: 
 from the grounded draft plus connectors). **Results.** _pending_
 
 ---
+
+## Phase 6 — Distillation chain (designed; queued after Phases 3–5 and the robustness re-test)
+
+**Question.** Can each round's student teach a smaller student, which teaches a smaller one again, and does
+that chain beat training each size straight from the best teacher? Ratul's design; decisions from the scoping
+discussion are recorded here *before* any result exists.
+
+**Ladders**
+- 360M: Phase 1 distilled model (32 layers) → 30 → 28 → … → 16 layers, removing **2 layers per round**
+  (ShortGPT block influence recomputed on each round's teacher). The student starts as its teacher minus two
+  layers ("the same model, just pruned").
+- 135M branch: SmolLM2-135M-Instruct (30 layers) taught by the 32-layer distilled model, then −2 layers per
+  round down to 22. Same tokenizer as the 360M, so logits can be distilled.
+- **Stopping rule** (dev set): a ladder stops when "shown & faithful" falls below 70.8 %, the original
+  fine-tune's score.
+
+**One round**
+1. Teacher = previous round's student. It answers the 355 distillation prompts 4× (1 greedy + 3 sampled at
+   T 0.8), running as the 4-bit browser model, exactly as Qwen did in Phase 1.
+2. Filter with the site's rule check + the NLI judge + coverage ≥ 0.6 (`build_distill.py`, as in Phase 1).
+3. Train the student (`train_chain.py`): **full fine-tune** (Phase 2 healed with LoRA, which can't rebuild
+   removed layers well), 2 epochs, lr 5e-5, batch 4. Teacher logits from the full-precision teacher.
+4. 4-bit export as shipped, then the 332-question dev eval + NLI judge.
+
+**Grounding against error build-up (Ratul's three proposals)**
+| Proposal | Implementation | Note |
+|---|---|---|
+| Data mixing with gold data | 30 % of every epoch's examples are the fixed round-0 set (the 742 filtered Qwen answers), trained with plain cross-entropy | There is no human-written rewording data. The closest thing is this set: produced once by the strongest model, filtered by the check + judge, never regenerated. That is what "anchor" means here. |
+| Reverse KL | KL(student ‖ teacher) on teacher-written answers, × T² | Off-policy (on the teacher's text). True GKD also samples from the student during training; that roughly doubles a CPU round, so it's left out. |
+| Temperature + masking uncertain tokens | T ∈ {1, 2} chosen in round 1 (T 2 kept only if > 2 points better); positions where the teacher's entropy is > 1 nat are dropped from the loss | A quantile mask was the first plan. The smoke test showed the teacher's median entropy is 0.002 nats, so "the top 20 %" would have masked near-certain tokens. Switched to an absolute cut-off. |
+
+**Comparisons (what makes it a result, not just a curve)**
+| Comparison | Arms | Where |
+|---|---|---|
+| Logits vs text ("the check") | c28 (reverse-KL logits) vs c28-text (cross-entropy on the same answers) | Round 2, identical teacher, data and starting weights |
+| Each grounding measure, leave-one-out | c28 vs c28-fkl (forward KL), c28-nomask (no mask, T 1), c28-noanchor (no gold mix) | Round 2 |
+| Chain vs direct | c24, c20 vs d24, d20: same recipe, one-shot pruned and taught straight by the 32-layer model | Also vs Phase 2's 28/24/20 (LoRA, Qwen text) |
+| 135M: logits from 360M vs text from Qwen | b30 vs d135 (Phase 1 recipe on 135M) | |
+| Error build-up | Fabrication rate and the teacher-data filter's rejection rate, per round | Every round |
+
+The single-round ablations show each measure's immediate effect. The anchor's real job, stopping drift across
+many rounds, would need a whole second, unanchored chain. That isn't scheduled; it's an option if c28-noanchor
+looks close.
+
+**Final test (frozen before any chain training).** `buildFinalTestSet` in `research.ts`: 231 questions, all new
+phrasings (a unit test asserts none appears in any earlier set), 45 about the held-out projects. It includes 45
+"probe" questions that invite a made-up fact the content lacks (users, funding, release date). File hash
+`cdc643d7…f8cdeaf`. The chain script refuses to run if it changes. It runs **once, at the end**, on every model:
+- the Qwen teacher
+- the original fine-tune
+- the control model
+- the distilled model
+- Phase 2 pruned models
+- the best Phase 3/4 variants
+- every chain, ablation and control model
+
+The 332-question set has steered decisions since Phase 3, so from here it is the *development* set (stopping
+rule, T choice). Caveat: the final test has new wordings, not new facts; for the seen projects the content was
+in training.
+
+**Cost (estimate).** Teacher data ~1.5 h per round, training ~1.5–2 h, export + dev eval ~0.75 h. In the worst
+case (no early stop) the plan comes to:
+- 21 trainings
+- 12 teacher-data rounds
+- ~25 final-test evals
+
+That's **~60–80 h** on this 4-core machine. The stopping rule will likely end both ladders early, making it
+~40–50 h. Order of work, so partial results are useful:
+1. Round 1 + T choice
+2. Round 2 + all four ablations
+3. Deeper rounds
+4. d24 / d20
+5. 135M branch + d135
+6. Final test
 
 ## Summary table (accuracy · size · speed)
 _Filled in at the end._

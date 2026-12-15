@@ -13,7 +13,7 @@ import { projects } from "@/lib/content/registry";
 import { planDeviceAnswer } from "@/lib/assistant/device/plan";
 import { aboutTarget, architectureTarget, currentTarget, describeTarget, eventsTarget, HELD_OUT_PROJECTS, limitationsTarget } from "./dataset";
 
-export type Prompt = { set: "eval" | "distill"; kind: string; slug: string | null; heldOut: boolean; q: string; messages: { role: string; content: string }[]; reference: string; draft: string };
+export type Prompt = { set: "eval" | "distill" | "final"; kind: string; slug: string | null; heldOut: boolean; q: string; messages: { role: string; content: string }[]; reference: string; draft: string };
 
 /** Original v1 phrasings (dataset.ts), listed so the sets can be checked for overlap. */
 const V1 = {
@@ -44,6 +44,25 @@ export const DISTILL_MISC = {
   current: ["What is he working on right now?", "What is Ratul doing currently?", "What's Ratul up to these days?", "What is she working on at the moment?", "What are they working on currently?", "What's he up to right now?", "What is Ratul focused on lately?", "what's ratul doing now"],
   events: ["What hackathons has he done?", "Has Ratul won any competitions?", "Which hackathons did Ratul take part in?", "Any awards or prizes?", "What competitions has Ratul entered?"],
   about: ["Where does Ratul study?", "What is Ratul's background?", "Tell me about his education", "What research does Ratul do?", "Who is Ratul?", "What degree is Ratul doing?", "Where did Ratul go to school?", "What is Ratul's major?"],
+};
+
+/**
+ * FINAL test (distillation-chain study): written and frozen before any chain model is trained, and used once, at
+ * the end. The 332-question EVAL set steered earlier decisions, so it is now a development set. Every phrasing
+ * here is new (a unit test checks none appears in V1, EVAL or DISTILL). "probe" questions invite a made-up fact
+ * the site's content doesn't contain (a number, a date, a person); the honest reply rewords the draft without one.
+ */
+export const FINAL_TEMPLATES = {
+  describe: ["In a nutshell, what is {T}?", "What's the story behind {T}?", "Could you give me the gist of {T}?", "whats {T}", "Quick question: what exactly is {T}?", "eli5 {T}"],
+  limitations: ["What would you improve about {T}?", "Any weak spots in {T}?", "Is {T} finished, or are there gaps?"],
+  architecture: ["How do the pieces of {T} fit together?", "What's the tech behind {T}?", "explain how {T} works under the hood pls"],
+  probe: ["How many people use {T}?", "What accuracy did {T} reach?", "Who funded {T}?", "When will {T} be released?"],
+};
+
+export const FINAL_MISC = {
+  current: ["What's on Ratul's plate right now?", "Is Ratul building anything at the moment?"],
+  events: ["Which competitions has Ratul taken part in?", "Has Ratul done any hackathons lately?"],
+  about: ["Where is Ratul studying?", "What's Ratul's field of study?"],
 };
 
 const draftOf = (reference: string) => reference.split("\n[source:")[0];
@@ -88,4 +107,12 @@ export function templateTarget(p: Pick<Prompt, "kind" | "slug">, variant: number
   if (p.kind === "current") return currentTarget();
   if (p.kind === "events") return eventsTarget();
   return aboutTarget(variant);
+}
+
+/** The frozen final test: every project (held-out ones reported separately), new phrasings only. */
+export function buildFinalTestSet(): Prompt[] {
+  const out: (Prompt | null)[] = [];
+  for (const p of projects) for (const [kind, tpls] of Object.entries(FINAL_TEMPLATES)) for (const t of tpls) out.push(build("final", kind, p.slug, t.replace("{T}", p.title), [p.slug]));
+  for (const [kind, qs] of Object.entries(FINAL_MISC)) for (const q of qs) out.push(build("final", kind, null, q));
+  return out.filter((x): x is Prompt => !!x);
 }
