@@ -83,6 +83,16 @@ template answers?
 - 799 unique passing answers over 341 prompts. Sampling diversity was low: the teacher mostly reproduces
   template-style answers, which limits how much new signal distillation can add.
 
+**Training sets actually built.**
+- Distilled (KD): 742 answers over 338 prompts. Of 799 candidates, 32 dropped for coverage < 0.6, 25 for an
+  NLI-unsupported sentence.
+- Control: 700 template answers. *Decision:* 178 template variants fail the site's own rule check
+  (mostly by copying the draft too closely, or by length), so for each prompt the builder uses the next
+  variant that passes. 42 slots had no passing variant, so the control is 6 % smaller than the KD set. I
+  disclose this rather than pad with duplicates; the gap is small next to the effects being measured.
+- *Fix logged:* the first control build asserted every template passed and aborted; it was changed to
+  skip-and-substitute and re-run.
+
 **Results.** _pending_
 
 ---
