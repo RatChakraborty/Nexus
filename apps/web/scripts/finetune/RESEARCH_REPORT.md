@@ -5,7 +5,7 @@ quantization and a few other compression methods make the small on-device NEXUS 
 fine-tuned) more accurate and/or smaller? Each phase is filled in as it finishes. Numbers here are measured;
 nothing is estimated unless it says so.
 
-Status: **Phase 1 running** · Phases 2–5 queued, in order.
+Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 running** · Phases 3–5 queued, in order.
 
 ---
 
@@ -93,7 +93,49 @@ template answers?
 - *Fix logged:* the first control build asserted every template passed and aborted; it was changed to
   skip-and-substitute and re-run.
 
-**Results.** _pending_
+**Results** (332 questions; all models 4-bit layers, 392 MB for SmolLM2):
+
+| Model | Shown | Shown & faithful | Fabrication shown | Any unsupported | Coverage | Held-out shown / faithful / fabrication |
+|---|---|---|---|---|---|---|
+| Qwen teacher (775 MB) | 93.1 % | 92.2 % | 0.9 % | 2.7 % | 0.86 | 97.0 / 97.0 / 0.0 % |
+| SmolLM2 original fine-tune | 74.4 % | 70.8 % | 3.6 % | 12.3 % | 0.91 | 75.8 / 72.7 / 3.0 % |
+| SmolLM2 control (templates, same prompts) | 75.9 % | 73.8 % | 2.1 % | 22.9 % | 0.77 | 74.2 / 73.5 / 0.8 % |
+| **SmolLM2 distilled (KD)** | **99.1 %** | **97.3 %** | 1.8 % | **2.4 %** | **0.93** | **99.2 / 99.2 / 0.0 %** |
+
+Rule-check failures: KD 3 (all "unsupported", all on limitations questions); control 80 (unsupported 52,
+number 14, mismatch 11, repetition 3).
+
+**Is the distilled model just copying the draft?** No. Measured on the raw replies:
+
+| Model | Reply identical to draft | Trigram overlap with draft | New trigrams per reply | Avg length (draft 292 chars) | s/answer (Node, 1 thread) |
+|---|---|---|---|---|---|
+| Qwen teacher | 18.1 % | 0.86 | 5.8 | 295 | 3.52 |
+| SmolLM2 original | 0.3 % | 0.66 | 16.1 | 353 | 4.74 |
+| SmolLM2 control | 0.0 % | 0.63 | 15.5 | 296 | 4.36 |
+| SmolLM2 KD | 1.2 % | 0.79 | 8.6 | 288 | 4.23 |
+
+**Findings.**
+1. **Distillation works, and it isn't just "more data".** Same prompts, same example count (±6 %), same
+   recipe: the control is no better than the original fine-tune (74 → 76 %), the distilled model jumps to
+   99 %. The gain comes from *what* the targets are.
+2. **The student beats its teacher** on this metric (99.1 % vs 93.1 %). Because the teacher's answers were
+   filtered through the rule check and the NLI checker, the student only ever saw the teacher's best
+   behaviour. This is filtered distillation (close to rejection-sampling fine-tuning), not plain imitation.
+3. **It generalises:** on the 132 questions about projects it never trained on, 99.2 % are shown and
+   faithful, with zero fabrications reaching a visitor.
+4. **Why it works (my reading of the overlap table):** the teacher writes conservative paraphrases that stay
+   close to the source. The template control learned the *format* of answers but still invented connecting
+   text: 22.9 % of its replies contain an unsupported sentence. The KD student learned to rephrase *less*
+   (8.6 new trigrams per reply vs 15.5), and that restraint is what removes fabrication. It is not copying:
+   only 1.2 % of replies equal the draft, against the teacher's own 18 %.
+5. **Cost:** none at inference. Same 392 MB, same speed. A ~360M model at half the download size now matches
+   or beats the 775 MB model on this task.
+6. **Honest caveats:** one evaluation set built from one site's content; the teacher was run once (greedy
+   + 3 samples); the control is 6 % smaller; "faithful" is an automatic NLI judgement calibrated on a small
+   hand-labelled sample.
+
+**Decision for later phases:** the KD data is the winner, so Phase 2 heals pruned models with it, and the
+KD model is the reference for Phases 3–5.
 
 ---
 
