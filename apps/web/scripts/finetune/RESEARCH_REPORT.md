@@ -212,10 +212,52 @@ embedding table (49152 × 960, fp32, ~189 MB) dominates, and pruning doesn't tou
 (−22 % parameters) saves only 13 % of the file. Phase 4 (vocabulary) and the embedding-quantization runs in
 Phase 3 go after that table directly.
 
-## Phase 3 — Mixed precision, HQQ, GPTQ
-**Plan.** Per-layer sensitivity (`sensitivity.py`: KL of next-token distributions when only that layer is
-4-bit); keep the most sensitive layers at higher precision; compare RTN vs HQQ vs GPTQ and block sizes.
-**Results.** _pending_
+## Phase 3 — Mixed precision, HQQ, GPTQ, block size, 4-bit embedding
+
+**Question.** The distilled model is 4-bit everywhere except the embedding table. Can smarter quantization
+buy accuracy back (mixed precision, HQQ, GPTQ), or can more of the model go to 4-bit (the embedding / output
+table) without losing it?
+
+**How it's run.**
+1. Per-layer sensitivity (`sensitivity.py`): quantize *one* decoder layer at a time exactly the way the
+   exporter does (4-bit asymmetric, blocks of 32), and measure the KL divergence of the next-token
+   distribution from the fp32 model on 24 teacher answers (teacher-forced, answer tokens only).
+2. Variants of the Phase 1 distilled model, each exported and run through the same eval and fact-check:
+   keep the 1 / 3 most sensitive layers in fp32; HQQ; block 64; embedding + output at 4-bit
+   (`--lm-head 4 --embed 4`), with and without the top layer in fp32; GPTQ (calibrated on 16 training prompts).
+
+**Engineering decisions.**
+- *Sensitivity by KL on real answers*, not weight error: what matters is how far the output moves.
+- *fp32, not 8-bit, for protected layers:* the earlier size study showed the 8-bit kernel in onnxruntime-web
+  is ~30× slower per token. fp32 costs more bytes but keeps speed.
+- *HQQ and GPTQ come from onnxruntime's own quantizer* (`quantize.py --algo`), so the output is the same
+  MatMulNBits format the browser runs. GPTQ needed a calibration reader feeding chat-formatted prompts with an
+  empty KV cache.
+- *GPTQ scheduled last:* a trial run slowed the concurrent pruning training ~6× and was stopped.
+
+**Sensitivity results.**
+- Original fine-tune: per-layer KL sums to ≈ all-layers KL (0.036), i.e. layer errors add up nearly
+  independently. Layer 3 is an outlier (0.0069, ~19 % of the total); layers 15–22 come next.
+- Distilled model: **total 4-bit KL 0.016, less than half the original fine-tune's 0.036.** The distilled
+  model is markedly more robust to quantization. Ranking: layer 3 (0.0021), 31 (0.0008), 18 (0.0007), 22, 17.
+  Quantizing the embedding/output table adds 0.0038 (+23 %).
+
+**Results** (332 questions):
+
+| Variant | Size | Shown | Shown & faithful | Fabrication shown | Coverage | Held-out shown / faithful / fabrication |
+|---|---|---|---|---|---|---|
+| KD, layers 4-bit (Phase 1) | 392 MB | 99.1 % | 97.3 % | 1.8 % | 0.93 | 99.2 / 99.2 / 0.0 % |
+| + layer 3 fp32 | 425 MB | 99.4 % | 97.3 % | 2.1 % | 0.94 | 100 / 99.2 / 0.8 % |
+| + layers 3, 31, 18 fp32 | _pending_ | | | | | |
+| HQQ | 426 MB | _pending_ | | | | |
+| block 64 | _pending_ | | | | | |
+| embedding + output 4-bit | _pending_ | | | | | |
+| embedding + output 4-bit, layer 3 fp32 | _pending_ | | | | | |
+| GPTQ | _pending_ | | | | | |
+
+Interim reading: protecting the most sensitive layer changes nothing measurable (330 vs 329 of 332 shown).
+The distilled model is already at the ceiling of this eval, so the remaining question for Phase 3 is how far
+size can come *down* without losing it.
 
 ## Phase 4 — Vocabulary compression
 
