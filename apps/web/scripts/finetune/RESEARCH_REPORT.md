@@ -140,10 +140,36 @@ KD model is the reference for Phases 3–5.
 ---
 
 ## Phase 2 — Structured layer pruning + healing
-**Plan.** Score each of SmolLM2's 32 layers by block influence (ShortGPT: 1 − cos similarity between a
-layer's input and output hidden states, `prune.py score`); drop the 4 / 8 / 12 least influential (never the
-first or last); heal with the Phase 1 winning data; export, quantize, eval, and time in Chromium (1 vs 4
-threads). **Results.** _pending_
+
+**Question.** Can whole transformer layers be removed (smaller download, faster per token) and the accuracy
+recovered by retraining on the distilled data?
+
+**How it's run.**
+1. Rank layers by block influence (ShortGPT: 1 − cosine similarity between a layer's input and output hidden
+   states, averaged over 60 distillation prompts; `prune.py score`). A layer that barely changes its input is
+   the cheapest to remove.
+2. Remove the 4 / 8 / 12 lowest-ranked layers from the *base* SmolLM2-360M-Instruct (never the first or the last;
+   `prune.py drop`).
+3. "Heal" each pruned model with the same LoRA recipe on the Phase 1 distilled data (742 examples, 3 epochs).
+4. Export, 4-bit (layers), same 332-question eval and fact-check.
+
+**Engineering decisions.**
+- *Prune the base model, then train once*, rather than pruning the already-distilled model and training
+  twice: one training run per variant and a clean comparison with Phase 1's KD model (same data, same recipe).
+- *Block influence measured on site-style prompts*, not generic text: what matters is which layers this
+  task uses.
+- *First and last layers protected:* their influence (0.99 and 0.69) is 15–35× any other layer's.
+
+**Layer ranking.** Influence is high at the edges and low in the middle-to-late stack:
+layer 0 = 0.99, layer 31 = 0.69, layers 1–8 ≈ 0.035–0.063, layers 9–21 ≈ 0.025–0.033, layers 22–24
+≈ 0.04–0.047. Lowest first: 20, 19, 15, 17, 16, 10, 28, 29, 18, 9, 11, 14 ….
+Dropped: 4 layers → [15, 17, 19, 20] (322 M parameters left of 362 M).
+
+**Cross-check with Phase 3's sensitivity data:** the layers that matter least for the *output*
+(15–20) are also the ones *most* sensitive to 4-bit rounding (KL 0.0013–0.0022, vs ≤ 0.0006 for most
+early layers). So pruning should remove some of the quantization error too. Measured below.
+
+**Results.** _pending (training the 4-layer variant)_
 
 ## Phase 3 — Mixed precision, HQQ, GPTQ
 **Plan.** Per-layer sensitivity (`sensitivity.py`: KL of next-token distributions when only that layer is
