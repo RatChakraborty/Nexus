@@ -238,8 +238,12 @@ table) without losing it?
 **Sensitivity results.**
 - Original fine-tune: per-layer KL sums to ≈ all-layers KL (0.036), i.e. layer errors add up nearly
   independently. Layer 3 is an outlier (0.0069, ~19 % of the total); layers 15–22 come next.
-- Distilled model: **total 4-bit KL 0.016, less than half the original fine-tune's 0.036.** The distilled
-  model is markedly more robust to quantization. Ranking: layer 3 (0.0021), 31 (0.0008), 18 (0.0007), 22, 17.
+- Distilled model: **total 4-bit KL 0.016, less than half the original fine-tune's 0.036.** Caveat: this is
+  probably not "more robust weights". Both models are the same 360M architecture with nearly identical weights
+  (base + a small LoRA delta), so 4-bit rounding perturbs them about equally. The KL is measured on the teacher's
+  answers, which the distilled model was trained to produce: it predicts them with large margins, so the same
+  perturbation moves little probability. The original fine-tune is less sure of that text, and its flatter
+  distributions shift more. A fair comparison would measure each model on its own outputs or on neutral text. Ranking: layer 3 (0.0021), 31 (0.0008), 18 (0.0007), 22, 17.
   Quantizing the embedding/output table adds 0.0038 (+23 %).
 
 **Results** (332 questions):
