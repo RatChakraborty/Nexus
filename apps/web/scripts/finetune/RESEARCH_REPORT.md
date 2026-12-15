@@ -43,12 +43,17 @@ pass rate (shown), shown & faithful, shown & unsupported (fabrication that reach
 each for all 332 / held-out 132 / seen 200.
 
 ### Baselines (new 332-question set)
-| Model | Size | Shown, all | Shown, held-out |
-|---|---|---|---|
-| Published Qwen2.5-0.5B fine-tune (4-bit asym) | 775 MB | 309/332 (93 %) | 97 % |
-| SmolLM2-360M original fine-tune (layers 4-bit) | 392 MB | 247/332 (74 %) | 76 % |
+| Model | Size | Shown | Shown & faithful | Fabrication shown | Any unsupported | Coverage | Held-out: shown / faithful / fabrication shown |
+|---|---|---|---|---|---|---|---|
+| Published Qwen2.5-0.5B fine-tune (4-bit asym) | 775 MB | 93.1 % | 92.2 % | 0.9 % | 2.7 % | 0.86 | 97.0 % / 97.0 % / 0.0 % |
+| SmolLM2-360M original fine-tune (layers 4-bit) | 392 MB | 74.4 % | 70.8 % | 3.6 % | 12.3 % | 0.91 | 75.8 % / 72.7 % / 3.0 % |
 
-Faithfulness and coverage for the baselines: _pending (running now)_.
+"Fabrication shown" = the site's rule check would show the reply but the NLI checker finds an unsupported
+sentence. "Any unsupported" counts all replies, including ones the rule check already blocks. SmolLM2
+invents something in 1 of 8 replies; the rule check catches most, but 3.6 % would still reach a visitor.
+
+Teacher data (799 unique Qwen answers that passed the rule check): 96.9 % fully faithful, coverage 0.92; the
+3.1 % with an unsupported sentence were removed before training.
 
 ---
 
