@@ -218,8 +218,32 @@ Phase 3 go after that table directly.
 **Results.** _pending_
 
 ## Phase 4 — Vocabulary compression
-**Plan.** Keep only the tokens the site's content uses plus byte fallbacks; shrink the embedding / output
-table. **Results.** _pending_
+
+**Question.** SmolLM2's token table has 49,152 entries × 960 dims (189 MB in fp32, about half the 392 MB
+download). A portfolio assistant only talks about the site's content. Can the unused rows just be cut?
+
+**How it's run** (`vocab.py`).
+1. Tokenize the site's content (`/content`, every string) plus the training prompts and answers. **Not the
+   eval set:** eval phrasings must survive on what's left.
+2. Keep: special tokens, all single-byte tokens (so *any* text still encodes; an unknown word splits into
+   smaller pieces and never becomes "unknown"), every token seen in step 1, optionally the K most frequent
+   merges as an English buffer, plus every merge needed to build a kept token (closure, so the BPE rules stay
+   valid).
+3. Rewrite the tokenizer with contiguous new ids and slice the embedding / output rows to match. No
+   retraining.
+4. Export, quantize, same eval and fact-check.
+
+**Engineering decisions and checks.**
+- *Exactness check built in:* all 10,568 corpus strings tokenize to exactly the old ids (remapped);
+  emoji / accents / unseen words round-trip through bytes.
+- *Same model, verified:* greedy generation on an eval question gives the identical answer before and after
+  (the eval question itself tokenized to 184 tokens instead of 182, because its phrasing isn't in the corpus).
+- *Side effect:* the output layer can now only produce site-vocabulary tokens, a mild built-in form of
+  constrained decoding.
+- *Variants:* K = 0 (5,439 tokens; embedding 189 → 21 MB fp32) and K = 4096 (an everyday-English buffer for
+  visitors' questions); then K = 0 with the table also at 4-bit.
+
+**Results.** _pending (queued after Phase 3)_
 
 ## Phase 5 — Lossless compression, SVD, unstructured pruning, constrained decoding
 **Plan.** gzip/brotli transfer sizes; SVD low-rank on MLPs; magnitude pruning (expected no size gain without
