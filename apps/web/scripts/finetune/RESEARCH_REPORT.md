@@ -5,7 +5,7 @@ quantization and a few other compression methods make the small on-device NEXUS 
 fine-tuned) more accurate and/or smaller? Each phase is filled in as it finishes. Numbers here are measured;
 nothing is estimated unless it says so.
 
-Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 running** · Phases 3–5 queued, in order.
+Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 running** · Phases 4–5 queued.
 
 ---
 
@@ -179,7 +179,7 @@ early layers). So pruning should remove some of the quantization error too. Meas
 | Layers kept | Params | Size | Shown | Shown & faithful | Fabrication shown | Any unsupported | Coverage | Held-out shown / faithful / fabrication |
 |---|---|---|---|---|---|---|---|---|
 | 32 (Phase 1 KD) | 362 M | 392 MB | 99.1 % | 97.3 % | 1.8 % | 2.4 % | 0.93 | 99.2 / 99.2 / 0.0 % |
-| 28 (−4) | 322 M | 366 MB | _pending_ | | | | | |
+| 28 (−4) | 322 M | 366 MB | 73.8 % | 61.1 % | 12.7 % | 21.7 % | 0.72 | 71.2 / 48.5 / 22.7 % |
 | 24 (−8) | 283 M | 341 MB | 48.2 % | 38.3 % | 9.9 % | 33.7 % | 0.61 | 26.5 / 10.6 / 15.9 % |
 | 20 (−12) | 244 M | 316 MB | 31.9 % | 23.2 % | 8.7 % | 54.8 % | 0.58 | 17.4 / 5.3 / 12.1 % |
 
@@ -187,6 +187,25 @@ Dropping 8 layers: rule-check failures were mostly repetition (87) and unsupport
 invents. On held-out projects it collapses (27 % shown, 16 % fabrication reaching a visitor), much worse than
 on projects it trained on (63 %). The capacity it lost was its ability to generalise, and 742 healing examples
 can't rebuild that.
+
+Generation time per answer (Node, 1 thread, same 332 questions): 32 layers 4.23 s, 28 → 3.67 s,
+24 → 3.75 s, 20 → 3.11 s. At most 26 % faster, and the pruned models also write differently, which muddies the
+per-answer comparison.
+
+**Findings.**
+1. **Pruning is a clear negative result for this task.** Even dropping 4 of 32 layers (−11 % parameters,
+   −7 % file) loses 25 points of "shown", and worse, **12.7 % of answers carry a fabrication that the site's
+   rule check lets through** (22.7 % on held-out projects). The unpruned distilled model: 1.8 % / 0 %.
+2. **The danger is the shape of the failure, not just the size.** A model that fails loudly (repetition,
+   numbers) is caught and the site falls back to the draft. The pruned models fail *quietly*: plausible
+   sentences that aren't in the source.
+3. **Why** (my reading): ShortGPT-style pruning was shown on 7B+ models with redundant depth. A 360M model
+   has little redundancy, and 742 healing examples can teach the task format but not rebuild general language
+   ability, so held-out questions suffer most.
+4. **Speed and size gains are small** (≤ 26 % faster, ≤ 19 % smaller) next to what Phase 3 gets from
+   quantizing the embedding table.
+
+**Decision:** pruning is dropped; Phases 3–5 build on the unpruned distilled model.
 
 **Size note:** removing layers saves less download than the parameter count suggests. In the 4-bit file the
 embedding table (49152 × 960, fp32, ~189 MB) dominates, and pruning doesn't touch it: 8 layers removed
