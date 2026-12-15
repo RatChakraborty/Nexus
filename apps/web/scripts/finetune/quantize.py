@@ -18,7 +18,7 @@ Without those two flags both stay fp32 (the original behaviour).
   Quadratic Quantization (optimises scales/zero points, no data). gptq: GPTQ (corrects rounding error using
   activations from --calib prompts).
 """
-import shutil, sys
+import json, shutil, sys
 from pathlib import Path
 
 import numpy as np
@@ -119,5 +119,11 @@ for f in ["config.json", "generation_config.json"]:
 for f in ["tokenizer.json", "tokenizer_config.json", "chat_template.jinja"]:
     if (hf / f).exists():
         shutil.copy(hf / f, out / f)
+# transformers.js reads the chat template only from tokenizer_config.json; newer Python transformers saves it
+# to chat_template.jinja instead (e.g. after prune.py), so fold it back in.
+tc = json.load(open(out / "tokenizer_config.json"))
+if "chat_template" not in tc and (hf / "chat_template.jinja").exists():
+    tc["chat_template"] = (hf / "chat_template.jinja").read_text()
+    json.dump(tc, open(out / "tokenizer_config.json", "w"), indent=2, ensure_ascii=False)
 print("kept fp32:", keep or "none", "| algo:", algo)
 print("wrote", out, round((out / "onnx" / "model_q4.onnx").stat().st_size / 1e6), "MB")
