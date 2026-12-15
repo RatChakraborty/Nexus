@@ -181,7 +181,7 @@ early layers). So pruning should remove some of the quantization error too. Meas
 | 32 (Phase 1 KD) | 362 M | 392 MB | 99.1 % | 97.3 % | 1.8 % | 2.4 % | 0.93 | 99.2 / 99.2 / 0.0 % |
 | 28 (−4) | 322 M | 366 MB | _pending_ | | | | | |
 | 24 (−8) | 283 M | 341 MB | 48.2 % | 38.3 % | 9.9 % | 33.7 % | 0.61 | 26.5 / 10.6 / 15.9 % |
-| 20 (−12) | 244 M | _pending_ | _pending_ | | | | | |
+| 20 (−12) | 244 M | 316 MB | 31.9 % | 23.2 % | 8.7 % | 54.8 % | 0.58 | 17.4 / 5.3 / 12.1 % |
 
 Dropping 8 layers: rule-check failures were mostly repetition (87) and unsupported (64). The model loops and
 invents. On held-out projects it collapses (27 % shown, 16 % fabrication reaching a visitor), much worse than
