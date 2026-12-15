@@ -174,7 +174,24 @@ early layers). So pruning should remove some of the quantization error too. Meas
   transformers.js only reads it from `tokenizer_config.json`. `quantize.py` now folds the template back in
   (verified identical to the original); the eval is re-queued. The trained model was unaffected.
 
-**Results.** _pending_
+**Results** (all healed on the KD data, 4-bit layers):
+
+| Layers kept | Params | Size | Shown | Shown & faithful | Fabrication shown | Any unsupported | Coverage | Held-out shown / faithful / fabrication |
+|---|---|---|---|---|---|---|---|---|
+| 32 (Phase 1 KD) | 362 M | 392 MB | 99.1 % | 97.3 % | 1.8 % | 2.4 % | 0.93 | 99.2 / 99.2 / 0.0 % |
+| 28 (−4) | 322 M | 366 MB | _pending_ | | | | | |
+| 24 (−8) | 283 M | 341 MB | 48.2 % | 38.3 % | 9.9 % | 33.7 % | 0.61 | 26.5 / 10.6 / 15.9 % |
+| 20 (−12) | 244 M | _pending_ | _pending_ | | | | | |
+
+Dropping 8 layers: rule-check failures were mostly repetition (87) and unsupported (64). The model loops and
+invents. On held-out projects it collapses (27 % shown, 16 % fabrication reaching a visitor), much worse than
+on projects it trained on (63 %). The capacity it lost was its ability to generalise, and 742 healing examples
+can't rebuild that.
+
+**Size note:** removing layers saves less download than the parameter count suggests. In the 4-bit file the
+embedding table (49152 × 960, fp32, ~189 MB) dominates, and pruning doesn't touch it: 8 layers removed
+(−22 % parameters) saves only 13 % of the file. Phase 4 (vocabulary) and the embedding-quantization runs in
+Phase 3 go after that table directly.
 
 ## Phase 3 — Mixed precision, HQQ, GPTQ
 **Plan.** Per-layer sensitivity (`sensitivity.py`: KL of next-token distributions when only that layer is
