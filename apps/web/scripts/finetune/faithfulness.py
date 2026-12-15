@@ -53,16 +53,17 @@ def clauses(s: str) -> list[str]:
 
 
 def words(t: str) -> list[str]:
-    return re.findall(r"[a-z0-9]+", t.lower().replace("’", "'"))
+    # Plural/singular differences ("Deliverables" for "Deliverable") are not new facts.
+    return [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in re.findall(r"[a-z0-9]+", t.lower().replace("’", "'"))]
 
 
-def copied(h: str, source: str, need: float = 0.85) -> bool:
-    """Near-verbatim copy: most of the sentence's word pairs appear in the source. Recombining two facts
-    or adding a claim breaks the pairs, so this only accepts text lifted from the source."""
+def copied(h: str, source: str, need: float = 0.8) -> bool:
+    """Near-verbatim copy: most of the sentence's word triples appear in the source. Recombining facts or
+    adding a claim breaks the triples, so this only accepts text lifted from the source."""
     w, src = words(h), words(source)
-    pairs = set(zip(src, src[1:]))
-    hp = list(zip(w, w[1:]))
-    return bool(hp) and sum(p in pairs for p in hp) / len(hp) >= need
+    tri = set(zip(src, src[1:], src[2:]))
+    ht = list(zip(w, w[1:], w[2:]))
+    return len(ht) >= 2 and sum(t in tri for t in ht) / len(ht) >= need
 
 
 def chunks(reference: str) -> list[str]:
