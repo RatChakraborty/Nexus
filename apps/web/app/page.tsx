@@ -1,70 +1,225 @@
+import Image from "next/image";
 import Link from "next/link";
-import { HeroAnchor } from "@/components/nexus/HeroAnchor";
-import { TalkButton } from "@/components/nexus/TalkButton";
-import { ProjectEntry } from "@/components/work/ProjectEntry";
-import { archiveProjects, featuredProjects, profile } from "@/lib/content/registry";
+import { HeroStage } from "@/components/nexus/HeroStage";
+import { Gallery } from "@/components/work/Gallery";
+import { experience, films, formatMonth, getProject, profile, projectHref, projects, radio } from "@/lib/content/registry";
+import type { Project } from "@/lib/content/schema";
+import { GALLERY, VISUALS, kindOf, oneLine } from "@/lib/work/gallery";
 import styles from "./home.module.css";
 
+/** Renders the bio with the start-up's name linked to its page. */
+function Bio({ text, link }: { text: string; link?: { word: string; href: string } }) {
+  if (!link || !text.includes(link.word)) return <>{text}</>;
+  const i = text.indexOf(link.word);
+  return (
+    <>
+      {text.slice(0, i)}
+      <Link href={link.href}>{link.word}</Link>
+      {text.slice(i + link.word.length)}
+    </>
+  );
+}
+
+function Item({ p }: { p: Project }) {
+  return (
+    <li className={styles.item}>
+      <h3>
+        <Link href={projectHref(p)}>{p.title}</Link>
+      </h3>
+      <span className={styles.year}>{p.updated.slice(0, 4)}</span>
+      <p>{oneLine(p)}</p>
+    </li>
+  );
+}
+
+const FREQ_MIN = 87.5;
+const FREQ_MAX = 108;
+
 export default function Home() {
-  // The headline already says what the rest of the summary does; the hero keeps the first sentence.
-  const intro = profile.headline ? (profile.summary.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? profile.summary) : profile.summary;
+  const gallery = GALLERY.map((s) => getProject(s)).filter((p): p is Project => Boolean(p));
+  const perimeter = getProject("perimeter");
+  const github = profile.links.find((l) => l.kind === "github");
+  const research = projects.filter((p) => kindOf(p) === "Research");
+  const engineering = projects.filter((p) => kindOf(p) !== "Research" && !GALLERY.includes(p.slug) && !p.page);
+  const cmu = experience.experience.find((e) => e.id === "cmu-math-research");
+  const hackathons = experience.events.filter((e) => e.kind === "hackathon");
+  const favourites = films.favorites.map((id) => films.diary.find((f) => f.id === id)).filter((f) => f !== undefined);
+  const station = radio.stations[0];
+
   return (
     <>
       <section className={`page ${styles.hero}`} aria-labelledby="hero-title">
-        <p className={`eyebrow ${styles.role}`}>{profile.role}</p>
-        <h1 id="hero-title" className={styles.title}>
-          {profile.name}
-        </h1>
-        <div className={styles.heroGrid}>
-          <div className={styles.statement}>
-            {profile.headline ? <p className={styles.headline}>{profile.headline}</p> : null}
-            <p className={styles.summary}>{intro}</p>
-            {profile.current ? (
-              <p className={styles.now}>
-                <span className={styles.nowLabel}>Now</span> <Link href={profile.current.href}>{profile.current.text}</Link>
-              </p>
+        <div className={styles.intro}>
+          <h1 id="hero-title" className={styles.bio}>
+            <Bio text={profile.headline ?? profile.summary} link={profile.current ? { word: "Perimeter", href: profile.current.href } : undefined} />
+          </h1>
+          <p className={styles.actions}>
+            <a href="#selected-work" className="btn btn-primary">
+              See selected work
+            </a>
+            <Link href="/resume">Résumé</Link>
+            {github ? (
+              <a href={github.href} rel="me noopener">
+                GitHub <span aria-hidden>↗</span>
+              </a>
             ) : null}
-            <div className={styles.actions}>
-              <Link href="/work" className="btn btn-primary">
-                See the work <span aria-hidden>→</span>
-              </Link>
-              <TalkButton name={profile.shortName} className="btn">
-                <span className={styles.liveDot} aria-hidden /> Talk to NEXUS
-              </TalkButton>
-            </div>
-          </div>
-          <div className={styles.heroRobot}>
-            <HeroAnchor />
-          </div>
+            <Link href="/contact">Contact</Link>
+          </p>
         </div>
-
-        <nav className={styles.remember} aria-label="Selected work at a glance">
-          <p className={`eyebrow ${styles.rememberLabel}`}>Three things to remember</p>
-          <ol>
-            {featuredProjects.map((p, i) => (
-              <li key={p.slug}>
-                <a href={`#project-${p.slug}`}>
-                  <span className={styles.rememberNum}>{String(i + 1).padStart(2, "0")}</span>
-                  <span className={styles.rememberTitle}>{p.title}</span>
-                  <span className={styles.rememberHook}>{p.hook ?? p.summary}</span>
-                </a>
-              </li>
-            ))}
-          </ol>
-        </nav>
+        <HeroStage name={profile.shortName} />
       </section>
 
-      <section className="page" aria-labelledby="selected-title">
-        <h2 id="selected-title" className={styles.sectionTitle}>
-          Selected work
-        </h2>
-        {featuredProjects.map((p, i) => (
-          <ProjectEntry key={p.slug} project={p} index={i + 1} />
-        ))}
-        <Link href="/work" className={styles.more}>
-          <span className={styles.moreTitle}>All work, archive &amp; research</span>
-          <span className={styles.moreCount}>{archiveProjects.length} more projects, in the same format →</span>
-        </Link>
+      <section id="selected-work" className={`page ${styles.section}`} aria-labelledby="selected-title">
+        <div className={styles.head}>
+          <h2 id="selected-title">
+            Selected <em>work</em>
+          </h2>
+          <p>Six projects, each with a case study that keeps the methods, results and limitations.</p>
+          <Link href="/work" className={styles.headLink}>
+            All work <span aria-hidden>→</span>
+          </Link>
+        </div>
+        <Gallery projects={gallery} />
+      </section>
+
+      {perimeter ? (
+        <section className={`page ${styles.bandWrap}`} aria-labelledby="perimeter-title">
+          <div className={styles.band}>
+            <div>
+              <p className={styles.bandKicker}>Now</p>
+              <h2 id="perimeter-title">
+                Co-founding <em>Perimeter</em>
+              </h2>
+              <p className={styles.bandText}>{perimeter.summary}</p>
+              {profile.current ? <p className={styles.bandNote}>{profile.current.text}</p> : null}
+              <p className={styles.bandLinks}>
+                <Link href="/perimeter">
+                  Inside Perimeter <span aria-hidden>→</span>
+                </Link>
+                {perimeter.links
+                  .filter((l) => l.kind === "deck")
+                  .map((l) => (
+                    <a key={l.href} href={l.href}>
+                      {l.label}
+                    </a>
+                  ))}
+              </p>
+            </div>
+            {VISUALS.perimeter ? (
+              <Link href="/perimeter" className={styles.bandImage} tabIndex={-1} aria-hidden>
+                <Image src={VISUALS.perimeter.src} width={VISUALS.perimeter.width} height={VISUALS.perimeter.height} alt="" sizes="(max-width: 860px) 100vw, 640px" />
+              </Link>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      <section className={`page ${styles.section} ${styles.two}`} aria-label="Research and engineering">
+        <div>
+          <h2>Research</h2>
+          <p className={styles.colNote}>Mathematics and machine learning, from convex geometry to evaluation studies.</p>
+          <ul className={styles.list}>
+            {cmu ? (
+              <li className={`${styles.item} ${styles.lead}`}>
+                <h3>
+                  Convex geometry &amp; <em>machine learning</em>
+                </h3>
+                <span className={styles.year}>now</span>
+                <p>{cmu.highlights[0]}</p>
+              </li>
+            ) : null}
+            {research.map((p) => (
+              <Item key={p.slug} p={p} />
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h2>Engineering</h2>
+          <p className={styles.colNote}>Systems, tools and games built end to end.</p>
+          <ul className={styles.list}>
+            {engineering.map((p) => (
+              <Item key={p.slug} p={p} />
+            ))}
+          </ul>
+          <p className={styles.more}>
+            <Link href="/work#archive">
+              The full archive <span aria-hidden>→</span>
+            </Link>
+          </p>
+        </div>
+      </section>
+
+      <section className={`page ${styles.section}`} aria-labelledby="experience-title">
+        <div className={styles.head}>
+          <h2 id="experience-title">Experience</h2>
+          <Link href="/resume" className={styles.headLink}>
+            Résumé <span aria-hidden>→</span>
+          </Link>
+        </div>
+        <ul className={styles.xp}>
+          {experience.experience.map((e) => (
+            <li key={e.id}>
+              <span className={styles.when}>{e.period}</span>
+              <h3>{e.title.replace(/ \(advisor:.*\)$/, "")}</h3>
+              <p>{e.organization}</p>
+            </li>
+          ))}
+          {hackathons.map((e) => (
+            <li key={e.id}>
+              <span className={styles.when}>{formatMonth(e.date)}</span>
+              <h3>{e.title}</h3>
+              {e.projectSlug && getProject(e.projectSlug) ? (
+                <p>
+                  Built <Link href={projectHref(getProject(e.projectSlug)!)}>{getProject(e.projectSlug)!.title}</Link>
+                </p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className={`page ${styles.section}`} aria-labelledby="off-title">
+        <div className={styles.head}>
+          <h2 id="off-title">
+            Off the <em>clock</em>
+          </h2>
+        </div>
+        <div className={styles.off}>
+          <Link href="/radio" className={styles.radio}>
+            <h3>Radio</h3>
+            <p>
+              {radio.stations.length} records on the dial, played through Spotify.
+            </p>
+            <span className={styles.dial} aria-hidden>
+              {radio.stations.map((s) => (
+                <b key={s.id} style={{ left: `${((Number(s.frequency) - FREQ_MIN) / (FREQ_MAX - FREQ_MIN)) * 100}%` }}>
+                  {s.frequency}
+                </b>
+              ))}
+              {station ? <i style={{ left: `${((Number(station.frequency) - FREQ_MIN) / (FREQ_MAX - FREQ_MIN)) * 100}%` }} /> : null}
+            </span>
+            {station ? <span className={styles.station}>{station.title}</span> : null}
+            <span className={styles.tune}>
+              Tune in <span aria-hidden>→</span>
+            </span>
+          </Link>
+          <Link href="/screening-room" className={styles.screen}>
+            <h3>Screening Room</h3>
+            {films.intro ? <p>{films.intro}</p> : null}
+            <span className={styles.posters}>
+              {favourites.map((f) =>
+                f.poster ? (
+                  // eslint-disable-next-line @next/next/no-img-element -- remote Letterboxd art, already sized
+                  <img key={f.id} src={f.poster} alt={`Poster for ${f.title}`} width={600} height={900} loading="lazy" decoding="async" referrerPolicy="no-referrer" />
+                ) : (
+                  <span key={f.id} className={styles.posterText}>
+                    {f.title}
+                  </span>
+                ),
+              )}
+            </span>
+          </Link>
+        </div>
       </section>
     </>
   );

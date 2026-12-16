@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
-import { ProjectEntry } from "@/components/work/ProjectEntry";
-import { archiveProjects, featuredProjects } from "@/lib/content/registry";
+import { WorkBrowser } from "@/components/work/WorkBrowser";
+import { getProject, projects } from "@/lib/content/registry";
+import type { Project } from "@/lib/content/schema";
+import { GALLERY } from "@/lib/work/gallery";
 import styles from "./work.module.css";
 
 export const metadata: Metadata = {
@@ -10,38 +12,17 @@ export const metadata: Metadata = {
 };
 
 export default function WorkIndex() {
+  const featured = GALLERY.map((s) => getProject(s)).filter((p): p is Project => Boolean(p));
+  const archive = projects.filter((p) => !GALLERY.includes(p.slug));
   return (
     <div className="page">
       <header className={styles.head}>
-        <p className="eyebrow">Work &amp; research</p>
-        <h1>Work</h1>
-        <p className="lede">
-          Each project says what was built, what it measured, and where it stops. Statuses are literal: completed, experimental, in progress.
-        </p>
+        <h1>
+          Selected <em>work</em>
+        </h1>
+        <p>Research, AI systems and software. Each case study keeps its methods, results and limitations.</p>
       </header>
-
-      <section aria-labelledby="selected-title">
-        <h2 id="selected-title" className={styles.sectionTitle}>
-          Selected work
-        </h2>
-        {featuredProjects.map((p, i) => (
-          <ProjectEntry key={p.slug} project={p} index={i + 1} />
-        ))}
-      </section>
-
-      <section aria-labelledby="archive-title" className={styles.archive}>
-        <div className={styles.archiveHead}>
-          <h2 id="archive-title" className={styles.sectionTitle}>
-            Archive &amp; research
-          </h2>
-          <p>
-            {archiveProjects.length} more projects: research, experiments and earlier builds, each with the question it set out to answer.
-          </p>
-        </div>
-        {archiveProjects.map((p, i) => (
-          <ProjectEntry key={p.slug} project={p} index={featuredProjects.length + i + 1} detailed />
-        ))}
-      </section>
+      <WorkBrowser featured={featured} archive={archive} />
     </div>
   );
 }

@@ -80,4 +80,48 @@ test.describe("navigation", () => {
     await page.locator("#site-nav").getByRole("link", { name: "About" }).click();
     await expect(page).toHaveURL(/\/about$/);
   });
+
+  test("More menu opens and reaches the side rooms", async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop header");
+    await page.goto("/");
+    const more = page.getByRole("button", { name: /More/ });
+    await expect(more).toHaveAttribute("aria-expanded", "false");
+    await more.click();
+    await expect(more).toHaveAttribute("aria-expanded", "true");
+    await page.locator("#more-nav").getByRole("link", { name: "Radio" }).click();
+    await expect(page).toHaveURL(/\/radio$/);
+    await expect(page.getByRole("button", { name: /More/ })).toHaveAttribute("aria-expanded", "false");
+  });
+
+  test("work filter narrows the gallery and archive", async ({ page }) => {
+    await page.goto("/work");
+    await page.getByRole("button", { name: "Research", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Research", exact: true })).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("heading", { name: "MarketBugs" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Nautilus" })).toHaveCount(0);
+    await page.getByRole("button", { name: "All", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Nautilus" })).toBeVisible();
+  });
 });
+
+test.describe("home", () => {
+  test("bio links to Perimeter and the gallery shows six projects", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Hi, I'm Ratul.");
+    await expect(page.getByRole("heading", { level: 1 }).getByRole("link", { name: "Perimeter" })).toHaveAttribute("href", "/perimeter");
+    await expect(page.locator("#selected-work article")).toHaveCount(6);
+  });
+
+  test("asking from the home page opens the conversation without starting the microphone", async ({ page }) => {
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.getByLabel("Ask NEXUS about the work").fill("What is Perimeter?");
+    const ask = page.getByRole("button", { name: "Ask", exact: true });
+    await expect(ask).toBeEnabled();
+    await ask.click();
+    const panel = page.locator("#nexus-panel");
+    await expect(panel).toBeVisible();
+    await expect(panel).toContainText("What is Perimeter?");
+    await expect(panel.getByRole("button", { name: "Talk with your voice" })).toHaveAttribute("aria-pressed", "false");
+  });
+});
+

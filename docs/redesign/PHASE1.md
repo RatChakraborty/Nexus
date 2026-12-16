@@ -1,6 +1,6 @@
 # Redesign, Phase 1: audit and concepts
 
-Status: concepts ready for Ratul's review. Nothing in the live site has changed for this redesign yet.
+Status: Concept D approved with changes (see decision 013); home and Work pages built.
 
 ## Source of truth
 
@@ -49,3 +49,11 @@ All three use white and #F5F5F3, #171717 and #666666 text, #E5E5E5 borders, Inte
 - **C · Gallery.** Top nav, intro with the robot in a quiet card, then a two-column grid of six selected projects (visual, name, one line, case study and demo links); a Now / Research / Off-the-clock strip; the Work page repeats the grid, then an All / Research / AI-ML / Software filter and a compact archive table. Navy accent.
 
 **Recommendation: C.** Work starts within the first screen, six projects fit in three rows, it collapses to one column on mobile without a separate design, and the robot sits beside the intro without competing with it. To take from A: its lighter text-link buttons in the intro.
+
+## Round two: Concept D
+
+Ratul found A to C too plain and asked to keep the earlier site's typography and identity with C's structure,
+and to make NEXUS the centrepiece. Concept D did that: the first design's warm palette and expressive headings,
+a large robot beside the intro with text and voice input, the six-project gallery, Perimeter as its own band,
+Research and Engineering side by side, Experience, and Radio and Screening Room as distinct rooms. Approved with
+two changes: Supria Sans Medium as the typeface, and the short bio (with Perimeter) as the large opening text.

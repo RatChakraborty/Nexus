@@ -76,7 +76,6 @@
 .facts dt {
   font: 500 0.72rem/1 var(--font-mono);
   letter-spacing: 0.1em;
-  text-transform: uppercase;
   color: var(--ink-soft);
   margin-bottom: 0.4rem;
 }

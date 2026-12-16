@@ -20,7 +20,8 @@ export function HeroAnchor() {
     const ro = new ResizeObserver(measure);
     ro.observe(el);
     window.addEventListener("resize", measure);
-    const io = new IntersectionObserver(([e]) => useNexus.setState({ heroVisible: e.intersectionRatio > 0.35 }), { threshold: [0, 0.35, 0.6, 1] });
+    // The hero robot stays put while any of it is on screen; the docked one would otherwise cover the ask box below it.
+    const io = new IntersectionObserver(([e]) => useNexus.setState({ heroVisible: e.isIntersecting }), { threshold: [0] });
     io.observe(el);
     return () => {
       ro.disconnect();

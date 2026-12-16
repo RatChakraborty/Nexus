@@ -41,9 +41,10 @@ const nextConfig: NextConfig = {
               "default-src 'self'",
               // 'wasm-unsafe-eval' lets the opt-in on-device model compile WebAssembly; it does not allow eval().
               "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'" + (process.env.NODE_ENV === "development" ? " 'unsafe-eval'" : ""),
-              "style-src 'self' 'unsafe-inline'",
+              // Adobe Fonts serves Supria Sans (stylesheet from use.typekit.net, which imports a usage counter from p.typekit.net).
+              "style-src 'self' 'unsafe-inline' https://use.typekit.net https://p.typekit.net",
               "img-src 'self' data: https://i.scdn.co https://a.ltrbxd.com",
-              "font-src 'self'",
+              "font-src 'self' https://use.typekit.net",
               // Model weights for the opt-in on-device assistant come from Hugging Face.
               "connect-src 'self' https://huggingface.co https://*.huggingface.co https://*.hf.co",
               "worker-src 'self' blob:",

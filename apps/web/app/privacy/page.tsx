@@ -47,9 +47,15 @@ export default function Privacy() {
           policy applies to them.
         </p>
         <p>
-          Film posters in the Screening Room are loaded from Letterboxd&apos;s image server (a.ltrbxd.com), which sees that request and your
+          Film posters on the home page and in the Screening Room are loaded from Letterboxd&apos;s image server (a.ltrbxd.com), which sees that request and your
           network address. The diary itself is fetched by this site&apos;s server from Letterboxd&apos;s public feed, not by your browser.
         </p>
+        {process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT ? (
+          <p>
+            The typeface, Supria Sans, is served by Adobe Fonts (use.typekit.net), which sees that request and your network address. Adobe
+            Fonts does not set cookies; its own privacy policy applies.
+          </p>
+        ) : null}
         <h2>Local storage</h2>
         <p>The site remembers, in your browser&apos;s local storage, that you have seen the introduction and whether you turned on the on-device model or the natural voice. Nothing else.</p>
         <h2>Abuse limits</h2>

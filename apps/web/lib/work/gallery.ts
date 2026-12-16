@@ -1,0 +1,55 @@
+import type { Project } from "@/lib/content/schema";
+
+/** Presentation only: which projects lead the gallery, and the real images shown for them. Facts stay in content/. */
+export type Visual = { src: string; width: number; height: number; alt: string; mat: "paper" | "deep" | "dark" | "blue" };
+
+export const GALLERY: readonly string[] = ["stochastic-inference-engine", "nautilus", "nexus", "pact", "minerva", "marketbugs"];
+
+/** Column spans on the 12-column grid, so rows alternate wide and narrow. */
+export const GALLERY_SPAN: Record<string, 5 | 6 | 7> = {
+  "stochastic-inference-engine": 7,
+  nautilus: 5,
+  nexus: 5,
+  pact: 7,
+  minerva: 6,
+  marketbugs: 6,
+};
+
+export const VISUALS: Record<string, Visual> = {
+  "stochastic-inference-engine": {
+    src: "/work/stochastic-inference-engine.png",
+    width: 1730,
+    height: 570,
+    alt: "Simulated price paths and the terminal price distribution, computed live by the library",
+    mat: "paper",
+  },
+  nautilus: { src: "/work/nautilus.png", width: 1200, height: 630, alt: "Nautilus evidence workspace comparing candidate controller traces", mat: "deep" },
+  nexus: { src: "/work/nexus.png", width: 780, height: 1186, alt: "The NEXUS conversation panel answering a question about the site", mat: "blue" },
+  pact: { src: "/work/pact.png", width: 1440, height: 900, alt: "Pact guided demo at the approval stage", mat: "dark" },
+  perimeter: { src: "/work/perimeter.png", width: 2200, height: 1238, alt: "Cover of the Perimeter pitch deck", mat: "paper" },
+};
+
+/** What would make a good image, shown until the owner supplies one. */
+export const VISUAL_WANTED: Record<string, string> = {
+  minerva: "Architecture diagram or app screenshot",
+  marketbugs: "Results figure from the paper",
+};
+
+export type Kind = "Research" | "AI & ML" | "Software";
+export const KINDS: readonly Kind[] = ["Research", "AI & ML", "Software"];
+
+export function kindOf(p: Pick<Project, "categories">): Kind {
+  const c = p.categories.join(" ").toLowerCase();
+  if (/\bresearch\b|\bpaper\b/.test(c)) return "Research";
+  if (/model|agent|machine learning|\bnlp\b|\bai\b|vision|reinforcement/.test(c)) return "AI & ML";
+  return "Software";
+}
+
+/** A short label from the first two categories. */
+export function tagOf(p: Pick<Project, "categories">): string {
+  return p.categories.slice(0, 2).join(" · ");
+}
+
+export function oneLine(p: Pick<Project, "hook" | "summary">): string {
+  return p.hook ?? p.summary.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? p.summary;
+}

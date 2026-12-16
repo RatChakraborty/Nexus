@@ -6,16 +6,22 @@ export function siteUrl(): string {
   return "http://localhost:3000";
 }
 
-export const NAV = [
+/** The header shows the first four; the rest sit under "More". */
+export const PRIMARY_NAV = [
   { href: "/work", label: "Work" },
-  { href: "/nexus", label: "NEXUS" },
-  { href: "/perimeter", label: "Perimeter" },
   { href: "/about", label: "About" },
   { href: "/resume", label: "Résumé" },
+  { href: "/nexus", label: "NEXUS" },
+] as const;
+
+export const MORE_NAV = [
+  { href: "/perimeter", label: "Perimeter" },
   { href: "/radio", label: "Radio" },
   { href: "/screening-room", label: "Screening Room" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
-/** Radio and Screening Room are side rooms: reachable from the top navigation only. */
+export const NAV = [...PRIMARY_NAV, ...MORE_NAV] as const;
+
+/** Radio and Screening Room are side rooms: reached from "More" and the home page, not the footer. */
 export const SIDE_ROOMS: readonly string[] = ["/radio", "/screening-room"];

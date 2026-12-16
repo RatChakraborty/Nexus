@@ -76,7 +76,7 @@ and slipped into first person, so it was LoRA fine-tuned on 148 rewordings gener
 projects held out of training), against 13% for the stock model. Asymmetric 4-bit quantization was chosen over
 symmetric (87%). Every reply is still checked, since the model can drop details or word them tersely.
 
-## 011: Swiss editorial design (replaces 008)
+## 011: Swiss editorial design (replaced by 013)
 
 Ratul asked for a Swiss editorial look, designed so recruiters remember the work. One grotesque family (Inter
 Tight for display, Inter for text), black and near-white with one red (`#e30613` for large numerals and rules,
@@ -99,3 +99,21 @@ Update: Ratul found the voice too robotic. On devices without WebGPU the natural
 its data is CC BY-NC-SA, and the "high" Piper voices were 2× slower than real time). Measured on the same
 container: first audio 0.9 s after the question, with each sentence ready before the previous one ends. Kokoro
 stays the WebGPU voice. The default browser voice now prefers neural voices at neutral pitch.
+
+## 013: Warm editorial design with NEXUS at the centre (replaces 011)
+
+Ratul found the Swiss design and the plainer concepts that followed it too generic, and asked to combine the
+earlier site's look with the clearer structure. Concept D (docs/redesign/PHASE1.md) was approved with two
+changes: the type is Supria Sans Medium, and the home page opens with Ratul's short bio, with Perimeter in it,
+in place of the headline. Colours come back from the first direction: warm paper, ink, rust for accents and
+italic emphasis in headings, robot blue for NEXUS. The home page puts the large robot beside the bio, with its
+greeting, a text box, a microphone button and suggested questions; nothing listens or speaks until the visitor
+acts. Six projects lead a gallery with real images on coloured mats, then Perimeter, Research, Engineering,
+Experience, and Radio and Screening Room as their own small rooms. The header shows Work, About, Résumé and
+NEXUS, with Perimeter, Radio, Screening Room and Contact under More. The Work page repeats the gallery with
+one filter and lists everything else in an archive. Large index numbers, status badges and uppercase labels
+are gone.
+
+Supria Sans is a commercial typeface. It loads from Ratul's Adobe Fonts web project when
+`NEXT_PUBLIC_ADOBE_FONTS_KIT` is set (the CSP allows use.typekit.net and p.typekit.net, and the privacy page
+then names Adobe Fonts). Until then Hanken Grotesk stands in.

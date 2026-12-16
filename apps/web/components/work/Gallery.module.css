@@ -1,0 +1,59 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(3rem, 5vw, 4.5rem) clamp(1.25rem, 2.6vw, 2.25rem);
+}
+.card[data-span="5"] { grid-column: span 5; }
+.card[data-span="6"] { grid-column: span 6; }
+.card[data-span="7"] { grid-column: span 7; }
+
+.frameLink { display: block; text-decoration: none; color: inherit; }
+.frame {
+  height: clamp(15rem, 28vw, 25rem);
+  border-radius: 3px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(1rem, 2.2vw, 1.9rem);
+  transition: transform 400ms var(--ease);
+}
+.card[data-span="6"] .frame { height: clamp(14rem, 22vw, 19rem); }
+.frame img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 2px;
+  box-shadow: 0 18px 34px -22px rgb(0 0 0 / 0.55);
+  transition: transform 500ms var(--ease);
+}
+.frameLink:hover .frame img { transform: translateY(-4px) scale(1.01); }
+.mat_paper { background: var(--paper-deep); }
+.mat_deep { background: #25302f; }
+.mat_dark { background: #2b2723; }
+.mat_blue { background: #dfe8e9; }
+.wanted {
+  background: repeating-linear-gradient(135deg, var(--paper-deep) 0 2px, var(--paper) 2px 12px);
+  border: 1px solid var(--rule);
+  text-align: center;
+  color: var(--ink-soft);
+  font-size: 0.85rem;
+}
+.wanted em { display: block; font-size: 1.35rem; color: var(--ink); margin-bottom: 0.3rem; }
+
+.meta { padding-top: 1.35rem; max-width: 36em; }
+.tag { font: 500 0.75rem/1.2 var(--font-mono); color: var(--robot-blue-ink); margin: 0 0 0.55rem; }
+.meta h3 { font-size: clamp(1.7rem, 1.3rem + 1.2vw, 2.3rem); line-height: 1.05; margin: 0 0 0.6rem; }
+.meta h3 a { color: var(--ink); text-decoration: none; }
+.meta h3 a:hover { color: var(--rust-ink); }
+.line { color: var(--ink-soft); margin: 0; }
+.links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.4rem; margin: 1rem 0 0; font-size: 0.95rem; }
+.links a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); padding-bottom: 1px; }
+.links a:hover { border-bottom-color: var(--ink); }
+.links a.primary { color: var(--rust-ink); border-bottom-color: var(--rust); }
+
+@media (max-width: 860px) {
+  .card[data-span] { grid-column: 1 / -1; }
+  .frame, .card[data-span="6"] .frame { height: auto; aspect-ratio: 16 / 10; }
+}

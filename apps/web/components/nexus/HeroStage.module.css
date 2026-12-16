@@ -1,0 +1,98 @@
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0 -8% 28%;
+  background: radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--robot-blue) 45%, transparent), transparent 62%);
+  z-index: -1;
+}
+.bubble {
+  position: relative;
+  align-self: flex-start;
+  max-width: 21rem;
+  margin: 0 0 0.4rem 0.5rem;
+  padding: 1rem 1.15rem;
+  background: var(--shell);
+  border: 1px solid var(--rule);
+  border-radius: 18px 18px 18px 4px;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  box-shadow: 0 10px 30px -18px rgb(34 35 32 / 0.35);
+}
+.who { display: block; font: 500 0.72rem/1 var(--font-mono); color: var(--robot-blue-ink); margin-bottom: 0.5rem; }
+.robot { width: min(100%, 26rem); }
+.robot > div { max-width: none; }
+.shadow {
+  width: 46%;
+  height: 16px;
+  margin: -0.5rem 0 1.4rem;
+  border-radius: 50%;
+  background: rgb(34 35 32 / 0.12);
+  filter: blur(4px);
+}
+.ask {
+  width: 100%;
+  max-width: 30rem;
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.35rem;
+  background: var(--shell);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px -16px rgb(34 35 32 / 0.3);
+}
+.ask:focus-within { border-color: var(--robot-blue-ink); }
+.ask input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  padding: 0 0.6rem;
+}
+.ask input:focus { outline: none; }
+.mic,
+.send {
+  border: 0;
+  border-radius: 999px;
+  height: 2.75rem;
+  cursor: pointer;
+  font: 500 0.9rem var(--font-body);
+}
+.mic { width: 2.75rem; flex: none; display: grid; place-items: center; background: var(--paper-deep); color: var(--ink); }
+.mic[data-active="true"] { background: var(--rust); color: #fff; }
+.send { padding: 0 1.15rem; background: var(--robot-blue-ink); color: #fff; }
+.send:disabled { opacity: 0.55; cursor: default; }
+.chips {
+  list-style: none;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: center;
+  max-width: 32rem;
+}
+.chips button {
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--ink);
+  background: color-mix(in srgb, var(--shell) 70%, transparent);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  padding: 0.4rem 0.85rem;
+  cursor: pointer;
+}
+.chips button:hover { border-color: var(--ink); }
+.fine { font-size: 0.82rem; color: var(--ink-soft); text-align: center; margin: 0.9rem 0 0; max-width: 30rem; }
+
+@media (max-width: 860px) {
+  .bubble { align-self: center; margin-left: 0; }
+  .robot { width: min(80%, 20rem); }
+}

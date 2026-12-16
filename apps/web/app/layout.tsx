@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { IBM_Plex_Mono, Inter, Inter_Tight } from "next/font/google";
+import { Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import { CompanionLoader } from "@/components/nexus/CompanionLoader";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -7,9 +7,10 @@ import { profile } from "@/lib/content/registry";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
-// Swiss editorial: one neo-grotesque family, tight cut for display, text cut for reading.
-const interTight = Inter_Tight({ subsets: ["latin"], variable: "--font-inter-tight", display: "swap" });
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// Supria Sans (Medium) is licensed through Adobe Fonts: set NEXT_PUBLIC_ADOBE_FONTS_KIT to the web project ID to load it.
+// Hanken Grotesk, a free humanist grotesque, stands in until then.
+const hanken = Hanken_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600"], style: ["normal", "italic"], variable: "--font-hanken", display: "swap" });
+const adobeKit = /^[a-z0-9]{5,12}$/.test(process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT ?? "") ? process.env.NEXT_PUBLIC_ADOBE_FONTS_KIT : null;
 const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex-mono", display: "swap" });
 
 export const metadata: Metadata = {
@@ -21,11 +22,17 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: profile.name, description: profile.summary },
 };
 
-export const viewport: Viewport = { themeColor: "#f6f6f3", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#f4f1e9", width: "device-width", initialScale: 1 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${interTight.variable} ${inter.variable} ${plexMono.variable}`}>
+    <html lang="en" className={`${hanken.variable} ${plexMono.variable}`}>
+      {adobeKit ? (
+        <head>
+          <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />
+          <link rel="stylesheet" href={`https://use.typekit.net/${adobeKit}.css`} />
+        </head>
+      ) : null}
       <body>
         <a href="#main" className="skip-link">
           Skip to content
