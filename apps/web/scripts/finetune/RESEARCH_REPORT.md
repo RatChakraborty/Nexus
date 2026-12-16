@@ -5,7 +5,7 @@ quantization and a few other compression methods make the small on-device NEXUS 
 fine-tuned) more accurate and/or smaller? Each phase is filled in as it finishes. Numbers here are measured;
 nothing is estimated unless it says so.
 
-Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 done** (4-bit embedding: 392 → 264 MB, no loss) · **Phase 4 running** · Phase 5 queued · fair robustness re-test and **Phase 6 (distillation chain) designed, deferred** (Ratul: stop after Phase 5, then host the site).
+Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 done** (4-bit embedding: 392 → 264 MB, no loss) · **Phase 4: first run invalid (tokenizer bug, fixed), rerun queued** · **Phase 5 running** · fair robustness re-test and **Phase 6 (distillation chain) designed, deferred** (Ratul: stop after Phase 5, then host the site).
 
 Chart of every model so far: `charts/status.html` (regenerate with `python charts/make_chart.py charts/status.json charts/status.html`).
 
@@ -309,7 +309,31 @@ download). A portfolio assistant only talks about the site's content. Can the un
 - *Variants:* K = 0 (5,439 tokens; embedding 189 → 21 MB fp32) and K = 4096 (an everyday-English buffer for
   visitors' questions); then K = 0 with the table also at 4-bit.
 
-**Results.** _pending (queued after Phase 3)_
+**First run (invalid: tokenizer bug, kept for the record)** (332 questions):
+
+| Variant | Size | Shown | Shown & faithful | Fabrication shown | Held-out shown / faithful / fabrication |
+|---|---|---|---|---|---|
+| Phase 3 pick: 4-bit embedding, full vocab | 264 MB | 98.8 % | 97.0 % | 1.8 % | 99.2 / 99.2 / 0.0 % |
+| vocab K=0 (5,439 tokens) | 224 MB | 97.9 % | 96.1 % | 1.8 % | 95.5 / 93.9 / 1.5 % |
+| vocab K=4096 | 231 MB | 98.2 % | 94.6 % | 3.6 % | 97.7 / 93.2 / 4.5 % |
+| vocab K=0 + 4-bit table | 210 MB | 97.0 % | 94.9 % | 2.1 % | 93.2 / 92.4 / 0.8 % |
+
+The held-out drop (≈5 points) was too big to be noise, so I compared answers one by one. Of 7 answers K=0
+broke that the 264 MB model got right, **6 were the same bug: "Minerva" came out as "Minecraft"**. Cause: the
+corpus only ever has "Minerva" at the start of a string (the project's title field). Mid-sentence, the site
+composes "Limitations of Minerva:", and BPE splits " Minerva" (with a leading space) as `ĠMin erv a`. `ĠMin`
+was not in the corpus, so it was dropped, and the reduced tokenizer fell back to `ĠM in erv a`, a split the
+model never saw for that name, so it drifted to a more familiar word. The built-in exactness check passed
+because it only checked the corpus strings, which never contained " Minerva".
+
+**Fix** (`vocab.py`): every word in the corpus is also added on its own, with and without a leading space, so
+mid-sentence uses of any site word keep their original tokens. A new `--check EVAL.jsonl` option measures
+(without influencing the token choice) how many real prompts still tokenize differently: 243 of 664 messages
+before the fix, 162 after, and **every remaining difference is in the visitor's own wording** ("I'd",
+"curious", "Describe", "Walk me through"), never in site content. That is the case the K=4096 English buffer is
+for. The fixed K=0 vocabulary has 6,984 tokens (26.8 MB fp32 instead of 20.9).
+
+**Results (fixed tokenizer).** _rerun queued after Phase 5_
 
 ## Phase 5 — Lossless compression, SVD, unstructured pruning, constrained decoding
 **Plan.** gzip/brotli transfer sizes; SVD low-rank on MLPs; magnitude pruning (expected no size gain without

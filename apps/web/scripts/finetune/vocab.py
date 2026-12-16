@@ -1,6 +1,6 @@
 """Vocabulary compression: keep only the tokens the site needs and shrink the embedding table to match.
 
-Usage: python vocab.py MODEL_DIR OUT_DIR --top K CORPUS_FILE...
+Usage: python vocab.py MODEL_DIR OUT_DIR --top K [--check EVAL.jsonl] CORPUS_FILE...
 
 SmolLM2's embedding table (49,152 tokens x 960, tied with the output layer) is about half the 4-bit download.
 A portfolio assistant only ever talks about the site's own content, so most of those rows are dead weight.
@@ -18,7 +18,7 @@ The tokenizer is rewritten with new contiguous ids, and the embedding rows are s
 on text made only of kept tokens the model computes exactly what it did before. The output layer can then
 only produce kept tokens, so this is also a mild form of constrained decoding.
 """
-import json, sys
+import json, re, sys
 from pathlib import Path
 
 import torch
@@ -26,7 +26,8 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 
 src, out = Path(sys.argv[1]), Path(sys.argv[2])
 top = int(sys.argv[sys.argv.index("--top") + 1]) if "--top" in sys.argv else 0
-corpus = [a for a in sys.argv[3:] if not a.startswith("--") and a != str(top)]
+check_file = sys.argv[sys.argv.index("--check") + 1] if "--check" in sys.argv else None
+corpus = [a for a in sys.argv[3:] if not a.startswith("--") and a not in (str(top), check_file)]
 out.mkdir(parents=True, exist_ok=True)
 
 tok = AutoTokenizer.from_pretrained(src)
@@ -59,6 +60,12 @@ for f in corpus:
         for line in lines:
             if line.strip():
                 texts.extend(strings(json.loads(line)))
+# The site composes prompts at runtime ("Limitations of " + title + ":"), so a word that only ever starts a
+# string in the content files (e.g. the title "Minerva") also appears mid-sentence, after a space, where BPE
+# splits it differently (" Minerva" -> "ĠMin erv a"). Cover every word in both forms, with and without the
+# leading space; otherwise the reduced tokenizer falls back to pieces the model has never seen for that word.
+words = {w for t in texts for w in re.findall(r"\S+", t)}
+texts += sorted(words) + [" " + w for w in sorted(words)]
 # The chat template's own text (role names, newlines) must stay encodable exactly.
 texts.append(tok.apply_chat_template([{"role": "system", "content": "x"}, {"role": "user", "content": "y"},
                                       {"role": "assistant", "content": "z"}], tokenize=False))
@@ -116,10 +123,20 @@ for t in texts:
     old = tok(t, add_special_tokens=False)["input_ids"]
     if new_tok(t, add_special_tokens=False)["input_ids"] != [new_id[i] for i in old]:
         bad += 1
+# Optional extra check on real prompts (never used to choose tokens): how many encode differently?
+check_bad = check_n = 0
+if check_file:
+    for line in open(check_file):
+        if line.strip():
+            for t in strings(json.loads(line).get("messages", [])):
+                check_n += 1
+                old = tok(t, add_special_tokens=False)["input_ids"]
+                check_bad += new_tok(t, add_special_tokens=False)["input_ids"] != [new_id.get(i, -1) for i in old]
 probe = "Qu'est-ce que c'est? Zyxwv 🚀 naïve café — 12345"
 assert new_tok.decode(new_tok(probe, add_special_tokens=False)["input_ids"]) == probe, "round-trip failed"
 info = {"vocab_before": V, "vocab_after": len(old_ids), "from_corpus": len(used), "top": top,
         "corpus_texts": len(texts), "corpus_texts_tokenized_differently": bad,
+        "check_texts": check_n, "check_texts_tokenized_differently": check_bad,
         "embedding_mb_fp32_before": V * model.config.hidden_size * 4 / 1e6,
         "embedding_mb_fp32_after": len(old_ids) * model.config.hidden_size * 4 / 1e6}
 json.dump(info, open(out / "vocab.json.info", "w"), indent=1)
