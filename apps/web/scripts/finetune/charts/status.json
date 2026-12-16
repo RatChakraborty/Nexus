@@ -1,7 +1,7 @@
 {
  "title": "NEXUS on-device model research: status",
  "subtitle": "Goal: a smaller on-device model than the published 775 MB Qwen, without losing accuracy. Test set: 332 questions; 'shown & faithful' = passes the site's answer check and the fact-checker finds nothing unsupported.",
- "note": "Differences of about ±2 points are noise on this test. Unlabelled dots near the top (GPTQ, HQQ, layers kept uncompressed) are within noise of the distilled model; hover or see the table. Phase 4's first run is left out (invalid, rerunning).",
+ "note": "Differences of about ±2 points are noise on this test, and this set steered the choices; the frozen final test is the unbiased check. Unlabelled dots near the top are within noise of their neighbours; hover or see the table.",
  "points": [
   {
    "name": "Qwen2.5-0.5B fine-tune (published)",
@@ -137,14 +137,14 @@
   },
   {
    "name": "Distilled, embedding + output also 4-bit",
-   "label": "4-bit embedding (264 MB)",
+   "label": "264 MB",
    "group": "Distilled, compression variants (Phase 3)",
    "size": 264,
    "shown": 98.8,
    "faithful": 97.0,
    "fab": 1.8,
-   "dx": 10,
-   "dy": -12
+   "dx": 6,
+   "dy": 22
   },
   {
    "name": "Distilled, 4-bit embedding, layer 3 uncompressed",
@@ -156,9 +156,40 @@
    "fab": 1.8,
    "dx": 10,
    "dy": -10
+  },
+  {
+   "name": "Distilled, word list cut to site vocabulary (6,984 tokens)",
+   "label": "230 MB",
+   "group": "Distilled, word list cut (Phase 4)",
+   "size": 230,
+   "shown": 99.7,
+   "faithful": 98.5,
+   "fab": 1.2,
+   "dx": 6,
+   "dy": -12
+  },
+  {
+   "name": "Distilled, word list cut + 4,096 common English tokens",
+   "label": "",
+   "group": "Distilled, word list cut (Phase 4)",
+   "size": 236,
+   "shown": 98.8,
+   "faithful": 97.0,
+   "fab": 1.8
+  },
+  {
+   "name": "Distilled, word list cut + word table 4-bit",
+   "label": "212 MB",
+   "group": "Distilled, word list cut (Phase 4)",
+   "size": 212,
+   "shown": 99.7,
+   "faithful": 97.6,
+   "fab": 2.1,
+   "dx": 6,
+   "dy": 22
   }
  ],
- "xmin": 250,
+ "xmin": 200,
  "chart_title": "Accuracy vs download size (valid results so far)",
  "status": [
   {
@@ -181,15 +212,21 @@
   },
   {
    "phase": "4 · Vocabulary cut",
-   "state": "queued",
-   "label": "rerun queued",
-   "detail": "First run invalid (\"Minerva\" → \"Minecraft\" tokenizer bug). Fixed; reruns after Phase 5."
+   "state": "done",
+   "label": "done",
+   "detail": "Fixed rerun: word list cut to the site's 7k tokens + 4-bit table = 212 MB, 97.6%. No loss."
   },
   {
    "phase": "5 · Cheap tests",
+   "state": "done",
+   "label": "done",
+   "detail": "SVD, sparsity, constrained decoding all rejected; compression measured."
+  },
+  {
+   "phase": "Half-precision + final test",
    "state": "running",
-   "label": "finishing",
-   "detail": "SVD, sparsity, constrained decoding done. Measuring compressed sizes."
+   "label": "running",
+   "detail": "fp16 scales test, then the frozen 231-question test on all 19 models."
   },
   {
    "phase": "Robustness test, Phase 6",
@@ -284,5 +321,6 @@
     ]
    ]
   }
- ]
+ ],
+ "xstep": 100
 }

@@ -62,13 +62,13 @@ for t in data.get("tables", []):
 rows = "".join(f'<tr><td>{html.escape(p["name"])}</td><td>{html.escape(p["group"])}</td><td>{p["size"]}</td><td>{p["shown"]}%</td><td>{p["faithful"]}%</td><td>{p["fab"]}%</td></tr>' for p in pts)
 page = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><style>
-:root{{--bg:#fff;--fg:#1a1a1a;--fg2:#666;--grid:#e6e6e6;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600}}
-@media (prefers-color-scheme:dark){{:root{{--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--grid:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05}}}}
+:root{{--bg:#fff;--fg:#1a1a1a;--fg2:#666;--grid:#e6e6e6;--s1:#257de0;--s2:#f47230;--s3:#00b894;--s4:#f2a600;--s5:#ee7fac}}
+@media (prefers-color-scheme:dark){{:root{{--bg:#191919;--fg:#efefef;--fg2:#9c9c9c;--grid:#333;--s1:#338ced;--s2:#e76624;--s3:#00a888;--s4:#d28e05;--s5:#e24d8b}}}}
 body{{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}}
 main{{max-width:800px;margin:0 auto;padding:24px 16px}} h1{{font-size:18px;margin:0 0 4px}} .sub{{color:var(--fg2);margin:0 0 12px}}
 .legend{{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 8px;color:var(--fg)}} .key{{display:inline-flex;align-items:center;gap:6px}}
 .sw{{width:10px;height:10px;border-radius:50%;display:inline-block}} .sw.s1,.mark.s1{{background:var(--s1);fill:var(--s1)}} .sw.s2,.mark.s2{{background:var(--s2);fill:var(--s2)}}
-.sw.s3,.mark.s3{{background:var(--s3);fill:var(--s3)}} .sw.s4,.mark.s4{{background:var(--s4);fill:var(--s4)}}
+.sw.s3,.mark.s3{{background:var(--s3);fill:var(--s3)}} .sw.s4,.mark.s4{{background:var(--s4);fill:var(--s4)}} .sw.s5,.mark.s5{{background:var(--s5);fill:var(--s5)}}
 svg{{width:100%;height:auto;display:block}} .grid{{stroke:var(--grid);stroke-width:1}} .axis{{stroke:var(--fg2);stroke-width:1}}
 .tick,.hint{{fill:var(--fg2);font-size:11px}} .axlabel{{fill:var(--fg2);font-size:12px}} .lbl{{fill:var(--fg);font-size:11.5px}}
 .mark{{stroke:var(--bg);stroke-width:2}} .hit{{fill:transparent}} .pt{{cursor:default;outline:none}} .pt:hover .mark,.pt:focus .mark{{r:8}}

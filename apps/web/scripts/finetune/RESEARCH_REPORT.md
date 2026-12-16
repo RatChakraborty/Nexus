@@ -5,7 +5,7 @@ quantization and a few other compression methods make the small on-device NEXUS 
 fine-tuned) more accurate and/or smaller? Each phase is filled in as it finishes. Numbers here are measured;
 nothing is estimated unless it says so.
 
-Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 done** (4-bit embedding: 392 → 264 MB, no loss) · **Phase 4: first run invalid (tokenizer bug, fixed), rerun queued** · **Phase 5 running** · fair robustness re-test and **Phase 6 (distillation chain) designed, deferred** (Ratul: stop after Phase 5, then host the site).
+Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 done** (4-bit embedding: 392 → 264 MB, no loss) · **Phase 4 done** (vocab cut + 4-bit table: 212 MB, no loss) · **Phase 5 done** · half-precision test and frozen final test on all models running · fair robustness re-test and **Phase 6 (distillation chain) designed, deferred** (Ratul: stop after Phase 5, then host the site).
 
 Chart of every model so far: `charts/status.html` (regenerate with `python charts/make_chart.py charts/status.json charts/status.html`).
 
@@ -333,7 +333,26 @@ before the fix, 162 after, and **every remaining difference is in the visitor's 
 "curious", "Describe", "Walk me through"), never in site content. That is the case the K=4096 English buffer is
 for. The fixed K=0 vocabulary has 6,984 tokens (26.8 MB fp32 instead of 20.9).
 
-**Results (fixed tokenizer).** _rerun queued after Phase 5_
+**Results (fixed tokenizer)** (332 questions; "Minecraft" errors: 7 before the fix, 0 in every rerun):
+
+| Variant | Tokens | Size | Shown | Shown & faithful | Fabrication shown | Held-out shown / faithful / fabrication |
+|---|---|---|---|---|---|---|
+| Phase 3 pick: 4-bit embedding, full vocab | 49,152 | 264 MB | 98.8 % | 97.0 % | 1.8 % | 99.2 / 99.2 / 0.0 % |
+| vocab K=0 | 6,984 | **230 MB** | 99.7 % | **98.5 %** | 1.2 % | 100 / 100 / 0.0 % |
+| vocab K=4096 | 8,606 | 236 MB | 98.8 % | 97.0 % | 1.8 % | 99.2 / 99.2 / 0.0 % |
+| vocab K=0 + 4-bit table | 6,984 | **212 MB** | 99.7 % | 97.6 % | 2.1 % | 100 / 99.2 / 0.8 % |
+
+**Phase 4 findings.**
+- Cutting the vocabulary to the site's words costs nothing measurable: every variant is within noise of the
+  97.3 % distilled baseline (K=0 even scores highest, 98.5 %, but +1.2 points is inside the ±2-point band).
+- 212 MB (K=0 with the table at 4-bit) is the smallest model that keeps accuracy: −180 MB vs the distilled
+  4-bit model, −563 MB vs the published Qwen (775 MB), with a higher score on this set (97.6 % vs 92.2 %).
+- The everyday-English buffer (K=4096) adds 6 MB and buys nothing: visitors' phrasings that leave the site
+  vocabulary just split into smaller pieces, and the model copes.
+- Once the table is tiny, quantizing it to 4-bit saves only 18 MB (230 → 212 MB); the 4-bit layers are now
+  ~95 % of the file.
+- Caveat: this set has steered every decision since Phase 3. The frozen 231-question final test (next) is
+  the unbiased check.
 
 ## Phase 5 — Lossless compression, SVD, unstructured pruning, constrained decoding
 **Plan.** gzip/brotli transfer sizes; SVD low-rank on MLPs; magnitude pruning (expected no size gain without
