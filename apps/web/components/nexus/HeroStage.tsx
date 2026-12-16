@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { GREETING, sendMessage, startVoice, stopVoice } from "@/lib/assistant/client";
@@ -17,7 +18,11 @@ export function HeroStage({ name }: { name: string }) {
   const [text, setText] = useState("");
   const voiceOn = voice === "ready" || voice === "requesting";
 
-  const ask = (q: string) => void sendMessage(q, { router, pathname });
+  // Asking here brings NEXUS back if the visitor had hidden it.
+  const ask = (q: string) => {
+    useNexus.setState({ presentation: "docked" });
+    void sendMessage(q, { router, pathname });
+  };
   const submit = (e: FormEvent) => {
     e.preventDefault();
     if (!text.trim()) return;
@@ -43,6 +48,7 @@ export function HeroStage({ name }: { name: string }) {
           aria-pressed={voiceOn}
           onClick={() => {
             if (voiceOn) return stopVoice();
+            useNexus.setState({ presentation: "docked" });
             useNexus.getState().activate();
             void startVoice();
           }}
@@ -70,7 +76,15 @@ export function HeroStage({ name }: { name: string }) {
           </li>
         ))}
       </ul>
-      <p className={styles.fine}>Answers come only from this site. The microphone and voice stay off until you turn them on.</p>
+      <div className={styles.about}>
+        <p>
+          NEXUS is an AI guide that knows {name}&apos;s work, engineered from a small language model that can run entirely in your
+          browser. It answers only from this site, and the microphone stays off until you turn it on.
+        </p>
+        <Link href="/nexus">
+          Learn more about how NEXUS was engineered <span aria-hidden>→</span>
+        </Link>
+      </div>
     </div>
   );
 }

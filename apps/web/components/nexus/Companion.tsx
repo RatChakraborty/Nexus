@@ -64,8 +64,9 @@ export function Companion() {
   }, []);
 
   // With the conversation open, the robot docks beside it (as on every page) rather than covering it in the hero.
-  const full = pathname === "/" && hero !== null && heroVisible && presentation !== "collapsed" && !panelOpen;
-  const collapsed = presentation === "collapsed";
+  // The home page always shows its robot; "Hide NEXUS" only collapses the docked one.
+  const full = pathname === "/" && hero !== null && heroVisible && !panelOpen;
+  const collapsed = presentation === "collapsed" && !full;
 
   const onRobot = () => {
     if (!activated) greet(profile.shortName);

@@ -8,6 +8,18 @@ import own from "./Resume.module.css";
 export function ResumeView({ track }: { track: ResumeTrack }) {
   return (
     <div className="page">
+      {resumes.tracks.some((t) => t.pdf) ? (
+        <nav aria-label="Download a résumé" className={`${own.downloads} ${styles.noPrint}`}>
+          <span className={own.downloadsLabel}>Download a résumé (PDF)</span>
+          {resumes.tracks.map((t) =>
+            t.pdf ? (
+              <a key={t.id} href={t.pdf} download className={own.download}>
+                {t.label} <span aria-hidden>↓</span>
+              </a>
+            ) : null,
+          )}
+        </nav>
+      ) : null}
       <header className={styles.head}>
         <p className="eyebrow">Résumé</p>
         <h1>{profile.name}</h1>
@@ -24,13 +36,6 @@ export function ResumeView({ track }: { track: ResumeTrack }) {
           <span className="visually-hidden">Showing the {track.label} version. </span>
           {track.blurb}
         </p>
-        {track.pdf ? (
-          <p className={styles.noPrint}>
-            <a className="btn btn-primary" href={track.pdf} download>
-              Download this version (PDF)
-            </a>
-          </p>
-        ) : null}
       </header>
 
       {experience.education.length ? (

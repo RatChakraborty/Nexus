@@ -24,3 +24,30 @@
   margin-top: 0.9rem;
   color: var(--ink-soft);
 }
+
+/* Downloads sit first on the page, one per version. */
+.downloads {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.75rem;
+  margin: clamp(1.5rem, 3vw, 2.25rem) 0 0;
+  padding: 1rem 1.2rem;
+  background: var(--shell);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+}
+.downloadsLabel { font-weight: 500; margin-right: 0.5rem; }
+.download {
+  display: inline-flex;
+  gap: 0.4rem;
+  align-items: center;
+  padding: 0.5rem 0.95rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+.download:hover { background: var(--rust-ink); }

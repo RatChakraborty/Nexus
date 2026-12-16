@@ -6,16 +6,16 @@ export function siteUrl(): string {
   return "http://localhost:3000";
 }
 
-/** The header shows the first four; the rest sit under "More". */
+/** The header shows these; the rest sit under "More". */
 export const PRIMARY_NAV = [
   { href: "/work", label: "Work" },
   { href: "/about", label: "About" },
   { href: "/resume", label: "Résumé" },
   { href: "/nexus", label: "NEXUS" },
+  { href: "/perimeter", label: "Perimeter" },
 ] as const;
 
 export const MORE_NAV = [
-  { href: "/perimeter", label: "Perimeter" },
   { href: "/radio", label: "Radio" },
   { href: "/screening-room", label: "Screening Room" },
   { href: "/contact", label: "Contact" },

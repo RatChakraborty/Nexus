@@ -14,23 +14,23 @@
 .bubble {
   position: relative;
   align-self: flex-start;
-  max-width: 21rem;
-  margin: 0 0 0.4rem 0.5rem;
-  padding: 1rem 1.15rem;
+  max-width: 19rem;
+  margin: 0 0 0.2rem 0.5rem;
+  padding: 0.8rem 1rem;
   background: var(--shell);
   border: 1px solid var(--rule);
   border-radius: 18px 18px 18px 4px;
-  font-size: 1.05rem;
-  line-height: 1.4;
+  font-size: 0.95rem;
+  line-height: 1.38;
   box-shadow: 0 10px 30px -18px rgb(34 35 32 / 0.35);
 }
 .who { display: block; font: 500 0.72rem/1 var(--font-mono); color: var(--robot-blue-ink); margin-bottom: 0.5rem; }
-.robot { width: min(100%, 26rem); }
+.robot { width: min(100%, 15.5rem); }
 .robot > div { max-width: none; }
 .shadow {
   width: 46%;
   height: 16px;
-  margin: -0.5rem 0 1.4rem;
+  margin: -0.4rem 0 0.9rem;
   border-radius: 50%;
   background: rgb(34 35 32 / 0.12);
   filter: blur(4px);
@@ -71,7 +71,7 @@
 .send:disabled { opacity: 0.55; cursor: default; }
 .chips {
   list-style: none;
-  margin: 0.9rem 0 0;
+  margin: 0.7rem 0 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
@@ -90,9 +90,12 @@
   cursor: pointer;
 }
 .chips button:hover { border-color: var(--ink); }
-.fine { font-size: 0.82rem; color: var(--ink-soft); text-align: center; margin: 0.9rem 0 0; max-width: 30rem; }
+.chips button { font-size: 0.82rem; padding: 0.35rem 0.75rem; }
+.about { max-width: 30rem; margin: 1rem 0 0; text-align: center; font-size: 0.88rem; color: var(--ink-soft); }
+.about p { margin: 0 0 0.4rem; }
+.about a { color: var(--rust-ink); font-weight: 500; }
 
 @media (max-width: 860px) {
   .bubble { align-self: center; margin-left: 0; }
-  .robot { width: min(80%, 20rem); }
+  .robot { width: min(70%, 15rem); }
 }

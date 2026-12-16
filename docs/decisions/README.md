@@ -117,3 +117,8 @@ are gone.
 Supria Sans is a commercial typeface. It loads from Ratul's Adobe Fonts web project when
 `NEXT_PUBLIC_ADOBE_FONTS_KIT` is set (the CSP allows use.typekit.net and p.typekit.net, and the privacy page
 then names Adobe Fonts). Until then Hanken Grotesk stands in.
+
+Update: each résumé version is downloadable from the top of the résumé page as a one-page PDF in the layout of
+Ratul's own résumé (Garamond, ruled section headings, dates on the right), built from `content/resumes.json` by
+`apps/web/scripts/resumes/build-pdfs.mjs`. The PDFs leave out email and phone, and the script refuses to write
+them, until Ratul chooses to publish them. Perimeter moved back into the top navigation.

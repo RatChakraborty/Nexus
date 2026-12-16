@@ -123,5 +123,35 @@ test.describe("home", () => {
     await expect(panel).toContainText("What is Perimeter?");
     await expect(panel.getByRole("button", { name: "Talk with your voice" })).toHaveAttribute("aria-pressed", "false");
   });
+
+  test("the home robot stays after NEXUS was hidden elsewhere", async ({ page, isMobile }) => {
+    test.skip(isMobile, "desktop header");
+    await page.goto("/about", { waitUntil: "networkidle" });
+    await page.locator("[data-nexus-robot]").click();
+    await page.getByRole("button", { name: "Hide NEXUS" }).click();
+    await expect(page.getByRole("button", { name: "Show NEXUS companion" })).toBeVisible();
+    await page.getByRole("link", { name: "Ratul Chakraborty" }).first().click();
+    await expect(page.locator('[data-nexus-robot][data-presentation="full"]')).toBeVisible();
+  });
+
+  test("tells visitors what NEXUS is and links to how it was built", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByText(/engineered from a small language model/)).toBeVisible();
+    await page.getByRole("link", { name: /Learn more about how NEXUS was engineered/ }).click();
+    await expect(page).toHaveURL(/\/nexus$/);
+  });
+});
+
+test.describe("résumé", () => {
+  test("every version can be downloaded from the top of the page", async ({ page, request }) => {
+    await page.goto("/resume");
+    const links = page.getByRole("navigation", { name: "Download a résumé" }).locator("a[download]");
+    await expect(links).toHaveCount(4);
+    for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")!))) {
+      const res = await request.get(href);
+      expect(res.status()).toBe(200);
+      expect(res.headers()["content-type"]).toContain("application/pdf");
+    }
+  });
 });
 

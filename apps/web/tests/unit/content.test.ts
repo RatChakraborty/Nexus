@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { RAW_PROJECTS, allProjects, experience, profile, projects, resumes, validateProjects } from "@/lib/content/registry";
 import { filmsSchema, radioSchema } from "@/lib/content/schema";
@@ -47,9 +49,12 @@ describe("content registry", () => {
     expect(all).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
   });
 
-  it("offers résumé versions per role and no downloadable file", () => {
+  it("offers each résumé version as a PDF on this site", () => {
     expect(resumes.tracks.map((t) => t.id).sort()).toEqual(["general", "ml", "research", "swe"]);
-    expect(resumes.tracks.every((t) => t.pdf === null)).toBe(true);
+    for (const t of resumes.tracks) {
+      expect(t.pdf).toBe(`/resume/ratul-chakraborty-resume-${t.id}.pdf`);
+      expect(existsSync(join(__dirname, "../../public", t.pdf!))).toBe(true);
+    }
     expect(profile.resumePdf).toBeNull();
   });
 
