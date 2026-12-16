@@ -109,10 +109,13 @@ elif algo == "gptq":
     model = q.model.model
 else:
     model = quantize(model, 4, exclude=exclude)
+# Later passes must exclude the --keep layers again: nodes_to_include does not stop the quantizer from also
+# picking up every other MatMul that is still fp32 (found when "embedding 4-bit + layer 3 fp32" came out the same
+# size as "embedding 4-bit" alone).
 if lm_bits:
-    model = quantize(model, lm_bits, include=[lm_node.name])
+    model = quantize(model, lm_bits, include=[lm_node.name], exclude=kept)
 if emb_bits:
-    model = quantize(model, emb_bits, include=["/model/embed_tokens/Gather"], ops=("Gather",))
+    model = quantize(model, emb_bits, include=["/model/embed_tokens/Gather"], exclude=kept, ops=("Gather",))
 onnx.save_model(model, out / "onnx" / "model_q4.onnx", save_as_external_data=False)
 for f in ["config.json", "generation_config.json"]:
     shutil.copy(src / f, out / f)

@@ -257,9 +257,14 @@ table) without losing it?
 | + layers 3, 31, 18 fp32 | 491 MB | 97.6 % | 94.9 % | 2.7 % | 0.93 | 100 / 99.2 / 0.8 % |
 | HQQ | 426 MB | 97.9 % | 96.1 % | 1.8 % | 0.93 | 97.7 / 97.0 / 0.8 % |
 | block 64 | 370 MB | 96.1 % | 92.8 % | 3.3 % | 0.90 | 97.7 / 96.2 / 1.5 % |
-| embedding + output 4-bit | _pending_ | | | | | |
-| embedding + output 4-bit, layer 3 fp32 | _pending_ | | | | | |
+| embedding + output 4-bit | **264 MB** | 98.8 % | 97.0 % | 1.8 % | 0.92 | 99.2 / 99.2 / 0.0 % |
+| embedding + output 4-bit, layer 3 fp32 | _rerun pending (first build invalid, see note)_ | | | | | |
 | GPTQ | _pending_ | | | | | |
+
+Note on "embedding 4-bit, layer 3 fp32": the first build came out byte-for-byte the same size as "embedding
+4-bit" alone. The second quantizer pass (for the output layer) had re-quantized layer 3: `nodes_to_include` does
+not stop ORT's quantizer from also taking every other fp32 MatMul. Fixed in `quantize.py` by excluding the kept
+layers in every pass. That result was discarded and the variant re-run. No other variant combines both options.
 
 Interim reading: protecting the most sensitive layer changes nothing measurable (330 vs 329 of 332 shown).
 Protecting three layers is *more* precise yet scores slightly lower (324/332: 3 repetition loops, 4 unsupported).
