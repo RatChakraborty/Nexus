@@ -1,7 +1,20 @@
 # Deployment runbook (Vercel Hobby)
 
-Nothing has been deployed yet. This is the plan the code is prepared for; it has been verified locally with
-`next build && next start` and the simulation service under uvicorn, not on Vercel.
+**Deployed Dec 2026** (Vercel Hobby, account `ratulc-7916`); both projects are linked to GitHub and deploy
+`main` to production on every push.
+
+| Project | Production URL | Env set |
+|---|---|---|
+| `nexus-web` | https://nexus-web-delta-wheat.vercel.app | `SIMULATION_API_URL`, `SIMULATION_SHARED_SECRET` (sensitive) |
+| `nexus-sim` | https://nexus-sim-eight.vercel.app | `SIMULATION_SHARED_SECRET` (sensitive) |
+
+Not set (by choice, for now): `ANTHROPIC_API_KEY` (the assistant uses the local grounded responder),
+`NEXT_PUBLIC_SITE_URL` (falls back to the Vercel production URL until a domain is chosen).
+
+First-deploy check: both health URLs OK; every page 200; 11 Letterboxd posters load; the live demo computed
+200 × 252 paths in 15 ms; the assistant navigates; the on-device model downloads from Hugging Face and answers
+under the production CSP; no browser console errors. Security headers include `Cross-Origin-Opener-Policy:
+same-origin`; COEP is off (see the decision in the commit log: it would block the posters and Spotify player).
 
 ## Projects
 
