@@ -159,7 +159,7 @@
   },
   {
    "name": "Distilled, word list cut to site vocabulary (6,984 tokens)",
-   "label": "230 MB",
+   "label": "",
    "group": "Distilled, word list cut (Phase 4)",
    "size": 230,
    "shown": 99.7,
@@ -196,9 +196,20 @@
    "shown": 98.8,
    "faithful": 97.0,
    "fab": 1.8
+  },
+  {
+   "name": "Distilled, word list cut + 4-bit table, half precision (fp16 scales)",
+   "label": "191 MB",
+   "group": "Distilled, word list cut (Phase 4)",
+   "size": 191,
+   "shown": 99.7,
+   "faithful": 97.6,
+   "fab": 2.1,
+   "dx": 6,
+   "dy": -12
   }
  ],
- "xmin": 200,
+ "xmin": 150,
  "chart_title": "Accuracy vs download size (valid results so far)",
  "status": [
   {
@@ -235,7 +246,7 @@
    "phase": "Half-precision + final test",
    "state": "running",
    "label": "running",
-   "detail": "264 MB model in half precision: 238 MB, identical scores. 191 MB version under test (281/332). Then the frozen 231-question test on all 19 models."
+   "detail": "Half precision costs nothing measurable: 264 → 238 MB and 212 → 191 MB, same scores. Speed test running; then the frozen 231-question test on all 19 models."
   },
   {
    "phase": "Robustness test, Phase 6",
