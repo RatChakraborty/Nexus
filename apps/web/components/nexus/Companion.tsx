@@ -63,7 +63,8 @@ export function Companion() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const full = pathname === "/" && hero !== null && heroVisible && presentation !== "collapsed";
+  // With the conversation open, the robot docks beside it (as on every page) rather than covering it in the hero.
+  const full = pathname === "/" && hero !== null && heroVisible && presentation !== "collapsed" && !panelOpen;
   const collapsed = presentation === "collapsed";
 
   const onRobot = () => {

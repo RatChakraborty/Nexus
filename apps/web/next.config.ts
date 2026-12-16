@@ -7,7 +7,14 @@ const repoRoot = path.join(here, "..", "..");
 
 // Content lives in /content at the repository root and is imported at build time.
 const nextConfig: NextConfig = {
-  turbopack: { root: repoRoot },
+  turbopack: {
+    root: repoRoot,
+    // Piper's phonemizer (emscripten) has `require("fs")` / `require("path")` on its Node-only code paths.
+    resolveAlias: {
+      fs: { browser: "./lib/empty-module.ts" },
+      path: { browser: "./lib/empty-module.ts" },
+    },
+  },
   outputFileTracingRoot: repoRoot,
   poweredByHeader: false,
   async redirects() {

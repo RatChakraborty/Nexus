@@ -36,6 +36,23 @@ export function voiceSupport() {
   return { stt, tts };
 }
 
+/**
+ * The most natural English voice the browser offers. Edge's "Online (Natural)" voices and Chrome's Google
+ * voices are neural; Apple's "Premium" and "Enhanced" voices are too. Older, local voices come last.
+ */
+export function bestVoice(voices: SpeechSynthesisVoice[]): SpeechSynthesisVoice | undefined {
+  const english = voices.filter((v) => /^en([-_]|$)/i.test(v.lang));
+  const score = (v: SpeechSynthesisVoice) =>
+    (/natural|neural/i.test(v.name) ? 8 : 0) +
+    (/premium|enhanced/i.test(v.name) ? 6 : 0) +
+    (/^google/i.test(v.name) ? 5 : 0) +
+    (/online/i.test(v.name) ? 3 : 0) +
+    (/samantha|ava|aria|jenny|serena|daniel/i.test(v.name) ? 2 : 0) +
+    (/en[-_](US|GB)/i.test(v.lang) ? 1 : 0) -
+    (/espeak|compact|novelty|bad news|bells|whisper|zarvox|trinoids|albert|fred|junior|ralph|kathy|bahh|boing|bubbles|cellos|deranged|hysterical|organ|superstar/i.test(v.name) ? 20 : 0);
+  return english.sort((a, b) => score(b) - score(a))[0] ?? voices[0];
+}
+
 export type ListenHandlers = {
   onInterim: (text: string) => void;
   onFinal: (text: string) => void;
@@ -129,10 +146,10 @@ export class VoiceSession {
     }
     this.cancelSpeech();
     const u = new SpeechSynthesisUtterance(text);
-    u.rate = 1.02;
-    u.pitch = 1.1;
-    const voices = window.speechSynthesis.getVoices();
-    const preferred = voices.find((v) => /en[-_](US|GB)/i.test(v.lang) && /natural|neural|samantha|google us english|aria|jenny/i.test(v.name)) ?? voices.find((v) => /^en/i.test(v.lang));
+    // A neutral pitch and rate sound least synthetic; raising the pitch made the old voice sound robotic.
+    u.rate = 1;
+    u.pitch = 1;
+    const preferred = bestVoice(window.speechSynthesis.getVoices());
     if (preferred) u.voice = preferred;
     u.onstart = h.onStart;
     u.onboundary = h.onBoundary;

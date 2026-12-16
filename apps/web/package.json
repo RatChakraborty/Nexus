@@ -17,7 +17,9 @@
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
+    "@diffusionstudio/piper-wasm": "^1.0.0",
     "@huggingface/transformers": "^4.3.2",
+    "@mintplex-labs/piper-tts-web": "^1.0.5",
     "kokoro-js": "^1.2.1",
     "motion": "^15.0.2",
     "next": "^16.5.1",
@@ -44,6 +46,9 @@
   "overrides": {
     "kokoro-js": {
       "@huggingface/transformers": "$@huggingface/transformers"
+    },
+    "@mintplex-labs/piper-tts-web": {
+      "onnxruntime-web": "1.31.0-dev.20260914-8d85527a0"
     }
   }
 }

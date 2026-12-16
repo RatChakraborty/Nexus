@@ -63,6 +63,9 @@ test("on-device model and natural voice are opt-in and download nothing until tu
   await expect(panel.getByRole("button", { name: "Turn on the on-device model" })).toBeVisible();
   await expect(panel).toContainText("runs on your device");
   await expect(panel.getByRole("button", { name: "Turn on the natural voice" })).toBeVisible();
+  // Nothing (such as the hero robot) may cover the panel's controls.
+  await panel.getByRole("button", { name: "Turn on the natural voice" }).click({ trial: true });
+  await panel.getByRole("button", { name: "Turn on the on-device model" }).click({ trial: true });
   await panel.getByRole("textbox").fill("Tell me about Nautilus");
   await panel.getByRole("textbox").press("Enter");
   await expect(page).toHaveURL(/\/work\/nautilus$/, { timeout: 10_000 });

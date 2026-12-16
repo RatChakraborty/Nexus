@@ -22,3 +22,14 @@ for (const f of ["ort-wasm-simd-threaded.asyncify.mjs", "ort-wasm-simd-threaded.
   copyFileSync(src, join(out, f));
 }
 console.log("copied ONNX Runtime files to public/ort");
+
+// Piper's phonemizer (the natural voice on devices without WebGPU), likewise served from this site.
+const piperBuild = join(modules, "@diffusionstudio", "piper-wasm", "build");
+const piperOut = join(here, "..", "public", "piper");
+mkdirSync(piperOut, { recursive: true });
+for (const f of ["piper_phonemize.wasm", "piper_phonemize.data"]) {
+  const src = join(piperBuild, f);
+  if (!existsSync(src)) throw new Error(`missing ${src}`);
+  copyFileSync(src, join(piperOut, f));
+}
+console.log("copied Piper phonemizer files to public/piper");

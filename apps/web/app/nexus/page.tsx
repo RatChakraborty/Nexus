@@ -107,9 +107,10 @@ export default function NexusPage() {
       <section id="voice-privacy" className={cs.section}>
         <h2>Voice and privacy</h2>
         <p>
-          NEXUS speaks with your browser&apos;s built-in voice by default. You can switch on a natural voice, Kokoro-82M (open source,
-          Apache-2.0), which also runs on your device after a one-time download (about 90 MB, or about 330 MB for the faster WebGPU build). Speech recognition, where you use it, is
-          your browser&apos;s own.
+          NEXUS speaks with your browser&apos;s best built-in voice by default. You can switch on a natural voice that is generated on
+          your device: Kokoro-82M (Apache-2.0) where your browser has WebGPU, and Piper (MIT) with the LibriTTS-R voice (CC BY 4.0)
+          otherwise, which is fast enough on an ordinary CPU to start speaking in about a second. Speech recognition, where you use it,
+          is your browser&apos;s own.
         </p>
         <p>
           Questions are answered from the site&apos;s own content. With the on-device model and natural voice, the model files come from

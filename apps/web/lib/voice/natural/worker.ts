@@ -1,57 +1,67 @@
 /// <reference lib="webworker" />
 /**
- * Synthesises NEXUS's replies with Kokoro-82M off the main thread. Only the reply text comes in;
- * nothing leaves the device except the one-time model and voice download from Hugging Face.
+ * Synthesises NEXUS's replies off the main thread: Kokoro on WebGPU, Piper on the CPU (see config.ts).
+ * Only the reply text comes in; nothing leaves the device except the one-time model download.
  */
-import { env } from "@huggingface/transformers";
-import { KokoroTTS } from "kokoro-js";
 import { ORT_BASE } from "@/lib/assistant/device/config";
-import { NATURAL_VOICE, voiceBackend, type VoiceBackend } from "./config";
+import { NATURAL_VOICE, PIPER_BASE, voiceBackend, type VoiceBackend } from "./config";
 import { chunks } from "./text";
+import { decodeWav } from "./wav";
 import type { FromVoiceWorker, ToVoiceWorker } from "./protocol";
 
 declare const self: DedicatedWorkerGlobalScope;
 
-env.allowLocalModels = false;
-env.useWasmCache = false;
-const wasm = env.backends.onnx.wasm;
-if (wasm) {
-  const safariOld = /Version\/(1\d|2[0-5])\..*Safari/.test(self.navigator.userAgent);
-  const suffix = safariOld ? "" : ".asyncify";
-  wasm.wasmPaths = { mjs: `${ORT_BASE}ort-wasm-simd-threaded${suffix}.mjs`, wasm: `${ORT_BASE}ort-wasm-simd-threaded${suffix}.wasm` };
-}
+type Synth = (text: string) => Promise<{ samples: Float32Array; rate: number }>;
 
-let tts: KokoroTTS | null = null;
+let synth: Synth | null = null;
 let loading: Promise<void> | null = null;
 let current = 0; // id of the utterance being spoken; a newer one (or stop) abandons the rest
 
 const post = (m: FromVoiceWorker, transfer: Transferable[] = []) => self.postMessage(m, transfer);
 
-async function loadOn(backend: VoiceBackend, onProgress: (p: number) => void) {
-  return KokoroTTS.from_pretrained(NATURAL_VOICE.id, {
-    dtype: NATURAL_VOICE.build[backend].dtype,
-    device: backend,
+async function loadKokoro(onProgress: (p: number) => void): Promise<Synth> {
+  const [{ env }, { KokoroTTS }] = await Promise.all([import("@huggingface/transformers"), import("kokoro-js")]);
+  env.allowLocalModels = false;
+  env.useWasmCache = false;
+  const cfg = NATURAL_VOICE.webgpu;
+  const tts = await KokoroTTS.from_pretrained(cfg.id, {
+    dtype: cfg.dtype,
+    device: "webgpu",
     progress_callback: (info: { status: string; progress?: number }) => {
       if (info.status === "progress_total" && typeof info.progress === "number") onProgress(Math.floor(info.progress));
     },
   });
+  return async (text) => {
+    const audio = await tts.generate(text, { voice: cfg.voice });
+    return { samples: audio.audio as Float32Array, rate: audio.sampling_rate };
+  };
+}
+
+async function loadPiper(onProgress: (p: number) => void): Promise<Synth> {
+  const { TtsSession } = await import("@mintplex-labs/piper-tts-web");
+  const session = await TtsSession.create({
+    voiceId: NATURAL_VOICE.wasm.voice,
+    // Same-origin runtime files: the site's CSP allows no third-party scripts.
+    wasmPaths: { onnxWasm: ORT_BASE, piperData: `${PIPER_BASE}piper_phonemize.data`, piperWasm: `${PIPER_BASE}piper_phonemize.wasm` },
+    progress: (p: { loaded: number; total: number }) => p.total > 0 && onProgress(Math.min(99, Math.floor((p.loaded / p.total) * 100))),
+  });
+  return async (text) => decodeWav(await (await session.predict(text)).arrayBuffer());
 }
 
 async function load() {
   let last = -1;
   const progress = (p: number) => p !== last && post({ type: "progress", progress: (last = p) });
-  let backend = await voiceBackend();
+  let backend: VoiceBackend = await voiceBackend();
   try {
-    tts = await loadOn(backend, progress);
-    // Fetches the voice and warms up the runtime, so the first reply starts promptly.
-    await tts.generate("Hi.", { voice: NATURAL_VOICE.voice });
+    synth = backend === "webgpu" ? await loadKokoro(progress) : await loadPiper(progress);
+    await synth("Hi."); // warm up, so the first reply starts promptly
   } catch (err) {
     if (backend !== "webgpu") throw err;
-    // A GPU that offers WebGPU but can't run the model: use the CPU build instead.
+    // A GPU that offers WebGPU but can't run Kokoro: use the CPU voice instead.
     backend = "wasm";
     last = -1;
-    tts = await loadOn(backend, progress);
-    await tts.generate("Hi.", { voice: NATURAL_VOICE.voice });
+    synth = await loadPiper(progress);
+    await synth("Hi.");
   }
   post({ type: "ready", backend });
 }
@@ -70,7 +80,7 @@ self.onmessage = async (e: MessageEvent<ToVoiceWorker>) => {
     return;
   }
   if (msg.type === "speak") {
-    if (!tts) {
+    if (!synth) {
       post({ type: "error", message: "voice not loaded" });
       return;
     }
@@ -79,10 +89,9 @@ self.onmessage = async (e: MessageEvent<ToVoiceWorker>) => {
     for (let i = 0; i < parts.length; i++) {
       if (current !== msg.id) return;
       try {
-        const audio = await tts.generate(parts[i], { voice: NATURAL_VOICE.voice });
+        const { samples, rate } = await synth(parts[i]);
         if (current !== msg.id) return;
-        const samples = audio.audio as Float32Array;
-        post({ type: "audio", id: msg.id, samples, rate: audio.sampling_rate, last: i === parts.length - 1 }, [samples.buffer]);
+        post({ type: "audio", id: msg.id, samples, rate, last: i === parts.length - 1 }, [samples.buffer]);
       } catch (err) {
         post({ type: "error", message: err instanceof Error ? err.message.slice(0, 200) : "synthesis failed" });
         return;

@@ -33,10 +33,11 @@ export default function Privacy() {
         </p>
         <h2>The natural voice</h2>
         <p>
-          NEXUS can optionally speak with Kokoro-82M, an open-source speech model, generated inside your browser. It only starts if you turn
-          it on. Your browser then downloads the model and one voice file directly from Hugging Face (about 90 MB, or about 330 MB on
-          devices with WebGPU), so Hugging Face sees that request and your network address. The reply text is turned into speech on your
-          device and is not sent anywhere. Like the on-device model, the choice is remembered in local storage until you turn it off.
+          NEXUS can optionally speak with a natural voice generated inside your browser: Kokoro-82M on devices with WebGPU (about
+          330 MB), or Piper with the LibriTTS-R voice otherwise (about 100 MB). It only starts if you turn it on. Your browser then
+          downloads the voice model directly from Hugging Face, so Hugging Face sees that request and your network address. The reply
+          text is turned into speech on your device and is not sent anywhere. Like the on-device model, the choice is remembered in
+          local storage until you turn it off.
         </p>
         <h2>Demos</h2>
         <p>Simulation parameters you submit are sent to a separate computation service and are not stored.</p>

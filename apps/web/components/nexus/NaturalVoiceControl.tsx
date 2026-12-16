@@ -26,8 +26,7 @@ export function NaturalVoiceControl() {
       {state === "off" ? (
         <>
           <span>
-            Give NEXUS a natural voice, generated on your device (about {NATURAL_VOICE.build[backend].sizeMb} MB, downloaded once)
-            {backend === "wasm" ? ". Without WebGPU it may pause between sentences." : "."}
+            Give NEXUS a natural voice, generated on your device (about {NATURAL_VOICE[backend].sizeMb} MB, downloaded once).
           </span>
           <button type="button" className={styles.linkBtn} onClick={enableNaturalVoice} aria-label="Turn on the natural voice">
             Turn on
@@ -44,7 +43,7 @@ export function NaturalVoiceControl() {
       ) : state === "ready" ? (
         <>
           <span>
-            Natural voice on ({NATURAL_VOICE.label}, {running === "webgpu" ? "WebGPU" : "WebAssembly"}, generated in your browser).
+            Natural voice on ({NATURAL_VOICE[running ?? "wasm"].label}, generated in your browser).
           </span>
           <button type="button" className={styles.linkBtn} onClick={disableNaturalVoice} aria-label="Turn off the natural voice">
             Turn off

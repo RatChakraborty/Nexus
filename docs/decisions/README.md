@@ -86,10 +86,16 @@ and its key results in their own column. The home page opens with "three things 
 projects (NEXUS among them), and a link to the full archive. Radio and Screening Room are reached from the top
 navigation only. The robot keeps its own palette.
 
-## 012: Opt-in natural voice (Kokoro-82M)
+## 012: Opt-in natural voice (Kokoro-82M on WebGPU, Piper on CPU)
 
 The browser's speech synthesis stays the default. Visitors can turn on Kokoro-82M (Apache-2.0) through
 kokoro-js: the full-precision build on WebGPU, the 8-bit build on the CPU otherwise. Measured in headless
 Chromium on this project's 4-core container (single-threaded WebAssembly, since the site isn't cross-origin
 isolated), the CPU build loaded in about 12 s and generated speech about 2.4× slower than real time, so there are
 pauses between sentences. The WebGPU path is untested on real hardware.
+
+Update: Ratul found the voice too robotic. On devices without WebGPU the natural voice is now Piper (MIT, via
+`@mintplex-labs/piper-tts-web`) with the LibriTTS-R medium voice (CC BY 4.0; `hfc_female` was rejected because
+its data is CC BY-NC-SA, and the "high" Piper voices were 2× slower than real time). Measured on the same
+container: first audio 0.9 s after the question, with each sentence ready before the previous one ends. Kokoro
+stays the WebGPU voice. The default browser voice now prefers neural voices at neutral pitch.
