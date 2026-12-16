@@ -31,7 +31,7 @@ export function systemPrompt(): string {
 export function planDeviceAnswer(req: ChatRequest): DevicePlan {
   const base = localRespond(req);
   if (!base.explain) return { base };
-  // A 0.5B model invents details when handed long notes, so it only rewords the
+  // A sub-1B model invents details when handed long notes, so it only rewords the
   // checked answer. The notes are kept as the reference its wording is judged against.
   const notes = groundingFor(base.explain.sources);
   if (!notes) return { base };

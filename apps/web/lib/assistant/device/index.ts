@@ -8,7 +8,7 @@ let worker: Worker | null = null;
 let nextId = 1;
 const pending = new Map<number, { onToken: (t: string) => void; resolve: (t: string) => void; reject: (e: Error) => void }>();
 
-/** Rough capability check before offering a ~500 MB model. */
+/** Rough capability check before offering the ~240 MB model (it needs well over that in memory). */
 export function deviceCapable(): boolean {
   if (typeof window === "undefined" || typeof Worker === "undefined" || typeof WebAssembly === "undefined") return false;
   const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory;

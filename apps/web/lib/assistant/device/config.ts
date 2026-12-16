@@ -1,11 +1,17 @@
 /** The small model the on-device assistant runs, and what visitors download. */
 export const DEVICE_MODEL = {
-  /** Qwen2.5-0.5B-Instruct fine-tuned on rewordings of this site's content (scripts/finetune). */
-  id: "LutarianBlackBeard/nexus-qwen2.5-0.5b-instruct-onnx",
-  label: "fine-tuned Qwen2.5 0.5B",
-  /** The only export: 4-bit weights (asymmetric, block 32), fp32 activations, on WebGPU and WebAssembly alike. */
-  dtype: "q4",
-  sizeMb: { webgpu: 775, wasm: 775 },
+  /**
+   * SmolLM2-360M-Instruct distilled from the earlier fine-tuned Qwen2.5-0.5B (scripts/finetune, RESEARCH_REPORT.md).
+   * Frozen final test: 94.4 % shown & faithful vs 86.1 % for the 775 MB Qwen it replaces.
+   */
+  id: "LutarianBlackBeard/nexus-smollm2-360m-instruct-onnx",
+  label: "distilled SmolLM2 360M",
+  /**
+   * The only export: 4-bit weights and embedding (asymmetric, block 32) with fp16 scales. The embedding uses
+   * standard ops (portable_gather.py), so it loads on WebAssembly too; WebGPU is only used with shader-f16.
+   */
+  dtype: "q4f16",
+  sizeMb: { webgpu: 238, wasm: 238 },
   maxNewTokens: 120,
 } as const;
 
