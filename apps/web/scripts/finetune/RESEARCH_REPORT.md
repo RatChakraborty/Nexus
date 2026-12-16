@@ -354,6 +354,30 @@ for. The fixed K=0 vocabulary has 6,984 tokens (26.8 MB fp32 instead of 20.9).
 - Caveat: this set has steered every decision since Phase 3. The frozen 231-question final test (next) is
   the unbiased check.
 
+## Half-precision scales (added after Phase 4, Ratul's request)
+
+**Question.** Every 4-bit block of 32 weights carries one fp32 scale: 39 MB of the 212 MB file. Can they be
+stored as fp16? ONNX Runtime's MatMulNBits only takes fp16 scales when the whole graph runs in fp16, so
+`quantize.py --fp16` converts the quantized graph to half precision (activations, scales, KV cache, logits) and
+writes `model_q4f16.onnx`, which transformers.js loads with `dtype: "q4f16"`.
+
+| Model | Size | Brotli | Shown & faithful | Held-out faithful / fabrication | Median s / answer (CPU, idle, 20 q) |
+|---|---|---|---|---|---|
+| Published Qwen | 787 MB* | 437 MB | 92.2 % | n/a | n/a |
+| 4-bit table (Phase 3 pick) | 264 MB | 241 MB | 97.0 % | 99.2 / 0.0 % | 3.81 |
+| same, fp16 | 238 MB | 222 MB | 97.0 % | 99.2 / 0.0 % | 3.98 |
+| vocab cut + 4-bit table | 212 MB | 196 MB | 97.6 % | 99.2 / 0.8 % | 3.35 |
+| **same, fp16** | **191 MB** | **178 MB** | **97.6 %** | 99.2 / 0.8 % | 3.51 |
+
+\*folder incl. tokenizer; the model file alone is 775 MB.
+
+**Findings.**
+- fp16 costs nothing measurable: identical scores on both pairs (321 / 332 answers word-for-word identical for
+  the 264 → 238 MB pair; the rest differ in wording only).
+- ~5 % slower on the CPU (WebAssembly-equivalent) path; GPUs (WebGPU) normally run fp16 at least as fast.
+- **191 MB is the smallest model that keeps accuracy: 25 % of Qwen's size on disk.** Over the wire, if the host
+  compresses, the gap is smaller (178 vs 437 MB), because Qwen's full-precision word table compresses well.
+
 ## Phase 5 — Lossless compression, SVD, unstructured pruning, constrained decoding
 **Plan.** gzip/brotli transfer sizes; SVD low-rank on MLPs; magnitude pruning (expected no size gain without
 sparse kernels — a negative control); constrained decoding (`constrained.py`: the model may only emit tokens
