@@ -11,7 +11,7 @@ Y = lambda v: mt + (1 - (v - y0) / (y1 - y0)) * (H - mt - mb)
 svg = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(title)}">']
 for t in range(0, 101, 20):
     svg.append(f'<line class="grid" x1="{ml}" x2="{W-mr}" y1="{Y(t):.1f}" y2="{Y(t):.1f}"/><text class="tick" x="{ml-8}" y="{Y(t)+4:.1f}" text-anchor="end">{t}%</text>')
-for t in range(x0, x1 + 1, 100):
+for t in range(x0, x1 + 1, data.get("xstep", 100)):
     svg.append(f'<text class="tick" x="{X(t):.1f}" y="{H-mb+18}" text-anchor="middle">{t}</text>')
 svg.append(f'<line class="axis" x1="{ml}" x2="{W-mr}" y1="{Y(0)}" y2="{Y(0)}"/>')
 svg.append(f'<text class="axlabel" x="{(ml+W-mr)/2}" y="{H-12}" text-anchor="middle">Download size (MB, 4-bit model files)</text>')
@@ -29,6 +29,36 @@ for p in pts:
     svg.append(f'<text class="lbl" x="{cx+dx:.1f}" y="{cy+dy:.1f}" text-anchor="{anchor}">{html.escape(p["label"])}</text>')
 svg.append("</svg>")
 legend = "".join(f'<span class="key"><i class="sw s{i+1}"></i>{html.escape(g)}</span>' for i, g in enumerate(groups))
+def esc(x): return html.escape(str(x))
+status_html = ""
+if data.get("status"):
+    status_html = '<div class="steps">' + "".join(
+        f'<div class="step {esc(st["state"])}"><b>{esc(st["phase"])}</b><span class="badge">{esc(st["label"])}</span><p>{esc(st["detail"])}</p></div>'
+        for st in data["status"]) + "</div>"
+bars_html = ""
+if data.get("bars"):
+    b = data["bars"]; BW, rh, lw, rw = 760, 34, 230, 60
+    mx = max(max(r["a"], r["b"]) for r in b["rows"]) * 1.05
+    BX = lambda v: lw + v / mx * (BW - lw - rw)
+    bh = len(b["rows"]) * rh + 30
+    g = [f'<svg viewBox="0 0 {BW} {bh}" role="img" aria-label="{esc(b["title"])}">']
+    for i, r in enumerate(b["rows"]):
+        y = 10 + i * rh
+        g.append(f'<text class="lbl" x="{lw-8}" y="{y+15}" text-anchor="end">{esc(r["name"])}</text>')
+        for k, cls, dy in (("a", "s1", 0), ("b", "s4", 13)):
+            w = BX(r[k]) - lw
+            tip = f'{r["name"]} · {b["a"] if k=="a" else b["b"]}: {r[k]} MB'
+            g.append(f'<g class="pt" tabindex="0" data-tip="{esc(tip)}"><rect class="mark {cls}" x="{lw}" y="{y+dy}" width="{w:.1f}" height="11" rx="2"/>'
+                     f'<text class="tick" x="{lw+w+6:.1f}" y="{y+dy+10}">{r[k]:.0f}</text></g>')
+    g.append("</svg>")
+    leg = f'<div class="legend"><span class="key"><i class="sw s1"></i>{esc(b["a"])}</span><span class="key"><i class="sw s4"></i>{esc(b["b"])}</span></div>'
+    trows = "".join(f'<tr><td>{esc(r["name"])}</td><td>{r["a"]}</td><td>{r["b"]}</td></tr>' for r in b["rows"])
+    bars_html = (f'<h2>{esc(b["title"])}</h2><p class="sub">{esc(b["subtitle"])}</p>{leg}{"".join(g)}'
+                 f'<details><summary>Table</summary><table><thead><tr><th>Model</th><th>{esc(b["a"])} (MB)</th><th>{esc(b["b"])} (MB)</th></tr></thead><tbody>{trows}</tbody></table></details>')
+for t in data.get("tables", []):
+    head = "".join(f"<th>{esc(c)}</th>" for c in t["cols"])
+    body = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in t["rows"])
+    bars_html += f'<h2>{esc(t["title"])}</h2><p class="sub">{esc(t.get("subtitle",""))}</p><table class="plain"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table>'
 rows = "".join(f'<tr><td>{html.escape(p["name"])}</td><td>{html.escape(p["group"])}</td><td>{p["size"]}</td><td>{p["shown"]}%</td><td>{p["faithful"]}%</td><td>{p["fab"]}%</td></tr>' for p in pts)
 page = f'''<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><style>
@@ -45,11 +75,18 @@ svg{{width:100%;height:auto;display:block}} .grid{{stroke:var(--grid);stroke-wid
 #tip{{position:fixed;pointer-events:none;background:var(--fg);color:var(--bg);padding:6px 8px;border-radius:6px;font-size:12px;display:none;max-width:280px}}
 table{{border-collapse:collapse;width:100%;margin-top:16px;font-size:13px}} th,td{{text-align:left;padding:4px 8px;border-bottom:1px solid var(--grid)}}
 th{{color:var(--fg2);font-weight:600}} td:nth-child(n+3),th:nth-child(n+3){{text-align:right;font-variant-numeric:tabular-nums}}
-details{{margin-top:12px}} .note{{color:var(--fg2);font-size:12.5px;margin-top:10px}}
+details{{margin-top:12px}} h2{{font-size:15px;margin:28px 0 4px}}
+.steps{{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin:12px 0 4px}}
+.step{{border:1px solid var(--grid);border-radius:8px;padding:8px 10px}} .step p{{margin:4px 0 0;color:var(--fg2);font-size:12.5px}}
+.step b{{display:block;font-size:13px}} .badge{{display:inline-block;margin-top:4px;font-size:11.5px;padding:1px 7px;border-radius:9px;border:1px solid var(--fg2);color:var(--fg)}}
+.step.done .badge::before{{content:"✓ "}} .step.running .badge::before{{content:"▶ "}} .step.queued .badge::before{{content:"… "}} .step.deferred .badge::before{{content:"⏸ "}}
+.step.running{{border-color:var(--fg)}} table.plain td:nth-child(n+2),table.plain th:nth-child(n+2){{text-align:left}} .note{{color:var(--fg2);font-size:12.5px;margin-top:10px}}
 </style></head><body><main><h1>{html.escape(title)}</h1><p class="sub">{html.escape(subtitle)}</p>
+{status_html}<h2>{html.escape(data.get("chart_title",""))}</h2>
 <div class="legend">{legend}</div>{"".join(svg)}<div id="tip"></div>
 <p class="note">{html.escape(data.get("note",""))}</p>
 <details open><summary>Table</summary><table><thead><tr><th>Model</th><th>Group</th><th>MB</th><th>Shown</th><th>Shown &amp; faithful</th><th>Fabrication shown</th></tr></thead><tbody>{rows}</tbody></table></details>
+{bars_html}
 </main><script>
 const tip=document.getElementById("tip");
 document.querySelectorAll(".pt").forEach(g=>{{const show=e=>{{tip.textContent=g.dataset.tip;tip.style.display="block";const r=g.getBoundingClientRect();

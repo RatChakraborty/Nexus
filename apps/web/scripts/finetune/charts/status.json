@@ -1,7 +1,7 @@
 {
- "title": "Accuracy vs size: every model so far",
- "subtitle": "332-question test set. 'Shown & faithful' = passes the site's answer check and the fact-checker finds no unsupported claim.",
- "note": "Differences of about ±2 points are noise on this test. Unlabelled dots near the top (GPTQ, HQQ, layers kept uncompressed) are within noise of the distilled model; hover or see the table. Phases 4–5 are not in yet.",
+ "title": "NEXUS on-device model research: status",
+ "subtitle": "Goal: a smaller on-device model than the published 775 MB Qwen, without losing accuracy. Test set: 332 questions; 'shown & faithful' = passes the site's answer check and the fact-checker finds nothing unsupported.",
+ "note": "Differences of about ±2 points are noise on this test. Unlabelled dots near the top (GPTQ, HQQ, layers kept uncompressed) are within noise of the distilled model; hover or see the table. Phase 4's first run is left out (invalid, rerunning).",
  "points": [
   {
    "name": "Qwen2.5-0.5B fine-tune (published)",
@@ -158,5 +158,131 @@
    "dy": -10
   }
  ],
- "xmin": 250
+ "xmin": 250,
+ "chart_title": "Accuracy vs download size (valid results so far)",
+ "status": [
+  {
+   "phase": "1 · Distillation",
+   "state": "done",
+   "label": "done",
+   "detail": "SmolLM2-360M taught by Qwen: 71% → 97%."
+  },
+  {
+   "phase": "2 · Layer pruning",
+   "state": "done",
+   "label": "done",
+   "detail": "Negative: removing layers loses 36–74 points."
+  },
+  {
+   "phase": "3 · Quantization variants",
+   "state": "done",
+   "label": "done",
+   "detail": "4-bit word table: 392 → 264 MB, no loss. GPTQ ties; HQQ, block 64 rejected."
+  },
+  {
+   "phase": "4 · Vocabulary cut",
+   "state": "queued",
+   "label": "rerun queued",
+   "detail": "First run invalid (\"Minerva\" → \"Minecraft\" tokenizer bug). Fixed; reruns after Phase 5."
+  },
+  {
+   "phase": "5 · Cheap tests",
+   "state": "running",
+   "label": "finishing",
+   "detail": "SVD, sparsity, constrained decoding done. Measuring compressed sizes."
+  },
+  {
+   "phase": "Robustness test, Phase 6",
+   "state": "deferred",
+   "label": "deferred",
+   "detail": "Designed, parked by Ratul's call."
+  },
+  {
+   "phase": "Hosting the site",
+   "state": "queued",
+   "label": "after Phase 4",
+   "detail": "Pick the model, publish with your OK, switch the site."
+  }
+ ],
+ "bars": {
+  "title": "Phase 5: what the download really costs once compressed",
+  "subtitle": "Model folder size on disk vs. brotli-compressed (what a server that compresses would send). Only matters if the host compresses; the browser still stores the raw size.",
+  "a": "On disk",
+  "b": "Brotli-compressed",
+  "rows": [
+   {
+    "name": "Distilled 4-bit (392 MB)",
+    "a": 394.0,
+    "b": 267.0
+   },
+   {
+    "name": "GPTQ",
+    "a": 394.0,
+    "b": 267.0
+   },
+   {
+    "name": "HQQ",
+    "a": 428.4,
+    "b": 297.8
+   },
+   {
+    "name": "Block 64",
+    "a": 372.0,
+    "b": 243.9
+   },
+   {
+    "name": "4-bit word table",
+    "a": 265.7,
+    "b": 241.2
+   },
+   {
+    "name": "4-bit word table + 1 layer",
+    "a": 298.7,
+    "b": 271.7
+   }
+  ]
+ },
+ "tables": [
+  {
+   "title": "Phase 5: other results",
+   "subtitle": "Probe = how far each change moves the model's next-word predictions (KL; 0 = identical) and how often its top choice stays the same, on 24 training answers. Constrained decoding was run on a 111-question subset.",
+   "cols": [
+    "Test",
+    "Result",
+    "Verdict"
+   ],
+   "rows": [
+    [
+     "4-bit (reference)",
+     "KL 0.016 · top choice same 98.4%",
+     "the baseline everything is compared to"
+    ],
+    [
+     "SVD low-rank (keep 90/75/50% energy)",
+     "KL 13–20 · top choice same ≤0.7%",
+     "destroys the model: rejected"
+    ],
+    [
+     "Remove 30% smallest weights",
+     "KL 0.08 with 4-bit · top choice same 97%",
+     "survives, but the 4-bit file format can't store sparsity, so 0 MB saved: rejected"
+    ],
+    [
+     "Remove 50% smallest weights",
+     "KL 4.0 · top choice same 33%",
+     "breaks the model: rejected"
+    ],
+    [
+     "Constrained decoding (only site words allowed)",
+     "shown 97.3 → 100%, shown & faithful 96.4 → 97.3%, made-up claims shown 0.9 → 2.7%",
+     "gets every answer past the check but doesn't make answers truer (1 → 3 of 111, within noise); not worth the slowdown"
+    ],
+    [
+     "Compression of the 392 MB file",
+     "brotli 267 MB (−32%)",
+     "its word table is stored at full precision with mostly-zero low bits, so it compresses well. The 4-bit table compresses little (241 MB), so on the wire the 264 MB pick saves 26 MB, on disk and in memory 128 MB"
+    ]
+   ]
+  }
+ ]
 }
