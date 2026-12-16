@@ -55,12 +55,12 @@ the sweep in RESEARCH_REPORT.md).
 
 ## 3. Ship checklist (site)
 
-1. **[approval]** Upload the 238 MB model to Hugging Face. It must be the *portable* build
+1. **Done (Ratul approved):** uploaded to `LutarianBlackBeard/nexus-smollm2-360m-instruct-onnx`. Upload the 238 MB model to Hugging Face. It must be the *portable* build
    (`portable_gather.py`). onnxruntime-web's wasm backend has no `GatherBlockQuantized` kernel, so the
    unmodified model fails to load in any browser without WebGPU. The portable build scores the same on the
    final test (94.4 % vs 93.9 % shown & faithful; 226/231 answers identical). On WebGPU, onnxruntime may run
    the few bitwise ops on the CPU, which is cheap; check it on a real GPU.
-2. Update `apps/web/lib/assistant/device/config.ts`: model id → new repo, `dtype: "q4f16"`, `sizeMb: 238`.
+2. **Done:** update `apps/web/lib/assistant/device/config.ts`: model id → new repo, `dtype: "q4f16"`, `sizeMb: 238`.
 3. Check that the worker's WebGPU path still requires `shader-f16`. q4f16 needs it on WebGPU, and the
    current check already does this.
 4. Decide on COOP/COEP (experiment 3). Default for launch: leave it off; the site falls back to the
