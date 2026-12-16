@@ -51,7 +51,12 @@ export default function Home() {
       <section className={`page ${styles.hero}`} aria-labelledby="hero-title">
         <div className={styles.intro}>
           <h1 id="hero-title" className={styles.bio}>
-            <Bio text={profile.headline ?? profile.summary} link={profile.current ? { word: "Perimeter", href: profile.current.href } : undefined} />
+            {(profile.headline ?? profile.summary).split(/\n\s*\n/).map((para) => (
+              // A heading can't hold paragraphs, so each one is a block-level span.
+              <span key={para} className={styles.bioPara}>
+                <Bio text={para} link={profile.current ? { word: "Perimeter", href: profile.current.href } : undefined} />
+              </span>
+            ))}
           </h1>
           <p className={styles.actions}>
             <a href="#selected-work" className="btn btn-primary">

@@ -13,6 +13,8 @@
   margin: 0;
   text-wrap: pretty;
 }
+.bioPara { display: block; }
+.bioPara + .bioPara { margin-top: 0.6em; }
 .bio a {
   color: var(--rust);
   text-decoration: underline;
