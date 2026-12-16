@@ -76,7 +76,7 @@ export const profileSchema = z
     pronouns: z.string().nullable(),
     role: z.string(),
     /** One short line shown large on the home page. */
-    headline: z.string().max(320).optional(),
+    headline: z.string().max(400).optional(),
     summary: z.string(),
     interests: z.array(z.string()),
     location: z.string().nullable(),

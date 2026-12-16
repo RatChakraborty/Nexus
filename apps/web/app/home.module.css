@@ -6,7 +6,7 @@
   padding: clamp(1.75rem, 3.5vw, 3rem) 0 clamp(3rem, 6vw, 5rem);
 }
 .bio {
-  font-size: clamp(2rem, 1rem + 2.75vw, 3.4rem);
+  font-size: clamp(1.85rem, 0.9rem + 2.35vw, 2.95rem);
   line-height: 1.1;
   letter-spacing: -0.022em;
   font-weight: 500;
