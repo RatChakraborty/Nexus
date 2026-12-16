@@ -5,7 +5,7 @@ quantization and a few other compression methods make the small on-device NEXUS 
 fine-tuned) more accurate and/or smaller? Each phase is filled in as it finishes. Numbers here are measured;
 nothing is estimated unless it says so.
 
-Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 running** · Phases 4–5 queued · fair robustness re-test and **Phase 6 (distillation chain) designed, deferred** (Ratul: stop after Phase 5, then host the site).
+Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 done** (4-bit embedding: 392 → 264 MB, no loss) · **Phase 4 running** · Phase 5 queued · fair robustness re-test and **Phase 6 (distillation chain) designed, deferred** (Ratul: stop after Phase 5, then host the site).
 
 Chart of every model so far: `charts/status.html` (regenerate with `python charts/make_chart.py charts/status.json charts/status.html`).
 
@@ -258,8 +258,8 @@ table) without losing it?
 | HQQ | 426 MB | 97.9 % | 96.1 % | 1.8 % | 0.93 | 97.7 / 97.0 / 0.8 % |
 | block 64 | 370 MB | 96.1 % | 92.8 % | 3.3 % | 0.90 | 97.7 / 96.2 / 1.5 % |
 | embedding + output 4-bit | **264 MB** | 98.8 % | 97.0 % | 1.8 % | 0.92 | 99.2 / 99.2 / 0.0 % |
-| embedding + output 4-bit, layer 3 fp32 | _rerun pending (first build invalid, see note)_ | | | | | |
-| GPTQ | _pending_ | | | | | |
+| embedding + output 4-bit, layer 3 fp32 | 297 MB | 99.1 % | 97.3 % | 1.8 % | 0.93 | 100 / 100 / 0.0 % |
+| GPTQ (16 calibration prompts) | 392 MB | 99.1 % | 97.3 % | 1.8 % | 0.93 | 99.2 / 99.2 / 0.0 % |
 
 Note on "embedding 4-bit, layer 3 fp32": the first build came out byte-for-byte the same size as "embedding
 4-bit" alone. The second quantizer pass (for the output layer) had re-quantized layer 3: `nodes_to_include` does
@@ -272,6 +272,16 @@ Decoding is greedy and deterministic, so this isn't sampling noise; it's that ti
 borderline answers either way. **Treat differences of ~±2 points on this eval as noise.**
 The distilled model is already at the ceiling of this eval, so the remaining question for Phase 3 is how far
 size can come *down* without losing it.
+
+**Phase 3 findings.**
+- **Winner: 4-bit embedding + output table, 264 MB** (−128 MB, −33 % vs 392 MB) at 97.0 % shown & faithful,
+  within noise of the 97.3 % baseline, with 0 % fabrication shown on held-out projects.
+- Keeping layer 3 in fp32 on top of that costs 33 MB (297 MB) for +0.3 points: inside the noise band, not worth it.
+- GPTQ ties round-to-nearest exactly (97.3 %) at the same size. It doesn't beat the distilled 4-bit model, so per
+  Ratul's rule Phase 4 vocabulary reduction runs on the standard (round-to-nearest) distilled model only; the
+  GPTQ vocab variants are skipped. With the model already at this eval's ceiling, a better rounding method has
+  nothing left to recover.
+- HQQ (+34 MB, −1.2 points) and block 64 (−22 MB, −4.5 points, mostly number errors) are both rejected.
 
 ## Phase 4 — Vocabulary compression
 

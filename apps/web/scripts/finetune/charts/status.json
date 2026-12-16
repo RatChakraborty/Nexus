@@ -1,14 +1,162 @@
-{"title": "Accuracy vs size: every model so far",
+{
+ "title": "Accuracy vs size: every model so far",
  "subtitle": "332-question test set. 'Shown & faithful' = passes the site's answer check and the fact-checker finds no unsupported claim.",
- "note": "Differences of about ±2 points are noise on this test. HQQ, block-64, 4-bit embedding, GPTQ (Phase 3) and Phases 4–5 are not in yet.",
+ "note": "Differences of about ±2 points are noise on this test. Unlabelled dots near the top (GPTQ, HQQ, layers kept uncompressed) are within noise of the distilled model; hover or see the table. Phases 4–5 are not in yet.",
  "points": [
-  {"name": "Qwen2.5-0.5B fine-tune (published)", "label": "Qwen 0.5B (published)", "group": "Qwen 0.5B", "size": 775, "shown": 93.1, "faithful": 92.2, "fab": 0.9, "dx": -10, "dy": -10},
-  {"name": "SmolLM2-360M original fine-tune", "label": "SmolLM2 original", "group": "SmolLM2-360M fine-tunes", "size": 392, "shown": 74.4, "faithful": 70.8, "fab": 3.6, "dx": 10, "dy": 12},
-  {"name": "SmolLM2-360M control (template answers)", "label": "Control (templates)", "group": "SmolLM2-360M fine-tunes", "size": 392, "shown": 75.9, "faithful": 73.8, "fab": 2.1, "dx": 10, "dy": -4},
-  {"name": "SmolLM2-360M distilled from Qwen", "label": "Distilled from Qwen", "group": "SmolLM2-360M fine-tunes", "size": 392, "shown": 99.1, "faithful": 97.3, "fab": 1.8, "dx": -10, "dy": -10},
-  {"name": "Distilled, 4 layers removed", "label": "−4 layers", "group": "Distilled, layers removed (Phase 2)", "size": 366, "shown": 73.8, "faithful": 61.1, "fab": 12.7, "dx": -10, "dy": 4},
-  {"name": "Distilled, 8 layers removed", "label": "−8 layers", "group": "Distilled, layers removed (Phase 2)", "size": 341, "shown": 48.2, "faithful": 38.3, "fab": 9.9, "dx": 10, "dy": 4},
-  {"name": "Distilled, 12 layers removed", "label": "−12 layers", "group": "Distilled, layers removed (Phase 2)", "size": 316, "shown": 31.9, "faithful": 23.2, "fab": 8.7, "dx": 10, "dy": 4},
-  {"name": "Distilled, layer 3 kept uncompressed", "label": "1 layer uncompressed", "group": "Distilled, compression variants (Phase 3)", "size": 425, "shown": 99.4, "faithful": 97.3, "fab": 2.1, "dx": 10, "dy": -8},
-  {"name": "Distilled, 3 layers kept uncompressed", "label": "3 layers uncompressed", "group": "Distilled, compression variants (Phase 3)", "size": 491, "shown": 97.6, "faithful": 94.9, "fab": 2.7, "dx": 10, "dy": 14}
- ]}
+  {
+   "name": "Qwen2.5-0.5B fine-tune (published)",
+   "label": "Qwen 0.5B (published)",
+   "group": "Qwen 0.5B",
+   "size": 775,
+   "shown": 93.1,
+   "faithful": 92.2,
+   "fab": 0.9,
+   "dx": -10,
+   "dy": -10
+  },
+  {
+   "name": "SmolLM2-360M original fine-tune",
+   "label": "SmolLM2 original",
+   "group": "SmolLM2-360M fine-tunes",
+   "size": 392,
+   "shown": 74.4,
+   "faithful": 70.8,
+   "fab": 3.6,
+   "dx": 10,
+   "dy": 12
+  },
+  {
+   "name": "SmolLM2-360M control (template answers)",
+   "label": "Control (templates)",
+   "group": "SmolLM2-360M fine-tunes",
+   "size": 392,
+   "shown": 75.9,
+   "faithful": 73.8,
+   "fab": 2.1,
+   "dx": 10,
+   "dy": -4
+  },
+  {
+   "name": "SmolLM2-360M distilled from Qwen",
+   "label": "Distilled from Qwen (392 MB)",
+   "group": "SmolLM2-360M fine-tunes",
+   "size": 392,
+   "shown": 99.1,
+   "faithful": 97.3,
+   "fab": 1.8,
+   "dx": 10,
+   "dy": -12
+  },
+  {
+   "name": "Distilled, 4 layers removed",
+   "label": "−4 layers",
+   "group": "Distilled, layers removed (Phase 2)",
+   "size": 366,
+   "shown": 73.8,
+   "faithful": 61.1,
+   "fab": 12.7,
+   "dx": -10,
+   "dy": 4
+  },
+  {
+   "name": "Distilled, 8 layers removed",
+   "label": "−8 layers",
+   "group": "Distilled, layers removed (Phase 2)",
+   "size": 341,
+   "shown": 48.2,
+   "faithful": 38.3,
+   "fab": 9.9,
+   "dx": 10,
+   "dy": 4
+  },
+  {
+   "name": "Distilled, 12 layers removed",
+   "label": "−12 layers",
+   "group": "Distilled, layers removed (Phase 2)",
+   "size": 316,
+   "shown": 31.9,
+   "faithful": 23.2,
+   "fab": 8.7,
+   "dx": 10,
+   "dy": 4
+  },
+  {
+   "name": "Distilled, layer 3 kept uncompressed",
+   "label": "",
+   "group": "Distilled, compression variants (Phase 3)",
+   "size": 425,
+   "shown": 99.4,
+   "faithful": 97.3,
+   "fab": 2.1,
+   "dx": 10,
+   "dy": -8
+  },
+  {
+   "name": "Distilled, 3 layers kept uncompressed",
+   "label": "3 layers uncompressed",
+   "group": "Distilled, compression variants (Phase 3)",
+   "size": 491,
+   "shown": 97.6,
+   "faithful": 94.9,
+   "fab": 2.7,
+   "dx": 10,
+   "dy": 16
+  },
+  {
+   "name": "Distilled, HQQ 4-bit",
+   "label": "",
+   "group": "Distilled, compression variants (Phase 3)",
+   "size": 426,
+   "shown": 97.9,
+   "faithful": 96.1,
+   "fab": 1.8,
+   "dx": 10,
+   "dy": 4
+  },
+  {
+   "name": "Distilled, block size 64",
+   "label": "Block 64",
+   "group": "Distilled, compression variants (Phase 3)",
+   "size": 370,
+   "shown": 96.1,
+   "faithful": 92.8,
+   "fab": 3.3,
+   "dx": 10,
+   "dy": 16
+  },
+  {
+   "name": "Distilled, GPTQ 4-bit",
+   "label": "",
+   "group": "Distilled, compression variants (Phase 3)",
+   "size": 392,
+   "shown": 99.1,
+   "faithful": 97.3,
+   "fab": 1.8,
+   "dx": 10,
+   "dy": -20
+  },
+  {
+   "name": "Distilled, embedding + output also 4-bit",
+   "label": "4-bit embedding (264 MB)",
+   "group": "Distilled, compression variants (Phase 3)",
+   "size": 264,
+   "shown": 98.8,
+   "faithful": 97.0,
+   "fab": 1.8,
+   "dx": 10,
+   "dy": -12
+  },
+  {
+   "name": "Distilled, 4-bit embedding, layer 3 uncompressed",
+   "label": "",
+   "group": "Distilled, compression variants (Phase 3)",
+   "size": 297,
+   "shown": 99.1,
+   "faithful": 97.3,
+   "fab": 1.8,
+   "dx": 10,
+   "dy": -10
+  }
+ ],
+ "xmin": 250
+}

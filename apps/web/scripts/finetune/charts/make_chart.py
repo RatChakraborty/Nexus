@@ -23,6 +23,7 @@ for p in pts:
     tip = f'{p["name"]} · {p["size"]} MB · shown {p["shown"]}% · shown & faithful {p["faithful"]}% · fabrication shown {p["fab"]}%'
     svg.append(f'<g class="pt" tabindex="0" data-tip="{html.escape(tip)}"><circle class="hit" cx="{cx:.1f}" cy="{cy:.1f}" r="14"/>'
                f'<circle class="mark s{gi}" cx="{cx:.1f}" cy="{cy:.1f}" r="6"/></g>')
+    if not p.get("label"): continue
     dx, dy = p.get("dx", 10), p.get("dy", 4)
     anchor = "end" if dx < 0 else "start"
     svg.append(f'<text class="lbl" x="{cx+dx:.1f}" y="{cy+dy:.1f}" text-anchor="{anchor}">{html.escape(p["label"])}</text>')
