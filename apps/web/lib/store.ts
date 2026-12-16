@@ -59,6 +59,10 @@ type State = {
   deviceBackend: "webgpu" | "wasm" | null;
   /** Text the on-device model is still writing; shown outside the live transcript. */
   draft: string | null;
+  /** The opt-in natural voice (Kokoro, in the browser). */
+  naturalVoice: "off" | "loading" | "ready" | "error" | "unsupported";
+  naturalVoiceProgress: number;
+  naturalVoiceBackend: "webgpu" | "wasm" | null;
 };
 
 type Actions = {
@@ -96,6 +100,9 @@ const initial: State = {
   deviceProgress: 0,
   deviceBackend: null,
   draft: null,
+  naturalVoice: "off",
+  naturalVoiceProgress: 0,
+  naturalVoiceBackend: null,
 };
 
 export const useNexus = create<State & Actions>((set) => ({
@@ -109,7 +116,7 @@ export const useNexus = create<State & Actions>((set) => ({
   update: (id, patch) => set((s) => ({ transcript: s.transcript.map((t) => (t.id === id ? { ...t, ...patch } : t)) })),
   activate: () => set((s) => (s.activated ? { panelOpen: true } : { activated: true, panelOpen: true, avatar: "happy" })),
   reset: () => {
-    const { presentation, hero, heroVisible, navSeq, demoMounted, device, deviceProgress, deviceBackend } = useNexus.getState();
-    set({ ...initial, presentation, hero, heroVisible, navSeq, demoMounted, device, deviceProgress, deviceBackend, activated: true });
+    const { presentation, hero, heroVisible, navSeq, demoMounted, device, deviceProgress, deviceBackend, naturalVoice, naturalVoiceProgress, naturalVoiceBackend } = useNexus.getState();
+    set({ ...initial, presentation, hero, heroVisible, navSeq, demoMounted, device, deviceProgress, deviceBackend, naturalVoice, naturalVoiceProgress, naturalVoiceBackend, activated: true });
   },
 }));

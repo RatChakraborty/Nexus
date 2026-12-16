@@ -1,4 +1,6 @@
 "use client";
+import { naturalSpeaking, naturalVoiceReady, speakNatural, stopNatural } from "./natural";
+
 /**
  * Browser voice adapter: Web Speech API recognition + synthesis, plus a microphone
  * level meter (Web Audio AnalyserNode) that drives the avatar while listening.
@@ -30,7 +32,7 @@ function recognitionCtor(): RecognitionCtor | null {
 
 export function voiceSupport() {
   const stt = Boolean(recognitionCtor()) && typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia);
-  const tts = typeof window !== "undefined" && "speechSynthesis" in window;
+  const tts = (typeof window !== "undefined" && "speechSynthesis" in window) || naturalVoiceReady();
   return { stt, tts };
 }
 
@@ -114,7 +116,13 @@ export class VoiceSession {
     this.recognition?.stop();
   }
 
-  speak(text: string, h: { onStart: () => void; onBoundary: () => void; onEnd: () => void }) {
+  /**
+   * Speak a reply: with the natural voice when the visitor has turned it on and it is ready (onLevel then
+   * follows the real audio), otherwise with the browser's own voice (onBoundary fires on each word).
+   */
+  speak(text: string, h: { onStart: () => void; onBoundary: () => void; onEnd: () => void; onLevel?: (level: number) => void }) {
+    this.cancelSpeech();
+    if (speakNatural(text, { onStart: h.onStart, onEnd: h.onEnd, onLevel: h.onLevel ?? (() => {}) })) return;
     if (!("speechSynthesis" in window)) {
       h.onEnd();
       return;
@@ -138,11 +146,12 @@ export class VoiceSession {
   }
 
   get speaking() {
-    return Boolean(this.utterance);
+    return Boolean(this.utterance) || naturalSpeaking();
   }
 
   /** Barge-in / mute: stop speech immediately. */
   cancelSpeech() {
+    stopNatural();
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       const u = this.utterance;
       this.utterance = null;

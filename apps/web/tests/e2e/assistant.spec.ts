@@ -53,15 +53,16 @@ test("reduced motion still renders the robot", async ({ browser }) => {
   await ctx.close();
 });
 
-test("on-device model is opt-in and downloads nothing until turned on", async ({ page }) => {
+test("on-device model and natural voice are opt-in and download nothing until turned on", async ({ page }) => {
   const external: string[] = [];
   page.on("request", (r) => {
     if (/huggingface\.co|hf\.co/.test(r.url())) external.push(r.url());
   });
   await page.goto("/");
   const panel = await openPanel(page);
-  await expect(panel.getByRole("button", { name: "Turn on" })).toBeVisible();
+  await expect(panel.getByRole("button", { name: "Turn on the on-device model" })).toBeVisible();
   await expect(panel).toContainText("runs on your device");
+  await expect(panel.getByRole("button", { name: "Turn on the natural voice" })).toBeVisible();
   await panel.getByRole("textbox").fill("Tell me about Nautilus");
   await panel.getByRole("textbox").press("Enter");
   await expect(page).toHaveURL(/\/work\/nautilus$/, { timeout: 10_000 });

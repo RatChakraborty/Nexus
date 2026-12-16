@@ -27,7 +27,7 @@ export function DeviceModelControl() {
           <span>
             Try a small AI model that runs on your device ({size}, downloaded once). Your questions stay in your browser.
           </span>
-          <button type="button" className={styles.linkBtn} onClick={enableDevice}>
+          <button type="button" className={styles.linkBtn} onClick={enableDevice} aria-label="Turn on the on-device model">
             Turn on
           </button>
         </>

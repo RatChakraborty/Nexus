@@ -31,6 +31,8 @@ function say(text: string) {
   v().speak(text, {
     onStart: () => useNexus.setState({ avatar: "speaking", level: 0.5 }),
     // Speech synthesis exposes word boundaries, not audio; mouth pulses on each word.
+    // The natural voice reports the actual loudness of its audio.
+    onLevel: (level) => useNexus.setState({ level: 0.15 + level * 0.85 }),
     onBoundary: () => {
       useNexus.setState({ level: 0.9 });
       clearTimeout(pulse);

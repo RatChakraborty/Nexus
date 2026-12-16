@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { endSession, interrupt, sendMessage, setSpeakReplies, startVoice, stopVoice } from "@/lib/assistant/client";
 import { useNexus } from "@/lib/store";
 import { DeviceModelControl } from "./DeviceModelControl";
+import { NaturalVoiceControl } from "./NaturalVoiceControl";
 import { RobotFace } from "./RobotFace";
 import styles from "./Companion.module.css";
 
@@ -190,6 +191,7 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
       </form>
 
       <DeviceModelControl />
+      <NaturalVoiceControl />
 
       <footer className={styles.panelFoot}>
         {avatar === "speaking" || pending ? (
