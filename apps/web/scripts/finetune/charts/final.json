@@ -1,0 +1,69 @@
+{
+ "title": "Frozen final test: 1 of 19 models done",
+ "subtitle": "231 new questions no model was trained or tuned on (sha256 cdc643d7…). 'Shown & faithful' = passes the site's answer check and the fact-checker finds nothing unsupported.",
+ "chart_title": "Final-test accuracy vs download size",
+ "groups": [
+  "Qwen 0.5B",
+  "SmolLM2-360M fine-tunes",
+  "Distilled, layers removed (Phase 2)",
+  "Distilled, compression variants (Phase 3)",
+  "Distilled, word list cut (Phase 4)"
+ ],
+ "xmin": 150,
+ "xmax": 800,
+ "points": [
+  {
+   "name": "Qwen2.5-0.5B fine-tune (published)",
+   "label": "Qwen 0.5B (published)",
+   "dx": -10,
+   "dy": -10,
+   "group": "Qwen 0.5B",
+   "size": 775,
+   "shown": 87.0,
+   "faithful": 86.1,
+   "fab": 0.9
+  }
+ ],
+ "note": "Differences of about ±3 points are noise on 231 questions. Hover a dot for details; the table below lists every number.",
+ "bars": {
+  "title": "Development set vs final test, per model",
+  "subtitle": "Shown & faithful. A model that drops much more than Qwen did was over-fitted to the questions used to choose it.",
+  "a": "Development set (332)",
+  "b": "Final test (231)",
+  "unit": "%",
+  "fmt": ".1f",
+  "max": 100,
+  "rows": [
+   {
+    "name": "Qwen2.5-0.5B fine-tune (published)",
+    "a": 92.2,
+    "b": 86.1
+   }
+  ]
+ },
+ "tables": [
+  {
+   "title": "Final test in detail",
+   "cols": [
+    "Model",
+    "Size",
+    "Shown",
+    "Shown & faithful",
+    "Made-up claim shown",
+    "Held-out projects: faithful / made-up",
+    "Development set: shown & faithful"
+   ],
+   "rows": [
+    [
+     "Qwen2.5-0.5B fine-tune (published)",
+     "775 MB",
+     "87.0%",
+     "86.1%",
+     "0.9%",
+     "93.3% / 2.2%",
+     "92.2%"
+    ]
+   ]
+  }
+ ]
+}

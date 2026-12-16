@@ -3,7 +3,7 @@ import json, sys, html
 
 data = json.load(open(sys.argv[1]))
 pts, title, subtitle = data["points"], data["title"], data["subtitle"]
-groups = list(dict.fromkeys(p["group"] for p in pts))
+groups = data.get("groups") or list(dict.fromkeys(p["group"] for p in pts))
 W, H, ml, mr, mt, mb = 760, 460, 64, 24, 24, 56
 x0, x1, y0, y1 = data.get("xmin", 300), data.get("xmax", 800), 0, 100
 X = lambda v: ml + (v - x0) / (x1 - x0) * (W - ml - mr)
@@ -28,7 +28,8 @@ for p in pts:
     anchor = "end" if dx < 0 else "start"
     svg.append(f'<text class="lbl" x="{cx+dx:.1f}" y="{cy+dy:.1f}" text-anchor="{anchor}">{html.escape(p["label"])}</text>')
 svg.append("</svg>")
-legend = "".join(f'<span class="key"><i class="sw s{i+1}"></i>{html.escape(g)}</span>' for i, g in enumerate(groups))
+present = {p["group"] for p in pts}
+legend = "".join(f'<span class="key"><i class="sw s{i+1}"></i>{html.escape(g)}</span>' for i, g in enumerate(groups) if g in present)
 def esc(x): return html.escape(str(x))
 status_html = ""
 if data.get("status"):
@@ -38,7 +39,7 @@ if data.get("status"):
 bars_html = ""
 if data.get("bars"):
     b = data["bars"]; BW, rh, lw, rw = 760, 34, 230, 60
-    mx = max(max(r["a"], r["b"]) for r in b["rows"]) * 1.05
+    mx = b.get("max") or max(max(r["a"], r["b"]) for r in b["rows"]) * 1.05
     BX = lambda v: lw + v / mx * (BW - lw - rw)
     bh = len(b["rows"]) * rh + 30
     g = [f'<svg viewBox="0 0 {BW} {bh}" role="img" aria-label="{esc(b["title"])}">']
@@ -47,14 +48,14 @@ if data.get("bars"):
         g.append(f'<text class="lbl" x="{lw-8}" y="{y+15}" text-anchor="end">{esc(r["name"])}</text>')
         for k, cls, dy in (("a", "s1", 0), ("b", "s4", 13)):
             w = BX(r[k]) - lw
-            tip = f'{r["name"]} · {b["a"] if k=="a" else b["b"]}: {r[k]} MB'
+            tip = f'{r["name"]} · {b["a"] if k=="a" else b["b"]}: {r[k]} {b.get("unit","MB")}'
             g.append(f'<g class="pt" tabindex="0" data-tip="{esc(tip)}"><rect class="mark {cls}" x="{lw}" y="{y+dy}" width="{w:.1f}" height="11" rx="2"/>'
-                     f'<text class="tick" x="{lw+w+6:.1f}" y="{y+dy+10}">{r[k]:.0f}</text></g>')
+                     f'<text class="tick" x="{lw+w+6:.1f}" y="{y+dy+10}">{r[k]:{b.get("fmt",".0f")}}</text></g>')
     g.append("</svg>")
     leg = f'<div class="legend"><span class="key"><i class="sw s1"></i>{esc(b["a"])}</span><span class="key"><i class="sw s4"></i>{esc(b["b"])}</span></div>'
     trows = "".join(f'<tr><td>{esc(r["name"])}</td><td>{r["a"]}</td><td>{r["b"]}</td></tr>' for r in b["rows"])
     bars_html = (f'<h2>{esc(b["title"])}</h2><p class="sub">{esc(b["subtitle"])}</p>{leg}{"".join(g)}'
-                 f'<details><summary>Table</summary><table><thead><tr><th>Model</th><th>{esc(b["a"])} (MB)</th><th>{esc(b["b"])} (MB)</th></tr></thead><tbody>{trows}</tbody></table></details>')
+                 f'<details><summary>Table</summary><table><thead><tr><th>Model</th><th>{esc(b["a"])} ({esc(b.get("unit","MB"))})</th><th>{esc(b["b"])} ({esc(b.get("unit","MB"))})</th></tr></thead><tbody>{trows}</tbody></table></details>')
 for t in data.get("tables", []):
     head = "".join(f"<th>{esc(c)}</th>" for c in t["cols"])
     body = "".join("<tr>" + "".join(f"<td>{esc(c)}</td>" for c in r) + "</tr>" for r in t["rows"])
