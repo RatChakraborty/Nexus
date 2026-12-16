@@ -28,6 +28,8 @@ export const projectSchema = z
     slug,
     title: z.string().min(1),
     summary: z.string().min(20).max(320),
+    /** One memorable line for recruiters, shown large on the home and work pages. */
+    hook: z.string().min(10).max(110).optional(),
     status: projectStatus,
     statusNote: z.string().optional(),
     /** A project with its own page (outside /work) links there instead of to a case study. */
@@ -73,6 +75,8 @@ export const profileSchema = z
     shortName: z.string(),
     pronouns: z.string().nullable(),
     role: z.string(),
+    /** One short line shown large on the home page. */
+    headline: z.string().max(90).optional(),
     summary: z.string(),
     interests: z.array(z.string()),
     location: z.string().nullable(),

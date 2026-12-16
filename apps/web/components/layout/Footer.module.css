@@ -1,6 +1,6 @@
 .footer {
   margin-top: 6rem;
-  border-top: 1px solid var(--ink);
+  border-top: 3px solid var(--ink);
   padding: 2.5rem 0 calc(7rem + env(safe-area-inset-bottom));
 }
 .inner {
@@ -10,6 +10,8 @@
 }
 .name {
   font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
   font-size: var(--step-2);
   margin: 0 0 0.5rem;
 }

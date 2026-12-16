@@ -2,6 +2,7 @@
   "slug": "stochastic-inference-engine",
   "title": "Stochastic Inference Engine",
   "summary": "A Python framework for simulating stochastic processes, calibrating their parameters by maximum likelihood, and comparing models on held-out data.",
+  "hook": "Simulate, calibrate and compare stochastic models, live in your browser.",
   "status": "completed",
   "statusNote": "Alpha, v0.1.0",
   "featured": true,

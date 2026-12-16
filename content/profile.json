@@ -3,6 +3,7 @@
   "shortName": "Ratul",
   "pronouns": null,
   "role": "Mathematics, statistics and machine learning at Carnegie Mellon",
+  "headline": "I build software that has to show its evidence.",
   "summary": "I study computational and applied mathematics, statistics and machine learning at Carnegie Mellon, where I do research in convex geometry and ML. I build software that has to show its evidence: stochastic simulation and calibration in Python, agent systems where a trusted host enforces the rules a model cannot, and evaluations that report what actually happened, including null results.",
   "interests": [
     "Stochastic processes and numerical methods",

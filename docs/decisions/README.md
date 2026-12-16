@@ -49,7 +49,7 @@ An original SVG face with eight states (dormant, idle, listening, thinking, spea
 by a small store. Mouth and listening ring follow audio level. 2D keeps it light, accessible and reduced-motion
 friendly; 3D remains an option after review.
 
-## 008: Fonts and palette (Provisional)
+## 008: Fonts and palette (superseded by 011)
 
 Newsreader (display), Hanken Grotesk (body) and IBM Plex Mono via `next/font` (self-hosted at build, no runtime
 Google requests). Warm paper background with ink, rust and blue-grey accents; text colours meet WCAG AA.
@@ -75,3 +75,21 @@ and slipped into first person, so it was LoRA fine-tuned on 148 rewordings gener
 (`scripts/finetune`). On 98 test questions the 4-bit export passes the checks 96% of the time (100% on three
 projects held out of training), against 13% for the stock model. Asymmetric 4-bit quantization was chosen over
 symmetric (87%). Every reply is still checked, since the model can drop details or word them tersely.
+
+## 011: Swiss editorial design (replaces 008)
+
+Ratul asked for a Swiss editorial look, designed so recruiters remember the work. One grotesque family (Inter
+Tight for display, Inter for text), black and near-white with one red (`#e30613` for large numerals and rules,
+`#c1000f` for red text; both pass WCAG AA at their sizes), a 12-column grid, flush-left type and heavy black
+rules. Every project uses one format: a large red index, the title, a one-line `hook` from the content file,
+and its key results in their own column. The home page opens with "three things to remember", the selected
+projects (NEXUS among them), and a link to the full archive. Radio and Screening Room are reached from the top
+navigation only. The robot keeps its own palette.
+
+## 012: Opt-in natural voice (Kokoro-82M)
+
+The browser's speech synthesis stays the default. Visitors can turn on Kokoro-82M (Apache-2.0) through
+kokoro-js: the full-precision build on WebGPU, the 8-bit build on the CPU otherwise. Measured in headless
+Chromium on this project's 4-core container (single-threaded WebAssembly, since the site isn't cross-origin
+isolated), the CPU build loaded in about 12 s and generated speech about 2.4× slower than real time, so there are
+pauses between sentences. The WebGPU path is untested on real hardware.

@@ -2,6 +2,7 @@
   "slug": "nautilus",
   "title": "Nautilus",
   "summary": "Agentic failure investigation and evidence-based controller engineering for simulated underwater robots.",
+  "hook": "Finding out why simulated underwater robots go off course, with evidence for every fix.",
   "status": "experimental",
   "statusNote": "Hackathon research prototype · simulation only",
   "featured": true,

@@ -1,21 +1,22 @@
-/* NEXUS design tokens (provisional; see docs/decisions/0002-visual-direction.md). */
+/* NEXUS design tokens: Swiss editorial (strict grid, one grotesque family, black, white and one red).
+   See docs/decisions/README.md (011). Variable names are kept from the first direction. */
 :root {
-  --paper: #f4f1e9;
-  --paper-deep: #ebe6d9;
-  --ink: #222320;
-  --ink-soft: #5e5d55; /* 5.9:1 on paper */
-  --stone: #b6b5a7; /* decorative only (1.8:1) */
-  --rule: #d4d0c3;
-  --rust: #b45c42; /* large display and marks only (4.1:1) */
-  --rust-ink: #9c4a32; /* text and links (5.4:1) */
+  --paper: #f6f6f3;
+  --paper-deep: #ebebe6;
+  --ink: #111111;
+  --ink-soft: #55554f; /* 6.9:1 on paper */
+  --stone: #a8a8a0; /* decorative only */
+  --rule: #d6d6d0;
+  --rust: #e30613; /* Swiss red: large display, marks and rules (4.5:1; white on it 4.9:1) */
+  --rust-ink: #c1000f; /* red text and links (5.9:1) */
   --robot-blue: #9abcc5;
   --robot-blue-ink: #3f6b77; /* 5.2:1 */
   --shell: #fbfaf6;
   --face: #141618;
   --peach: #f2b8a0;
 
-  --font-display: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
-  --font-body: var(--font-hanken), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-inter-tight), "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-body: var(--font-inter), "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, "SFMono-Regular", Menlo, monospace;
 
   --measure: 66ch;
@@ -25,8 +26,9 @@
   --step-0: clamp(1rem, 0.97rem + 0.15vw, 1.08rem);
   --step-1: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
   --step-2: clamp(1.5rem, 1.3rem + 1vw, 2.1rem);
-  --step-3: clamp(2rem, 1.6rem + 2vw, 3.2rem);
-  --step-4: clamp(2.8rem, 2rem + 4.2vw, 5.6rem);
+  --step-3: clamp(2rem, 1.5rem + 2.4vw, 3.6rem);
+  --step-4: clamp(2.8rem, 1.8rem + 5vw, 6.4rem);
+  --step-5: clamp(3.4rem, 1.6rem + 9vw, 10.5rem);
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -47,7 +49,8 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--step-0);
-  line-height: 1.6;
+  line-height: 1.55;
+  font-feature-settings: "ss01", "cv11";
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
 }
@@ -57,13 +60,13 @@ h2,
 h3,
 h4 {
   font-family: var(--font-display);
-  font-weight: 500;
-  line-height: 1.08;
-  letter-spacing: -0.012em;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
   margin: 0 0 0.5em;
   text-wrap: balance;
 }
-h1 { font-size: var(--step-4); font-weight: 400; letter-spacing: -0.025em; }
+h1 { font-size: var(--step-4); font-weight: 700; letter-spacing: -0.045em; line-height: 0.95; }
 h2 { font-size: var(--step-3); }
 h3 { font-size: var(--step-1); }
 
@@ -112,39 +115,41 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 3rem 0; }
 .prose { max-width: var(--measure); }
 
 .eyebrow {
-  font-family: var(--font-mono);
-  font-size: var(--step--1);
-  letter-spacing: 0.08em;
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-soft);
   margin: 0 0 0.9rem;
 }
 
-.lede { font-size: var(--step-1); line-height: 1.45; color: var(--ink); max-width: 40ch; }
+.lede { font-size: var(--step-1); line-height: 1.4; color: var(--ink); max-width: 38ch; font-weight: 400; letter-spacing: -0.01em; }
 
 /* Buttons: flat, ink-on-paper, no pill-cards. */
 .btn {
   display: inline-flex; align-items: center; gap: 0.55rem;
   font: 500 var(--step-0) / 1 var(--font-body);
   padding: 0.85rem 1.25rem;
-  border: 1.5px solid var(--ink);
+  border: 2px solid var(--ink);
   background: transparent; color: var(--ink);
   text-decoration: none; cursor: pointer;
-  border-radius: 2px;
+  border-radius: 0;
+  font-weight: 600;
   transition: background 160ms var(--ease), color 160ms var(--ease);
 }
 .btn:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
 .btn-primary { background: var(--ink); color: var(--paper); }
-.btn-primary:hover { background: var(--rust-ink); border-color: var(--rust-ink); }
+.btn-primary:hover { background: var(--rust); border-color: var(--rust); color: #fff; }
 .btn-quiet { border-color: transparent; padding-inline: 0.4rem; text-decoration: underline; text-underline-offset: 0.2em; }
 .btn-quiet:hover { background: transparent; color: var(--rust-ink); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .tag {
-  display: inline-block; font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.04em;
+  display: inline-block; font-family: var(--font-body); font-weight: 600; font-size: 0.74rem; letter-spacing: 0.04em;
   padding: 0.12rem 0.45rem; border: 1px solid var(--rule); color: var(--ink-soft); border-radius: 2px;
 }
-.status { font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.06em; text-transform: uppercase; }
+.status { font-family: var(--font-body); font-weight: 600; font-size: 0.74rem; letter-spacing: 0.06em; text-transform: uppercase; }
 .status::before { content: ""; display: inline-block; width: 0.55em; height: 0.55em; margin-right: 0.45em; border-radius: 50%; background: currentColor; vertical-align: 0.05em; }
 .status-completed { color: #3f6b4a; }
 .status-experimental { color: var(--robot-blue-ink); }

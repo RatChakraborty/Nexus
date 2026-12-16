@@ -2,6 +2,7 @@
   "slug": "nexus",
   "title": "NEXUS",
   "summary": "This website, and the robot guide that lives on it. NEXUS answers questions about the work from approved facts only, opens what it's describing, and can reword its answers with a 238 MB language model that runs entirely in your browser.",
+  "hook": "An AI guide that runs in your browser and answers only from approved facts.",
   "status": "in-progress",
   "statusNote": "Live, still improving",
   "page": "/nexus",
