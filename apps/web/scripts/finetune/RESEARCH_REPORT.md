@@ -550,6 +550,10 @@ standard ops over the same packed bytes (gather the needed rows as uint8, split 
 point and scale). The download size is unchanged; output is identical for fp32 scales and within one fp16
 rounding step for fp16 scales (same top token at every position). A first version dequantized the whole
 table before the lookup, and that cost about 30 s per answer.
+Full check on the frozen final test (231 questions, Node): the portable 238 MB build gives the same answer as
+the original on 226/231. The 5 that differ follow from the fp16 rounding (one better, one worse, three
+neutral), and the scores match: 95.2 % shown, **94.4 %** shown & faithful, 0.9 % fabrication shown (original:
+94.8 / 93.9 / 0.9 %). The portable build is the one to ship.
 
 **Timings** (`latency/`, headless Chromium with the site's own runtime files and settings: greedy, up to
 120 new tokens; 2 questions per model; served locally, so load excludes the download; this container's
