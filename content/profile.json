@@ -3,7 +3,7 @@
   "shortName": "Ratul",
   "pronouns": null,
   "role": "Mathematics, statistics and machine learning at Carnegie Mellon",
-  "headline": "Hi, I'm Ratul. I study math and machine learning at Carnegie Mellon, where I do research in ML-based geometry problems and build low-latency AI systems. I'm also co-founding Perimeter, an agentic security startup supported by CMU's Foundry program. NEXUS, my assistant, runs on a small language model fine-tuned on this site, and it can tell you more.",
+  "headline": "Hi, I'm Ratul. I study math and machine learning at Carnegie Mellon, where I do research in ML-based geometry problems and build low-latency AI systems. I'm also co-founding Perimeter, an agentic security startup supported by CMU's Foundry program.",
   "summary": "I study computational and applied mathematics, statistics and machine learning at Carnegie Mellon, where I do research in convex geometry and ML. I build software that has to show its evidence: stochastic simulation and calibration in Python, agent systems where a trusted host enforces the rules a model cannot, and evaluations that report what actually happened, including null results.",
   "interests": [
     "Stochastic processes and numerical methods",
