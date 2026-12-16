@@ -25,7 +25,9 @@ MODELS = [
     ("smol-kd-v4096b", "Word list cut + 4,096 English tokens", "Distilled, word list cut (Phase 4)", 236, "faith-kd-v4096b.log", 0),
     ("smol-kd-v0emb4b", "Word list cut + 4-bit table", "Distilled, word list cut (Phase 4)", 212, "faith-kd-v0emb4b.log", 0),
     ("smol-kd-v0emb4bf16", "Word list cut + 4-bit table, half precision", "Distilled, word list cut (Phase 4)", 191, "faith-kd-v0emb4bf16.log", 0),
+    ("smol-kd-t12kemb4bf16", "Word list cut + ~12k English tokens, 4-bit table, half precision", "Distilled, word list cut (Phase 4)", 0, "faith-kd-t12kemb4bf16.log", 0),
 ]
+SIZES = {"smol-kd-t12kemb4bf16": "web-kd-t12kemb4bf16"}  # size read from the built file
 LINE = re.compile(r"^\s*(all|held-out)\s+n=(\d+) shown=([\d.]+)% shown&faithful=([\d.]+)% shown&unsupported=([\d.]+)%")
 
 def parse(path, idx=0):
@@ -41,6 +43,9 @@ def parse(path, idx=0):
 
 done = []
 for mid, name, group, size, devlog, idx in MODELS:
+    if not size and mid in SIZES:
+        f = r2.parent / SIZES[mid] / "onnx" / "model_q4f16.onnx"
+        size = round(f.stat().st_size / 1e6) if f.exists() else 0
     fin = parse(r2 / f"faith-final-{mid}.log")
     if fin:
         done.append((mid, name, group, size, fin, parse(r2 / devlog, idx)))
@@ -52,14 +57,15 @@ print(len(done), "models with final results")
 if len(sys.argv) > 3:
     labels = {"qwen-ft2": ("Qwen 0.5B (published)", -10, -10), "smol-kd": ("Distilled (392 MB)", 10, -10),
               "smol-kd-emb4": ("264 MB", 6, 22), "smol-kd-v0emb4b": ("212 MB", 6, 22),
-              "smol-kd-v0emb4bf16": ("191 MB", 6, -12), "smol-s4": ("SmolLM2 original", 10, 4),
+              "smol-kd-v0emb4bf16": ("191 MB", 6, -12), "smol-kd-emb4f16": ("238 MB", 6, -12),
+              "smol-kd-v4096b": ("236 MB", 6, 22), "smol-kd-t12kemb4bf16": ("16k words", -8, -12), "smol-s4": ("SmolLM2 original", 10, 4),
               "smol-p4": ("−4 layers", 10, 4), "smol-p8": ("−8 layers", 10, 4), "smol-p12": ("−12 layers", 10, 4)}
     pts = []
     for m, n, g, s, f, d in done:
         l = labels.get(m, ("", 0, 0))
         pts.append({"name": n, "label": l[0], "dx": l[1], "dy": l[2], "group": g, "size": s,
                     "shown": f["shown"], "faithful": f["faithful"], "fab": f["fab"]})
-    spec = {"title": f"Frozen final test: {len(done)} of {len(MODELS)} models done",
+    spec = {"title": "Frozen final test: the candidates",
             "subtitle": "231 new questions no model was trained or tuned on (sha256 cdc643d7…). 'Shown & faithful' = passes "
                         "the site's answer check and the fact-checker finds nothing unsupported.",
             "chart_title": "Final-test accuracy vs download size",

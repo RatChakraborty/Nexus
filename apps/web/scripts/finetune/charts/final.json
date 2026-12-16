@@ -1,5 +1,5 @@
 {
- "title": "Frozen final test: 1 of 19 models done",
+ "title": "Frozen final test: the candidates",
  "subtitle": "231 new questions no model was trained or tuned on (sha256 cdc643d7…). 'Shown & faithful' = passes the site's answer check and the fact-checker finds nothing unsupported.",
  "chart_title": "Final-test accuracy vs download size",
  "groups": [
@@ -22,6 +22,28 @@
    "shown": 87.0,
    "faithful": 86.1,
    "fab": 0.9
+  },
+  {
+   "name": "Distilled, 4-bit word table",
+   "label": "264 MB",
+   "dx": 6,
+   "dy": 22,
+   "group": "Distilled, compression variants (Phase 3)",
+   "size": 264,
+   "shown": 94.4,
+   "faithful": 93.5,
+   "fab": 0.9
+  },
+  {
+   "name": "Word list cut + 4-bit table, half precision",
+   "label": "191 MB",
+   "dx": 6,
+   "dy": -12,
+   "group": "Distilled, word list cut (Phase 4)",
+   "size": 191,
+   "shown": 95.2,
+   "faithful": 90.5,
+   "fab": 4.8
   }
  ],
  "note": "Differences of about ±3 points are noise on 231 questions. Hover a dot for details; the table below lists every number.",
@@ -38,6 +60,16 @@
     "name": "Qwen2.5-0.5B fine-tune (published)",
     "a": 92.2,
     "b": 86.1
+   },
+   {
+    "name": "Distilled, 4-bit word table",
+    "a": 97.0,
+    "b": 93.5
+   },
+   {
+    "name": "Word list cut + 4-bit table, half precision",
+    "a": 97.6,
+    "b": 90.5
    }
   ]
  },
@@ -62,6 +94,24 @@
      "0.9%",
      "93.3% / 2.2%",
      "92.2%"
+    ],
+    [
+     "Distilled, 4-bit word table",
+     "264 MB",
+     "94.4%",
+     "93.5%",
+     "0.9%",
+     "88.9% / 0.0%",
+     "97.0%"
+    ],
+    [
+     "Word list cut + 4-bit table, half precision",
+     "191 MB",
+     "95.2%",
+     "90.5%",
+     "4.8%",
+     "93.3% / 0.0%",
+     "97.6%"
     ]
    ]
   }
