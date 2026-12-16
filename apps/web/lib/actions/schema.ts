@@ -3,7 +3,7 @@ import { z } from "zod";
 import { simulationOverridesSchema } from "@/lib/demo/params";
 
 /** Internal routes the assistant may navigate to. Anything else is rejected. */
-export const ALLOWED_ROUTES = ["/", "/work", "/about", "/resume", "/perimeter", "/radio", "/screening-room", "/contact"] as const;
+export const ALLOWED_ROUTES = ["/", "/work", "/about", "/resume", "/perimeter", "/nexus", "/radio", "/screening-room", "/contact"] as const;
 export type AllowedRoute = (typeof ALLOWED_ROUTES)[number];
 
 /** Section anchors present on every case study page. */

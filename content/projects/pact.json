@@ -4,8 +4,8 @@
   "summary": "AI agents negotiate a contract; a trusted host makes sure they cannot overspend, expose private limits, change approved terms or pay without human consent.",
   "status": "experimental",
   "statusNote": "Public demo · sandbox payments only",
-  "featured": true,
-  "order": 3,
+  "featured": false,
+  "order": 4,
   "updated": "2026-11",
   "categories": [
     "Agents",

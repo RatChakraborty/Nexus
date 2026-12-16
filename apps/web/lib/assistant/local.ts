@@ -24,7 +24,7 @@ const ALIASES: Record<string, string[]> = {
   "molecular-embeddings": ["molecul", "chemi", "smiles", "simclr", "published", "publication", "paper"],
   "greek-linguistic-evolution": ["greek", "linguistic", "language evolution", "word2vec", "corpus"],
   perimeter: ["perimeter", "start-up", "startup", "start up", "company", "founder", "foundry", "agentic security", "ai security", "pitch deck", "deck", "investor"],
-  nexus: ["nexus", "this site", "this website", "website", "built you", "how do you work", "how were you"],
+  nexus: ["nexus", "this site", "this website", "website", "built you", "how do you work", "how were you", "on-device", "on device", "in the browser", "in my browser", "your model", "smollm", "distill", "compress", "quantiz", "about yourself", "who made you", "your voice"],
 };
 
 const FILM_WORDS = ["film", "movie", "cinema", "letterboxd", "screening", "watch", "director", "flick"];
@@ -88,8 +88,11 @@ function has(text: string, words: string[]) {
   return words.some((w) => text.includes(w));
 }
 
+/** "Hi NEXUS, what is Nautilus?" addresses the guide; it isn't a question about the NEXUS project. */
+const VOCATIVE = /^\s*(?:(?:hi|hey|hello|ok|okay|so|yo)\s+)?nexus\s*[,:!-]+\s*|\s*,\s*nexus\s*(?=[?.!]*\s*$)/gi;
+
 export function scoreProjects(query: string): { project: Project; score: number }[] {
-  const q = norm(query);
+  const q = norm(query.replace(VOCATIVE, " "));
   const tokens = new Set(q.split(/\s+/).filter((t) => t.length > 2));
   return projects
     .map((project) => {

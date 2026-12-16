@@ -9,6 +9,12 @@ const ask = (text: string, pathname = "/", history: { role: "user" | "assistant"
 const types = (r: ReturnType<typeof ask>) => r.actions.map((a) => a.action.type);
 
 describe("local responder", () => {
+  it("treats \"NEXUS\" as a greeting, not a question about the NEXUS project", () => {
+    expect(ask("Hi NEXUS, what is Nautilus?").sources[0].id).toBe("nautilus");
+    expect(ask("what is pact, nexus?").sources[0].id).toBe("pact");
+    expect(ask("What is NEXUS?").sources[0].id).toBe("nexus");
+    expect(ask("how small is the on-device model?").sources[0].id).toBe("nexus");
+  });
   it("opens the project that matches the question", () => {
     const r = ask("Tell me about the underwater robot project");
     expect(r.actions[0].action).toEqual({ type: "open_project", slug: "nautilus" });

@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ProjectMeta, StatusLabel } from "@/components/work/ProjectMeta";
-import { archiveProjects, featuredProjects, formatMonth, projectHref } from "@/lib/content/registry";
+import { ProjectEntry } from "@/components/work/ProjectEntry";
+import { archiveProjects, featuredProjects } from "@/lib/content/registry";
 import styles from "./work.module.css";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Projects and research: stochastic simulation, agent systems with host-enforced policy, and small-model evaluation.",
+  description: "Projects and research: stochastic simulation, agent systems with host-enforced policy, on-device language models and small-model evaluation.",
   alternates: { canonical: "/work" },
 };
 
@@ -17,61 +16,32 @@ export default function WorkIndex() {
         <p className="eyebrow">Work &amp; research</p>
         <h1>Work</h1>
         <p className="lede">
-          Each case study says what was built, what it measured, and where it stops. Statuses are literal: completed, experimental, in
-          progress.
+          Each project says what was built, what it measured, and where it stops. Statuses are literal: completed, experimental, in progress.
         </p>
       </header>
 
-      <ol className={styles.featured}>
+      <section aria-labelledby="selected-title">
+        <h2 id="selected-title" className={styles.sectionTitle}>
+          Selected work
+        </h2>
         {featuredProjects.map((p, i) => (
-          <li key={p.slug} className={styles.feature}>
-            <span className={styles.num}>{String(i + 1).padStart(2, "0")}</span>
-            <div className={styles.featureBody}>
-              <h2 className={styles.featureTitle}>
-                <Link href={projectHref(p)}>{p.title}</Link>
-              </h2>
-              <ProjectMeta project={p} />
-              <p className={styles.summary}>{p.summary}</p>
-            </div>
-            <div className={styles.featureAside}>
-              {p.results.slice(0, 2).map((r) => (
-                <p key={r.label} className={styles.result}>
-                  <span className={styles.resultValue}>{r.value}</span>
-                  <span>{r.label}</span>
-                </p>
-              ))}
-              {p.demo ? <span className="tag">Live demo</span> : null}
-            </div>
-          </li>
+          <ProjectEntry key={p.slug} project={p} index={i + 1} />
         ))}
-      </ol>
+      </section>
 
-      <h2 className={styles.archiveHead}>Archive &amp; research</h2>
-      <table className={styles.table}>
-        <thead>
-          <tr>
-            <th scope="col">Project</th>
-            <th scope="col">Area</th>
-            <th scope="col">Status</th>
-            <th scope="col">Updated</th>
-          </tr>
-        </thead>
-        <tbody>
-          {archiveProjects.map((p) => (
-            <tr key={p.slug}>
-              <th scope="row">
-                <Link href={projectHref(p)}>{p.title}</Link>
-                <span className={styles.rowSummary}>{p.summary}</span>
-              </th>
-              <td>{p.categories.slice(0, 2).join(", ")}</td>
-              <td>
-                <StatusLabel project={p} />
-              </td>
-              <td className="mono">{formatMonth(p.updated)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+      <section aria-labelledby="archive-title" className={styles.archive}>
+        <div className={styles.archiveHead}>
+          <h2 id="archive-title" className={styles.sectionTitle}>
+            Archive &amp; research
+          </h2>
+          <p>
+            {archiveProjects.length} more projects: research, experiments and earlier builds, each with the question it set out to answer.
+          </p>
+        </div>
+        {archiveProjects.map((p, i) => (
+          <ProjectEntry key={p.slug} project={p} index={featuredProjects.length + i + 1} detailed />
+        ))}
+      </section>
     </div>
   );
 }

@@ -11,7 +11,10 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: repoRoot,
   poweredByHeader: false,
   async redirects() {
-    return [{ source: "/work/perimeter", destination: "/perimeter", permanent: true }];
+    return [
+      { source: "/work/perimeter", destination: "/perimeter", permanent: true },
+      { source: "/work/nexus", destination: "/nexus", permanent: true },
+    ];
   },
   async headers() {
     return [

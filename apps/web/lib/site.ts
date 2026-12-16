@@ -8,6 +8,7 @@ export function siteUrl(): string {
 
 export const NAV = [
   { href: "/work", label: "Work" },
+  { href: "/nexus", label: "NEXUS" },
   { href: "/perimeter", label: "Perimeter" },
   { href: "/about", label: "About" },
   { href: "/resume", label: "Résumé" },
@@ -15,3 +16,6 @@ export const NAV = [
   { href: "/screening-room", label: "Screening Room" },
   { href: "/contact", label: "Contact" },
 ] as const;
+
+/** Radio and Screening Room are side rooms: reachable from the top navigation only. */
+export const SIDE_ROOMS: readonly string[] = ["/radio", "/screening-room"];

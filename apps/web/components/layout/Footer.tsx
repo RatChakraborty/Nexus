@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { profile } from "@/lib/content/registry";
-import { NAV } from "@/lib/site";
+import { NAV, SIDE_ROOMS } from "@/lib/site";
 import styles from "./Footer.module.css";
 
 export function Footer() {
@@ -16,7 +16,7 @@ export function Footer() {
         </div>
         <nav aria-label="Footer">
           <ul className={styles.list}>
-            {NAV.map((n) => (
+            {NAV.filter((n) => !SIDE_ROOMS.includes(n.href)).map((n) => (
               <li key={n.href}>
                 <Link href={n.href}>{n.label}</Link>
               </li>

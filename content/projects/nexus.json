@@ -1,70 +1,124 @@
 {
   "slug": "nexus",
-  "title": "NEXUS (this website)",
-  "summary": "A portfolio with a companion robot that can talk, answer from approved facts only, and open the work it is describing.",
+  "title": "NEXUS",
+  "summary": "This website, and the robot guide that lives on it. NEXUS answers questions about the work from approved facts only, opens what it's describing, and can reword its answers with a 238 MB language model that runs entirely in your browser.",
   "status": "in-progress",
-  "statusNote": "Pre-release",
-  "featured": false,
-  "order": 15,
+  "statusNote": "Live, still improving",
+  "page": "/nexus",
+  "featured": true,
+  "order": 2,
   "updated": "2026-12",
   "categories": [
     "Web",
-    "Interaction design",
-    "Agents"
+    "On-device AI",
+    "Model compression",
+    "Interaction design"
   ],
   "technologies": [
     "Next.js",
     "React",
     "TypeScript",
+    "transformers.js",
+    "ONNX Runtime Web",
+    "SmolLM2-360M",
+    "PyTorch",
     "Zod",
-    "Claude",
-    "Web Speech API",
     "FastAPI"
   ],
-  "problem": "A portfolio should work for a recruiter in thirty seconds with every AI feature switched off, and still offer a genuinely useful conversation to anyone who wants one.",
+  "problem": "A portfolio has to work for a recruiter in thirty seconds with every AI feature switched off, and still offer a useful conversation to anyone who wants one. That conversation must never invent facts about the work, cost nothing to run, and keep visitors' questions private.",
   "approach": [
-    "One validated content registry feeds both the pages and the assistant, so the assistant cannot cite anything the site does not publish.",
-    "The assistant can only request typed, allowlisted actions (open a project, navigate, open the résumé); the browser validates each one and manual navigation cancels stale actions.",
-    "A single SVG robot persists across routes and moves between a full hero pose and a docked companion; its expressions follow real state: listening, thinking, speaking.",
-    "The flagship demo calls the actual Stochastic Inference Engine through a bounded Python service."
+    "One validated content registry feeds both the pages and the assistant, so NEXUS can only cite what the site publishes.",
+    "By default, a deterministic keyword responder picks the answer from that registry. It follows the conversation: \"tell me more\" walks through a project stage by stage, \"the second one\" picks from the last list, and \"what about its limitations?\" carries the topic over.",
+    "Visitors can opt in to an on-device language model. It only rewords the grounded answer for the question asked; it never chooses facts or actions.",
+    "Every model reply is checked before it is shown: numbers must appear in the approved text and wording rules must pass. If a reply fails, the grounded answer is shown instead.",
+    "NEXUS can act on the site through typed, allowlisted actions (open a project, navigate, highlight a section, open the résumé). The browser validates each one, and manual navigation cancels stale actions.",
+    "One SVG robot persists across pages, moving between a full hero pose and a docked companion. Its expressions follow real state: listening, thinking and speaking."
   ],
   "architecture": {
-    "text": "Next.js App Router renders all public content statically. Browser-only voice and avatar code is lazy-loaded. A server route grounds a language model in the registry and returns a reply plus validated actions; with no model configured, a local retrieval responder answers from the same registry.",
+    "text": "Pages are rendered statically from the content registry. A question goes to the keyword responder, which returns a grounded reply, its sources and validated actions. With the on-device model switched on, the browser downloads the model once, runs it in a web worker with WebGPU or WebAssembly, and swaps in the reworded reply only if it passes the check. Nothing is sent to a model provider.",
     "flow": [
       "Content registry (Zod-validated)",
-      "Static pages",
-      "Assistant route (grounded context)",
+      "Keyword responder: reply, sources, actions",
+      "Optional on-device rewording (238 MB, in a web worker)",
+      "Reply check, fallback to the grounded text",
       "Typed action validation",
-      "Companion UI + robot state"
+      "Companion UI, voice and robot state"
     ]
   },
-  "contribution": "Owner and designer; implementation assisted by an AI coding agent.",
+  "contribution": "Owner, designer and researcher; implementation assisted by an AI coding agent.",
   "decisions": [
     {
       "title": "Work first",
-      "body": "The robot is a guide, not the subject. No page requires speaking, signing in or waiting for animation."
+      "body": "The robot is a guide, not the subject. No page requires speaking, signing in, downloading a model or waiting for an animation."
+    },
+    {
+      "title": "Facts before fluency",
+      "body": "The model is the smallest part of the system. Facts come from approved content, and the model only rewords them. It can be swapped without changing what NEXUS knows."
+    },
+    {
+      "title": "Opt-in download",
+      "body": "The model is about 240 MB, so it is offered, never loaded by default. The keyword answer appears at once; a reworded one replaces it when ready."
+    },
+    {
+      "title": "Measure faithfulness on a frozen test",
+      "body": "Each compression step was kept only if a test set untouched by every earlier decision agreed. That caught a vocabulary cut that looked free during development but made the model misspell visitors' own words."
     }
   ],
-  "challenges": [],
-  "results": [],
-  "limitations": [
-    "Pre-release. Voice uses the browser's built-in speech services where available; a realtime speech provider is not yet selected."
+  "challenges": [
+    "onnxruntime-web's WebAssembly build has no kernel for a 4-bit embedding table. The table is rewritten with standard ONNX operations over the same packed bytes, so the model loads with or without WebGPU.",
+    "A sub-1B model invents details when given long notes. It is given only the short checked answer to reword, and its reply is judged against the full notes.",
+    "Follow-up questions (\"tell me more\", \"the second one\", \"what about X?\") had to work without a language model, and without misreading questions about limitations as questions about the problem."
   ],
-  "testEvidence": "Vitest unit tests for content validation, action validation and the local responder; Playwright end-to-end tests; pytest for the simulation service.",
+  "results": [
+    {
+      "label": "On-device model size",
+      "value": "238 MB",
+      "context": "SmolLM2-360M distilled from a fine-tuned Qwen2.5-0.5B, with 4-bit weights, a 4-bit embedding table and half-precision scales. The model it replaced was 775 MB, so this is 3.3× smaller.",
+      "source": "apps/web/scripts/finetune/RESEARCH_REPORT.md"
+    },
+    {
+      "label": "Replies shown and fully supported",
+      "value": "94.4 %",
+      "context": "Frozen final test of 231 unseen phrasings, judged by a DeBERTa-v3 NLI fact-checker. The 775 MB model scored 86.1 % on the same test; both showed an unsupported sentence on 0.9 % of questions.",
+      "source": "apps/web/scripts/finetune/RESEARCH_REPORT.md"
+    },
+    {
+      "label": "Colloquial questions",
+      "value": "92.9 %",
+      "context": "Shown and fully supported on a separate probe of 182 informal phrasings (\"TL;DR on X?\", \"nuts and bolts\"); 3.8 % showed an unsupported sentence.",
+      "source": "apps/web/scripts/finetune/MODEL_CARD_SMOL.md"
+    }
+  ],
+  "limitations": [
+    "Without WebGPU, a full reworded answer takes over a minute on a laptop CPU, so the grounded answer is shown first. Speed on real phones and GPUs has not been measured yet.",
+    "Most remaining model failures are vague opening sentences rather than invented facts. A further fine-tune targets them.",
+    "On the 45 test questions about projects held out of training, the small model and the 775 MB one are within noise (88.9 % vs 93.3 %, ±7).",
+    "The keyword responder only understands phrasings close to the ones it was built for; unusual questions get an honest \"I don't have that\".",
+    "English only, and questions about this site only."
+  ],
+  "testEvidence": "Vitest unit tests for content validation, action validation and the responder's follow-ups; Playwright end-to-end tests across every page; pytest for the simulation service. The model was evaluated on a frozen 231-question test and a 182-question colloquial probe, and the browser build was checked against the original on all 231.",
   "links": [
     {
       "label": "Source on GitHub",
       "href": "https://github.com/RatChakraborty/Nexus",
       "kind": "repository"
+    },
+    {
+      "label": "Model on Hugging Face",
+      "href": "https://huggingface.co/LutarianBlackBeard/nexus-smollm2-360m-instruct-onnx",
+      "kind": "other"
     }
   ],
   "demo": null,
   "collaborators": [],
   "sources": [
-    "NEXUS_DEVELOPMENT_PLAN.md"
+    "NEXUS_DEVELOPMENT_PLAN.md",
+    "apps/web/scripts/finetune/RESEARCH_REPORT.md",
+    "apps/web/scripts/finetune/MODEL_CARD_SMOL.md",
+    "docs/SLM_EXECUTIVE_SUMMARY.md"
   ],
   "review": {
     "status": "draft",
-    "note": "Update after release."
+    "note": "Model results and research details need Ratul's approval before release."
   }
 }

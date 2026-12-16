@@ -117,7 +117,8 @@ export function getProject(slug: string): Project | undefined {
 
 /** Projects listed under Work. Those with their own page (Perimeter) live only there. */
 export const workProjects = projects.filter((p) => !p.page);
-export const featuredProjects = workProjects.filter((p) => p.featured);
+/** Selected work: the projects on the home page and at the top of /work, including those with their own page. */
+export const featuredProjects = projects.filter((p) => p.featured);
 export const archiveProjects = workProjects.filter((p) => !p.featured);
 
 export const STATUS_LABEL: Record<Project["status"], string> = {
