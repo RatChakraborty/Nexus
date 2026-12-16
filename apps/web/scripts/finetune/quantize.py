@@ -1,7 +1,7 @@
 """Weight quantization of an exported ONNX decoder, in the layout transformers.js loads.
 
 Usage: python quantize.py ONNX_DIR HF_MODEL_DIR OUT_DIR [--asymmetric] [--block N]
-                          [--lm-head BITS] [--embed BITS] [--keep 3,18] [--algo hqq|gptq] [--calib TRAIN.jsonl]
+                          [--lm-head BITS] [--embed BITS] [--keep 3,18] [--algo hqq|gptq] [--calib TRAIN.jsonl] [--fp16]
 
 Writes OUT_DIR/onnx/model_q4.onnx plus the config and tokenizer files. Visitors' browsers download this
 folder from Hugging Face.
@@ -12,6 +12,9 @@ folder from Hugging Face.
   With --lm-head the tie is broken and lm_head gets its own MatMulNBits weights at that many bits.
 - With --embed the embedding lookup becomes a GatherBlockQuantized at that many bits.
 Without those two flags both stay fp32 (the original behaviour).
+- --fp16 converts the quantized graph to half precision (activations, the per-block scales of every 4-bit
+  weight, KV cache and logits) and writes model_q4f16.onnx, which transformers.js loads with dtype "q4f16".
+  The scales are one fp32 number per 32 weights (≈1 bit per weight), so halving them saves ≈0.5 bit per weight.
 - --keep leaves the listed decoder layers in fp32 (mixed precision: protect the layers most sensitive to
   4-bit rounding, as ranked by sensitivity.py).
 - --algo picks how the 4-bit layer weights are chosen. Default: round-to-nearest per block. hqq: Half-
@@ -116,7 +119,12 @@ if lm_bits:
     model = quantize(model, lm_bits, include=[lm_node.name], exclude=kept)
 if emb_bits:
     model = quantize(model, emb_bits, include=["/model/embed_tokens/Gather"], exclude=kept, ops=("Gather",))
-onnx.save_model(model, out / "onnx" / "model_q4.onnx", save_as_external_data=False)
+fname = "model_q4.onnx"
+if "--fp16" in sys.argv:
+    from onnxruntime.transformers.float16 import convert_float_to_float16
+    model = convert_float_to_float16(model, keep_io_types=False, disable_shape_infer=True)
+    fname = "model_q4f16.onnx"
+onnx.save_model(model, out / "onnx" / fname, save_as_external_data=False)
 for f in ["config.json", "generation_config.json"]:
     shutil.copy(src / f, out / f)
 for f in ["tokenizer.json", "tokenizer_config.json", "chat_template.jinja"]:
@@ -129,4 +137,4 @@ if "chat_template" not in tc and (hf / "chat_template.jinja").exists():
     tc["chat_template"] = (hf / "chat_template.jinja").read_text()
     json.dump(tc, open(out / "tokenizer_config.json", "w"), indent=2, ensure_ascii=False)
 print("kept fp32:", keep or "none", "| algo:", algo)
-print("wrote", out, round((out / "onnx" / "model_q4.onnx").stat().st_size / 1e6), "MB")
+print("wrote", out, round((out / "onnx" / fname).stat().st_size / 1e6), "MB")
