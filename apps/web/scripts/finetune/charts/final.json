@@ -11,6 +11,8 @@
  ],
  "xmin": 150,
  "xmax": 800,
+ "ymin": 70,
+ "ystep": 5,
  "points": [
   {
    "name": "Qwen2.5-0.5B fine-tune (published)",
@@ -35,6 +37,17 @@
    "fab": 0.9
   },
   {
+   "name": "Word list cut + 4-bit table",
+   "label": "212 MB",
+   "dx": 6,
+   "dy": 22,
+   "group": "Distilled, word list cut (Phase 4)",
+   "size": 212,
+   "shown": 95.2,
+   "faithful": 90.5,
+   "fab": 4.8
+  },
+  {
    "name": "Word list cut + 4-bit table, half precision",
    "label": "191 MB",
    "dx": 6,
@@ -46,7 +59,7 @@
    "fab": 4.8
   }
  ],
- "note": "Differences of about ±3 points are noise on 231 questions. Hover a dot for details; the table below lists every number.",
+ "note": "The vertical axis starts at 70% to show the gaps. Differences of about ±3 points are noise on 231 questions. Hover a dot for details; the table below lists every number.",
  "bars": {
   "title": "Development set vs final test, per model",
   "subtitle": "Shown & faithful. A model that drops much more than Qwen did was over-fitted to the questions used to choose it.",
@@ -65,6 +78,11 @@
     "name": "Distilled, 4-bit word table",
     "a": 97.0,
     "b": 93.5
+   },
+   {
+    "name": "Word list cut + 4-bit table",
+    "a": 97.6,
+    "b": 90.5
    },
    {
     "name": "Word list cut + 4-bit table, half precision",
@@ -103,6 +121,15 @@
      "0.9%",
      "88.9% / 0.0%",
      "97.0%"
+    ],
+    [
+     "Word list cut + 4-bit table",
+     "212 MB",
+     "95.2%",
+     "90.5%",
+     "4.8%",
+     "93.3% / 0.0%",
+     "97.6%"
     ],
     [
      "Word list cut + 4-bit table, half precision",

@@ -70,8 +70,8 @@ if len(sys.argv) > 3:
                         "the site's answer check and the fact-checker finds nothing unsupported.",
             "chart_title": "Final-test accuracy vs download size",
             "groups": ["Qwen 0.5B", "SmolLM2-360M fine-tunes", "Distilled, layers removed (Phase 2)",
-                       "Distilled, compression variants (Phase 3)", "Distilled, word list cut (Phase 4)"], "xmin": 150, "xmax": 800, "points": pts,
-            "note": "Differences of about ±3 points are noise on 231 questions. Hover a dot for details; the table "
+                       "Distilled, compression variants (Phase 3)", "Distilled, word list cut (Phase 4)"], "xmin": 150, "xmax": 800, "ymin": 70, "ystep": 5, "points": pts,
+            "note": "The vertical axis starts at 70% to show the gaps. Differences of about ±3 points are noise on 231 questions. Hover a dot for details; the table "
                     "below lists every number.",
             "bars": {"title": "Development set vs final test, per model",
                      "subtitle": "Shown & faithful. A model that drops much more than Qwen did was over-fitted to the "

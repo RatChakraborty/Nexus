@@ -5,15 +5,15 @@ data = json.load(open(sys.argv[1]))
 pts, title, subtitle = data["points"], data["title"], data["subtitle"]
 groups = data.get("groups") or list(dict.fromkeys(p["group"] for p in pts))
 W, H, ml, mr, mt, mb = 760, 460, 64, 24, 24, 56
-x0, x1, y0, y1 = data.get("xmin", 300), data.get("xmax", 800), 0, 100
+x0, x1, y0, y1 = data.get("xmin", 300), data.get("xmax", 800), data.get("ymin", 0), 100
 X = lambda v: ml + (v - x0) / (x1 - x0) * (W - ml - mr)
 Y = lambda v: mt + (1 - (v - y0) / (y1 - y0)) * (H - mt - mb)
 svg = [f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{html.escape(title)}">']
-for t in range(0, 101, 20):
+for t in range(y0, 101, data.get("ystep", 20)):
     svg.append(f'<line class="grid" x1="{ml}" x2="{W-mr}" y1="{Y(t):.1f}" y2="{Y(t):.1f}"/><text class="tick" x="{ml-8}" y="{Y(t)+4:.1f}" text-anchor="end">{t}%</text>')
 for t in range(x0, x1 + 1, data.get("xstep", 100)):
     svg.append(f'<text class="tick" x="{X(t):.1f}" y="{H-mb+18}" text-anchor="middle">{t}</text>')
-svg.append(f'<line class="axis" x1="{ml}" x2="{W-mr}" y1="{Y(0)}" y2="{Y(0)}"/>')
+svg.append(f'<line class="axis" x1="{ml}" x2="{W-mr}" y1="{Y(y0)}" y2="{Y(y0)}"/>')
 svg.append(f'<text class="axlabel" x="{(ml+W-mr)/2}" y="{H-12}" text-anchor="middle">Download size (MB, 4-bit model files)</text>')
 svg.append(f'<text class="axlabel" transform="translate(16 {(mt+H-mb)/2}) rotate(-90)" text-anchor="middle">Answers shown &amp; faithful</text>')
 svg.append(f'<text class="hint" x="{W-mr-4}" y="{H-mb-10}" text-anchor="end">best corner: top left (small and accurate)</text>')
