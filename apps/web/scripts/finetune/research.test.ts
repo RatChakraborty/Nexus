@@ -35,7 +35,7 @@ it("builds the template-only control set", () => {
   const rows = buildDistillPrompts().flatMap((p) => {
     const need = counts[p.q] ?? 0;
     wanted += need;
-    const out: { q: string; kind: string; slug?: string; messages: unknown; target: string }[] = [];
+    const out: { q: string; kind: string; slug: string | null; messages: unknown; target: string }[] = [];
     for (let v = 0; out.length < need && v < need + 8; v++) {
       const target = templateTarget(p, v);
       if (checkDeviceReply(target, p.reference).ok) out.push({ q: p.q, kind: p.kind, slug: p.slug, messages: p.messages, target });
