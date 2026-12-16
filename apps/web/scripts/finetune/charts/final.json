@@ -37,6 +37,28 @@
    "fab": 0.9
   },
   {
+   "name": "Distilled, 4-bit word table, half precision",
+   "label": "238 MB",
+   "dx": 6,
+   "dy": -12,
+   "group": "Distilled, compression variants (Phase 3)",
+   "size": 238,
+   "shown": 94.8,
+   "faithful": 93.9,
+   "fab": 0.9
+  },
+  {
+   "name": "Word list cut + 4,096 English tokens",
+   "label": "236 MB",
+   "dx": 6,
+   "dy": 22,
+   "group": "Distilled, word list cut (Phase 4)",
+   "size": 236,
+   "shown": 94.4,
+   "faithful": 91.8,
+   "fab": 2.6
+  },
+  {
    "name": "Word list cut + 4-bit table",
    "label": "212 MB",
    "dx": 6,
@@ -80,6 +102,16 @@
     "b": 93.5
    },
    {
+    "name": "Distilled, 4-bit word table, half precision",
+    "a": 97.0,
+    "b": 93.9
+   },
+   {
+    "name": "Word list cut + 4,096 English tokens",
+    "a": 97.0,
+    "b": 91.8
+   },
+   {
     "name": "Word list cut + 4-bit table",
     "a": 97.6,
     "b": 90.5
@@ -120,6 +152,24 @@
      "93.5%",
      "0.9%",
      "88.9% / 0.0%",
+     "97.0%"
+    ],
+    [
+     "Distilled, 4-bit word table, half precision",
+     "238 MB",
+     "94.8%",
+     "93.9%",
+     "0.9%",
+     "88.9% / 0.0%",
+     "97.0%"
+    ],
+    [
+     "Word list cut + 4,096 English tokens",
+     "236 MB",
+     "94.4%",
+     "91.8%",
+     "2.6%",
+     "93.3% / 0.0%",
      "97.0%"
     ],
     [
