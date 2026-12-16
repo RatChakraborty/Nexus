@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { expect, it } from "vitest";
 import { checkDeviceReply } from "@/lib/assistant/device/plan";
 import { createHash } from "node:crypto";
-import { buildDistillPrompts, buildEvalSet, buildFinalTestSet, templateTarget } from "./research";
+import { buildDistillPrompts, buildEvalSet, buildFinalTestSet, buildVocabProbeSet, templateTarget } from "./research";
 
 it("keeps evaluation and distillation prompts apart", () => {
   const evalSet = buildEvalSet();
@@ -60,4 +60,18 @@ it("keeps the final test apart from every phrasing used before", () => {
   const kinds = final.reduce<Record<string, number>>((a, p) => ((a[p.kind] = (a[p.kind] ?? 0) + 1), a), {});
   console.log(`final ${final.length} (held-out ${final.filter((p) => p.heldOut).length})`, kinds, createHash("sha256").update(text).digest("hex"));
   if (process.env.FINAL_OUT) writeFileSync(join(process.env.FINAL_OUT, "final.jsonl"), text);
+});
+
+// VPROBE_OUT=/dir npx vitest run -c scripts/finetune/vitest.config.ts research  → vprobe.jsonl
+it("keeps the vocabulary probe set apart from every other set, the final test included", () => {
+  const norm = (q: string) => q.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+  const used = new Set([...buildEvalSet(), ...buildDistillPrompts(), ...buildFinalTestSet()].map((p) => norm(p.q)));
+  const probe = buildVocabProbeSet();
+  expect(probe.length).toBeGreaterThan(150);
+  expect(probe.filter((p) => used.has(norm(p.q))).map((p) => p.q)).toEqual([]);
+  expect(new Set(probe.map((p) => p.q)).size).toBe(probe.length);
+  // "nutshell" is the final test's failure case; choosing the vocabulary on it would leak the test.
+  expect(probe.some((p) => /nutshell/i.test(p.q))).toBe(false);
+  if (process.env.VPROBE_OUT) writeFileSync(join(process.env.VPROBE_OUT, "vprobe.jsonl"), probe.map((p) => JSON.stringify(p)).join("\n") + "\n");
+  console.log(`vprobe ${probe.length}`);
 });

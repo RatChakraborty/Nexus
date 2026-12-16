@@ -13,7 +13,7 @@ import { projects } from "@/lib/content/registry";
 import { planDeviceAnswer } from "@/lib/assistant/device/plan";
 import { aboutTarget, architectureTarget, currentTarget, describeTarget, eventsTarget, HELD_OUT_PROJECTS, limitationsTarget } from "./dataset";
 
-export type Prompt = { set: "eval" | "distill" | "final"; kind: string; slug: string | null; heldOut: boolean; q: string; messages: { role: string; content: string }[]; reference: string; draft: string };
+export type Prompt = { set: "eval" | "distill" | "final" | "vprobe"; kind: string; slug: string | null; heldOut: boolean; q: string; messages: { role: string; content: string }[]; reference: string; draft: string };
 
 /** Original v1 phrasings (dataset.ts), listed so the sets can be checked for overlap. */
 const V1 = {
@@ -65,6 +65,23 @@ export const FINAL_MISC = {
   about: ["Where is Ratul studying?", "What's Ratul's field of study?"],
 };
 
+/**
+ * VOCABULARY PROBE (vocab minimisation study): colloquial visitor phrasings full of words the site's content never
+ * uses, so a reduced word list is forced to split them. Used to choose how many common-English tokens to keep;
+ * disjoint from every other set, and in particular from FINAL (which then confirms the choice once).
+ */
+export const VPROBE_TEMPLATES = {
+  describe: ["TL;DR on {T}?", "Gimme the lowdown on {T}", "What's the elevator pitch for {T}?", "Paint me a picture of {T}", "Can you unpack {T} for me?", "Sum up {T} for a newcomer"],
+  limitations: ["What's shaky or unfinished about {T}?", "Where does {T} stumble?", "Be honest, what's lacking in {T}?"],
+  architecture: ["What's the blueprint of {T}?", "How is {T} wired up internally?", "Describe the nuts and bolts of {T}"],
+};
+
+export const VPROBE_MISC = {
+  current: ["What's Ratul tinkering with nowadays?", "Whatcha building lately, Ratul?"],
+  events: ["Has Ratul showcased stuff at any hackathons?", "Any contests Ratul has participated in?"],
+  about: ["Which campus is Ratul enrolled at?", "What's Ratul majoring in?"],
+};
+
 const draftOf = (reference: string) => reference.split("\n[source:")[0];
 
 function build(set: Prompt["set"], kind: string, slug: string | null, q: string, expectSources?: string[]): Prompt | null {
@@ -107,6 +124,14 @@ export function templateTarget(p: Pick<Prompt, "kind" | "slug">, variant: number
   if (p.kind === "current") return currentTarget();
   if (p.kind === "events") return eventsTarget();
   return aboutTarget(variant);
+}
+
+/** The vocabulary probe set (see VPROBE_TEMPLATES). */
+export function buildVocabProbeSet(): Prompt[] {
+  const out: (Prompt | null)[] = [];
+  for (const p of projects) for (const [kind, tpls] of Object.entries(VPROBE_TEMPLATES)) for (const t of tpls) out.push(build("vprobe", kind, p.slug, t.replace("{T}", p.title), [p.slug]));
+  for (const [kind, qs] of Object.entries(VPROBE_MISC)) for (const q of qs) out.push(build("vprobe", kind, null, q));
+  return out.filter((x): x is Prompt => !!x);
 }
 
 /** The frozen final test: every project (held-out ones reported separately), new phrasings only. */
