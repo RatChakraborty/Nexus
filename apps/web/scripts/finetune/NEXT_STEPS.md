@@ -15,6 +15,14 @@ questions. The model opens with a vague filler sentence ("X has a few areas wher
 fact-checker can't support. Of those, 8 were blocked by the rule check, so the visitor saw the draft. The
 filler appears in only 2 of 78 development-set limitation answers, so it shows up mainly on new phrasings.
 
+**Root cause found (after the final test).** The keyword responder didn't recognise most ways of asking
+for limitations ("any weak spots…", "is it finished, or are there gaps?", "what would you improve…"). So **all
+45 final-test limitations questions handed the model a project *description*, not its limitations**. Asked
+"what's weak?" with nothing on weaknesses to work from, the model wrote a vague filler opener. The responder
+now routes those phrasings to the limitations draft (96 of the 745 research questions changed, all to
+"Limitations of X: …"). Before training anything, re-run the 238 MB model on the final-test limitations
+questions with the new drafts: much of the filler may be gone without a fine-tune.
+
 **Data plan.**
 1. *New phrasings, new pairs.* Generate fresh question wordings with new templates. They must be disjoint
    from eval, distill, final and vprobe (assert this in `research.test.ts`, as for vprobe). Cover all

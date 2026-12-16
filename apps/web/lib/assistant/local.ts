@@ -5,7 +5,7 @@
  */
 import { experience, featuredProjects, films, formatMonth, getProject, projectHref, resumes, profile, projects, radio, STATUS_LABEL } from "@/lib/content/registry";
 import type { Project } from "@/lib/content/schema";
-import type { Action, ActionEnvelope } from "@/lib/actions/schema";
+import { CASE_STUDY_SECTIONS, type Action, type ActionEnvelope } from "@/lib/actions/schema";
 import { resolveSources } from "./knowledge";
 import type { ChatRequest, ChatResponse } from "./types";
 
@@ -116,6 +116,79 @@ function contextProject(req: ChatRequest): Project | undefined {
   return undefined;
 }
 
+
+// ---- Follow-ups: "tell me more", "the second one", "what about Pact?", "what's it built with?" ----
+
+const lastAssistant = (req: ChatRequest) => [...req.messages].reverse().find((m) => m.role === "assistant")?.text ?? "";
+const previousUser = (req: ChatRequest) => req.messages.filter((m) => m.role === "user").at(-2)?.text ?? "";
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** Projects named in a text, in order of first mention. */
+function mentionedProjects(text: string): Project[] {
+  return projects
+    .map((p) => ({ p, i: text.search(new RegExp(`(^|[^\\w])${escapeRe(p.title)}($|[^\\w])`, "i")) }))
+    .filter((x) => x.i >= 0)
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.p);
+}
+
+/** Favourite films named in a text, in order of first mention. */
+function mentionedFilms(text: string) {
+  if (films.isExample) return [];
+  return films.favorites
+    .map((id) => films.diary.find((f) => f.id === id))
+    .filter((f): f is NonNullable<typeof f> => Boolean(f))
+    .map((f) => ({ f, i: text.indexOf(f.title) }))
+    .filter((x) => x.i >= 0)
+    .sort((a, b) => a.i - b.i)
+    .map((x) => x.f);
+}
+
+const ORDINALS: [RegExp, number][] = [
+  [/\b(first|1st|former)\b/, 0],
+  [/\b(second|2nd)\b/, 1],
+  [/\b(third|3rd)\b/, 2],
+  [/\b(fourth|4th)\b/, 3],
+  [/\b(fifth|5th)\b/, 4],
+  [/\b(last|latter)\b/, -1],
+];
+const ORDINAL_FILLER = new Set(
+  "what about tell me more open show the one project film movie please and ok okay so is s whats on of that pull up go to take i want see let s lets hear".split(" "),
+);
+const ORDINAL_WORDS = new Set("first 1st former second 2nd third 3rd fourth 4th fifth 5th last latter".split(" "));
+
+/** "the second one", "open the last one": an index into the previous reply's list, or undefined. */
+function ordinalIndex(q: string): number | undefined {
+  const toks = q.split(/\s+/).filter(Boolean);
+  if (!toks.length || toks.length > 8 || toks.some((t) => !ORDINAL_FILLER.has(t) && !ORDINAL_WORDS.has(t))) return undefined;
+  return ORDINALS.find(([re]) => re.test(q))?.[1];
+}
+const pick = <T,>(items: T[], i: number) => (i < 0 ? items[items.length + i] : items[i]);
+
+const MORE_RE =
+  /^(ok |okay |so |and |sure )?(please )?(tell me |give me |say |show me |can you (tell me |say )?)?(some |a bit |a little |a little bit )?(more|go on|keep going|continue|elaborate|what else|anything else|details|more details|go deeper|dig deeper)( on| about)?( it| that| this| this one| that one| the project| this project| that project)?( please)?$/;
+const YES_RE = /^(yes|yeah|yep|yup|sure|ok|okay|please|yes please|sure thing|go ahead|go for it|do it)$/;
+const CARRY_RE = /^(and |so |ok |okay )?(what about|how about|what of|same for|same with|and)\b/;
+
+const INTENT_WORDS = {
+  test: ["test", "tested", "verify", "verified", "coverage"],
+  limit: ["limit", "weakness", "caveat", "doesn t", "does not", "missing", "gaps", "shaky", "unfinished", "still have", "lacking", "weak spot", "needs work", "improve", "issues", "downside", "drawback"],
+  result: ["result", "number", "metric", "how well", "outcome", "perform"],
+  architecture: ["architecture", "how does it work", "how it works", "design", "built", "under the hood"],
+  demo: ["run", "demo", "try", "simulate", "simulation"],
+  tech: ["tech stack", "stack", "technolog", "programming language", "what language", "which language", "languages", "framework", "libraries", "built with", "written in", "made with"],
+  problem: ["what problem", "which problem", "problem does it", "problem it", "motivation", "why did", "why was", "why build", "why make", "why is", "purpose", "goal", "what for", "point of"],
+  contribution: ["who built", "who made", "who worked", "teammate", "team", "collaborat", "contribut", "his role", "their role", "ratul s role", "what did ratul do", "what did he do", "solo", "by himself", "on his own"],
+  links: ["github", "repo", "repository", "source code", "the code", "link", "paper", "where can i see", "where can i find", "url"],
+  status: ["status", "is it finished", "is it done", "is it complete", "still working on", "ongoing", "when was", "when did", "last updated", "how recent", " active"],
+};
+const hasIntent = (q: string) => Object.values(INTENT_WORDS).some((w) => has(q, w)) || /\bhow (does|do|is)\b.*\b(work|works|built|made)\b/.test(q);
+
+function whichOne(items: string[], kind = "one"): string {
+  const or = items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} or ${items[items.length - 1]}`;
+  return `Which ${kind} do you mean: ${or}? You can name it or say "the second one".`;
+}
+
 let counter = 0;
 function envelope(action: Action): ActionEnvelope {
   counter = (counter + 1) % 1_000_000;
@@ -125,6 +198,24 @@ function envelope(action: Action): ActionEnvelope {
 function listTitles(items: Project[]) {
   const titles = items.map((p) => p.title);
   return titles.length <= 1 ? titles.join("") : `${titles.slice(0, -1).join(", ")} and ${titles[titles.length - 1]}`;
+}
+
+const archText = (p: Project) =>
+  p.architecture ? `${p.title}, in short: ${p.architecture.flow.join(", then ")}. ${p.architecture.text}` : `${p.title}: ${p.approach[0]}`;
+const resultsText = (p: Project) =>
+  p.results.length ? `${p.title} results: ${p.results.map((r) => `${r.label}, ${r.value}`).join("; ")}. Each one has its measurement context on the page.` : `${p.title} has no quantitative results published.`;
+const limitsText = (p: Project) =>
+  p.limitations.length ? `Limitations of ${p.title}: ${p.limitations.slice(0, 3).join(" ")}` : `No limitations are recorded for ${p.title}.`;
+const statusText = (p: Project) => `${STATUS_LABEL[p.status]}${p.statusNote ? `, ${p.statusNote.toLowerCase()}` : ""}`;
+
+function compareText(a: Project, b: Project): string {
+  const shared = a.categories.filter((c) => b.categories.includes(c));
+  return [
+    `${a.title} and ${b.title}, side by side.`,
+    `${a.title}: ${a.summary} Status: ${statusText(a)}.`,
+    `${b.title}: ${b.summary} Status: ${statusText(b)}.`,
+    shared.length ? `Both are filed under ${listAnd(shared.map((c) => c.toLowerCase()))}.` : "",
+  ].filter(Boolean).join(" ");
 }
 
 function describe(p: Project): string {
@@ -149,6 +240,21 @@ export function localRespond(req: ChatRequest): ChatResponse {
       `Hello! I'm NEXUS. I can show you ${profile.shortName}'s projects, explain how they work, or open the résumé. Featured work includes ${listTitles(featuredProjects)}. Where would you like to start?`,
       [],
     );
+  }
+
+  // "The second one" / "yes" refer to the list in NEXUS's previous reply.
+  const prev = lastAssistant(req);
+  const listedBefore = prev ? mentionedProjects(prev) : [];
+  const ord = prev ? ordinalIndex(q.trim()) : undefined;
+  if (ord !== undefined) {
+    const p = listedBefore.length >= 2 ? pick(listedBefore, ord) : undefined;
+    if (p) return reply(describe(p), [p.slug], [{ type: "open_project", slug: p.slug }], true);
+    const fav = pick(mentionedFilms(prev), ord);
+    const filmAnswer = fav && mentionedFilms(prev).length >= 2 ? filmReply(norm(fav.title)) : null;
+    if (filmAnswer) return reply(filmAnswer, ["films"], [{ type: "open_screening_room" }]);
+  }
+  if (YES_RE.test(q.trim()) && listedBefore.length >= 2) {
+    return reply(whichOne(listedBefore.map((p) => p.title), "project"), listedBefore.map((p) => p.slug));
   }
 
   if (has(q, ["resume", "r sum", " cv", "curriculum"]) || q.trim() === "cv") {
@@ -180,44 +286,108 @@ export function localRespond(req: ChatRequest): ChatResponse {
   const current = contextProject(req);
   const ranked = scoreProjects(text);
   const target = ranked[0]?.score >= 3 ? ranked[0].project : undefined;
-  const subject = target ?? current;
+  const words_ = q.split(/\s+/).filter(Boolean).length;
+  // "What about Pact?" asks the previous question again about a new project.
+  const iq = target && !hasIntent(q) && CARRY_RE.test(q.trim()) && words_ <= 8 ? norm(previousUser(req)) : q;
+  const onPage = /^\/work\//.test(req.pathname) || projects.some((p) => p.page === req.pathname);
+  // After a list of several projects, "it" could be any of them: ask rather than guess.
+  const ambiguous = !target && !onPage && listedBefore.length >= 2;
+  const open = (p: Project): Action => ({ type: "open_project", slug: p.slug });
+  const hl = (section: (typeof CASE_STUDY_SECTIONS)[number]): Action => ({ type: "highlight_section", section });
+  const subject = target ?? (ambiguous ? undefined : current);
+  const askWhich = () => reply(whichOne(listedBefore.map((p) => p.title), "project"), listedBefore.map((p) => p.slug));
 
-  if (subject && has(q, ["test", "tested", "verify", "verified", "coverage"])) {
+  const wantsMore = MORE_RE.test(q.trim()) || (target !== undefined && /^(tell me |give me )?more (about|on)\b/.test(q.trim()));
+  if (wantsMore) {
+    if (ambiguous) return askWhich();
+    if (subject) {
+      const p = subject;
+      const said = req.messages.filter((m) => m.role === "assistant").map((m) => m.text).join("\n");
+      const stages: [boolean, () => ChatResponse][] = [
+        [!said.includes(`${p.title}: ${p.summary}`), () => reply(describe(p), [p.slug], [open(p)], true)],
+        [p.approach.length > 0 && !said.includes(`How ${p.title} was done:`), () => reply(`How ${p.title} was done: ${p.approach.slice(0, 3).join(" ")}`, [p.slug], [open(p), hl("approach")], true)],
+        [p.architecture !== null && !said.includes(`${p.title}, in short:`), () => reply(archText(p), [p.slug], [open(p), hl("architecture")], true)],
+        [p.decisions.length > 0 && !said.includes(`Design decisions in ${p.title}:`), () => reply(`Design decisions in ${p.title}: ${p.decisions.slice(0, 2).map((d) => `${d.title}. ${d.body}`).join(" ")}`, [p.slug], [open(p), hl("decisions")], true)],
+        [p.results.length > 0 && !said.includes(`${p.title} results:`), () => reply(resultsText(p), [p.slug], [open(p), hl("results")])],
+        [p.limitations.length > 0 && !said.includes(`Limitations of ${p.title}:`), () => reply(limitsText(p), [p.slug], [open(p), hl("limitations")], true)],
+        [!said.includes(`${p.title} is built with`), () => reply(`${p.title} is built with ${listAnd(p.technologies)}.`, [p.slug], [open(p)])],
+      ];
+      const next = stages.find(([ok]) => ok);
+      if (next) return next[1]();
+      return reply(`That's everything the approved material covers on ${p.title}. The full case study is on its page; I can compare it with another project or show you something else.`, [p.slug], [open(p)]);
+    }
+  }
+  if (!target && words_ <= 8 && /\b(open|show|take me to|go to|pull up)\b/.test(q) && /\b(it|that|this|there|that one|this one|the page|its page)\b/.test(q)) {
+    if (ambiguous) return askWhich();
+    if (current) return reply(`Opening ${current.title}.`, [current.slug], [open(current)]);
+  }
+  if (!target && /^(so |ok |okay )?(what is|what s|tell me about|explain|describe|summari[sz]e)( it| that| this| that one| this one| that project| this project)$/.test(q.trim())) {
+    if (ambiguous) return askWhich();
+    if (current) return reply(describe(current), [current.slug], [open(current)], true);
+  }
+  if (has(q, ["compare", "comparison", "difference", "different", "differ", "versus", " vs ", "similar"])) {
+    const strong = ranked.filter((r) => r.score >= 3).map((r) => r.project);
+    const pair = strong.length >= 2 ? [strong[0], strong[1]] : strong.length === 1 && !ambiguous && current && current.slug !== strong[0].slug ? [current, strong[0]] : undefined;
+    if (pair) return reply(compareText(pair[0], pair[1]), pair.map((p) => p.slug), [{ type: "navigate", route: "/work" }]);
+  }
+  if (ambiguous && hasIntent(iq) && /\b(it|its|that|this|them|they|one)\b/.test(q)) return askWhich();
+
+  if (subject && has(iq, INTENT_WORDS.test)) {
     return reply(
       subject.testEvidence ? `On ${subject.title}: ${subject.testEvidence}` : `I don't have published test evidence for ${subject.title}.`,
       [subject.slug],
       [{ type: "open_project", slug: subject.slug }, { type: "highlight_section", section: "evidence" }],
     );
   }
-  if (subject && has(q, ["limit", "weakness", "caveat", "doesn t", "does not", "missing"])) {
+  if (subject && has(iq, INTENT_WORDS.limit)) {
     return reply(
-      subject.limitations.length ? `Limitations of ${subject.title}: ${subject.limitations.slice(0, 3).join(" ")}` : `No limitations are recorded for ${subject.title}.`,
+      limitsText(subject),
       [subject.slug],
       [{ type: "open_project", slug: subject.slug }, { type: "highlight_section", section: "limitations" }],
       true,
     );
   }
-  if (subject && has(q, ["result", "number", "metric", "how well", "outcome", "perform"])) {
+  if (subject && has(iq, INTENT_WORDS.result)) {
     return reply(
-      subject.results.length ? `${subject.title} results: ${subject.results.map((r) => `${r.label}, ${r.value}`).join("; ")}. Each one has its measurement context on the page.` : `${subject.title} has no quantitative results published.`,
+      resultsText(subject),
       [subject.slug],
       [{ type: "open_project", slug: subject.slug }, { type: "highlight_section", section: "results" }],
     );
   }
-  if (subject && (has(q, ["architecture", "how does it work", "how it works", "design", "built", "under the hood"]) || /\bhow (does|do|is)\b.*\b(work|works|built|made)\b/.test(q))) {
+  if (subject && has(iq, INTENT_WORDS.tech)) {
+    return reply(`${subject.title} is built with ${listAnd(subject.technologies)}.`, [subject.slug], [open(subject)]);
+  }
+  if (subject && (has(iq, INTENT_WORDS.architecture) || /\bhow (does|do|is)\b.*\b(work|works|built|made)\b/.test(iq))) {
     return reply(
-      subject.architecture ? `${subject.title}, in short: ${subject.architecture.flow.join(", then ")}. ${subject.architecture.text}` : `${subject.title}: ${subject.approach[0]}`,
+      archText(subject),
       [subject.slug],
       [{ type: "open_project", slug: subject.slug }, { type: "highlight_section", section: "architecture" }],
       true,
     );
   }
-  if (subject?.demo && has(q, ["run", "demo", "try", "simulate", "simulation"])) {
+  if (subject?.demo && has(iq, INTENT_WORDS.demo)) {
     return reply(
       `${subject.title} has a live demo that calls the actual library. I've opened it; set the parameters and press Run.`,
       [subject.slug],
       [{ type: "open_project", slug: subject.slug }, { type: "highlight_section", section: "demo" }],
     );
+  }
+  if (subject && has(iq, INTENT_WORDS.problem)) {
+    return reply(`The question behind ${subject.title}: ${subject.problem}`, [subject.slug], [open(subject), hl("problem")], true);
+  }
+  if (subject && has(iq, INTENT_WORDS.contribution)) {
+    const who = [subject.contribution, subject.collaborators.length ? `Collaborators: ${listAnd(subject.collaborators)}.` : ""].filter(Boolean).join(" ");
+    return reply(who || `The approved material doesn't say who worked on ${subject.title}, so I won't guess.`, [subject.slug], [open(subject)]);
+  }
+  if (subject && (has(iq, INTENT_WORDS.links) || /\b(repos?|url)\b/.test(iq))) {
+    return reply(
+      subject.links.length ? `Links for ${subject.title}: ${listAnd(subject.links.map((l) => l.label))}. They're on the project page.` : `There's no public repository or link for ${subject.title}.`,
+      [subject.slug],
+      [open(subject)],
+    );
+  }
+  if (subject && has(iq, INTENT_WORDS.status)) {
+    return reply(`${subject.title} is ${statusText(subject).toLowerCase()}, last updated ${formatMonth(subject.updated)}.`, [subject.slug], [open(subject)]);
   }
   if (target) {
     return reply(describe(target), [target.slug], [{ type: "open_project", slug: target.slug }], true);

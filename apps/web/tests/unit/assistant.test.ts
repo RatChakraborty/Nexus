@@ -27,6 +27,39 @@ describe("local responder", () => {
     ]);
     expect(r.reply).toContain("Pact");
   });
+  it("handles follow-ups: more, ordinals, carry-over, pronouns and comparisons", () => {
+    const pact = [{ role: "user" as const, text: "tell me about pact" }, { role: "assistant" as const, text: ask("tell me about pact").reply }];
+    // "Tell me more" walks through what hasn't been said yet, starting after the summary.
+    const more = ask("tell me more", "/", pact);
+    expect(more.reply).toMatch(/^How Pact was done:/);
+    const more2 = ask("go on", "/", [...pact, { role: "user", text: "tell me more" }, { role: "assistant", text: more.reply }]);
+    expect(more2.reply).toMatch(/^Pact, in short:/);
+    // The same question, asked about another project.
+    const lim = [{ role: "user" as const, text: "what are the limitations of nautilus?" }, { role: "assistant" as const, text: ask("what are the limitations of nautilus?").reply }];
+    expect(ask("what about pact?", "/", lim).reply).toMatch(/^Limitations of Pact:/);
+    // Pronouns resolve to the project in the conversation.
+    expect(ask("what is it built with?", "/", pact).reply).toMatch(/^Pact is built with /);
+    expect(ask("what problem does it solve?", "/", pact).reply).toMatch(/^The question behind Pact:/);
+    expect(ask("is there a github repo?", "/", pact).reply).toMatch(/Pact/);
+    expect(types(ask("open it", "/", pact))).toEqual(["open_project"]);
+    // Ordinals pick from the list in the previous reply.
+    const featured = ask("show me his projects");
+    const titles = featured.sources.map((s) => s.title);
+    const hist = [{ role: "user" as const, text: "show me his projects" }, { role: "assistant" as const, text: featured.reply }];
+    expect(ask("the second one", "/", hist).actions[0].action).toEqual({ type: "open_project", slug: featured.sources[1].id });
+    expect(ask("open the last one", "/", hist).actions[0].action).toEqual({ type: "open_project", slug: featured.sources.at(-1)!.id });
+    // After a list, "it" is ambiguous: ask instead of guessing.
+    expect(ask("tell me more", "/", hist).reply).toMatch(/^Which project do you mean/);
+    expect(ask("yes", "/", hist).reply).toContain(titles[0]);
+    // Films too.
+    const films = [{ role: "user" as const, text: "favourite films?" }, { role: "assistant" as const, text: ask("favourite films?").reply }];
+    expect(ask("what about the third one?", "/", films).reply).toMatch(/Cloud Atlas \(2012.*number 3/);
+    // Comparisons.
+    expect(ask("compare nautilus and pact").reply).toMatch(/^Nautilus and Pact, side by side\./);
+    expect(ask("how is it different from exodus?", "/work/pact").reply).toMatch(/Pact and EXODUS, side by side/);
+    // Limitations in other words.
+    expect(ask("Is Pact finished, or are there gaps?").reply).toMatch(/^Limitations of Pact:/);
+  });
   it("routes resume, contact, radio and films", () => {
     expect(types(ask("Can I see the resume?"))).toEqual(["open_resume"]);
     expect(ask("Show me the machine learning resume").actions[0].action).toEqual({ type: "open_resume", track: "ml" });
