@@ -527,11 +527,58 @@ the chosen model keeps all 49,152 tokens.
 
 ## Colloquial probe (182 questions, 238 MB model)
 
-PROBE_RESULTS
+`vprobe.jsonl` (182 questions, 36 on held-out projects): colloquial phrasings none of the models trained on
+("TL;DR on X?", "Gimme the lowdown on X", "Describe the nuts and bolts of X"). It was built for the vocabulary
+sweep, then also scored for the chosen model.
+
+| | n | Shown | Shown & faithful | Fabrication shown |
+|---|---|---|---|---|
+| All | 182 | 96.7 % | 92.9 % | 3.8 % |
+| Held-out projects | 36 | 97.2 % | 97.2 % | 0.0 % |
+| Seen projects | 146 | 96.6 % | 91.8 % | 4.8 % |
+
+All 7 shown-but-unsupported replies are framing sentences, not invented facts: "Here's how Nautilus works
+step-by-step." (3×), "Nautilus has a few areas it needs work on.", "NEXUS has a few things missing.", one
+that runs the summary into a framing clause, and one borderline ("NEXUS (this website) has a few pages").
+This is the same filler-opener pattern as on the final test, and the round-2 fine-tune targets it.
 
 ## Browser deployment
 
-LATENCY_RESULTS
+**Kernel gap.** onnxruntime-web's WebAssembly build has no `GatherBlockQuantized` kernel, so any model with a
+4-bit embedding fails to load in a browser without WebGPU. `portable_gather.py` rewrites that node with
+standard ops over the same packed bytes (gather the needed rows as uint8, split the nibbles, apply zero
+point and scale). The download size is unchanged; output is identical for fp32 scales and within one fp16
+rounding step for fp16 scales (same top token at every position). A first version dequantized the whole
+table before the lookup, and that cost about 30 s per answer.
+
+**Timings** (`latency/`, headless Chromium with the site's own runtime files and settings: greedy, up to
+120 new tokens; 2 questions per model; served locally, so load excludes the download; this container's
+4 CPU cores, no GPU). The site today sends no COOP/COEP headers, so wasm runs single-threaded; "threads" is
+the same page with those headers.
+
+| Model | Threads | Load | First token | Full answer |
+|---|---|---|---|---|
+| Qwen 775 MB | off | 11.6 s | 12.3 s | 104 s |
+| Qwen 775 MB | on | 14.6 s | 10.7 s | 74 s |
+| SmolLM2 distilled 392 MB | off | 6.3 s | 12.1 s | 98 s |
+| SmolLM2 distilled 392 MB | on | 6.7 s | 6.5 s | 58 s |
+| **238 MB (portable)** | off | 9.4 s | 11.9 s | 111 s |
+| **238 MB (portable)** | on | 10.3 s | 9.5 s | 83 s |
+| 264 MB (portable, fp32 scales) | off / on | 5.6 / 7.0 s | 12.6 / 10.2 s | 123 / 87 s |
+
+Reading it:
+- Without WebGPU, every model takes over a minute per answer on this CPU, so the design (show the grounded
+  draft at once, swap in the model's rewrite when ready) is needed. Threads cut answer time by 25–40 %.
+- The 238 MB model is about as fast as Qwen on wasm, but slower than the 392 MB one. The likely reason (not
+  isolated yet) is the separate 4-bit output layer (MatMulNBits) versus the 392 MB model's float lookup.
+  Sharing one table for input and output (NEXT_STEPS #2) would test this and save 25 MB.
+- fp16 scales cost nothing measurable on wasm here.
+- **WebGPU speed was not measured.** The only WebGPU in this container is SwiftShader (software, no
+  `shader-f16`), so it says nothing about real GPUs. The site needs a phone and laptop test before launch.
+
+**Download time** for the 238 MB file (222 MB with brotli, if the host serves it compressed): ~18 s at
+100 Mbit/s, ~1 min at 30 Mbit/s, ~3 min at 10 Mbit/s. Qwen's 775 MB (437 MB brotli) takes 2× (compressed) to 3.3× (uncompressed) as long.
+It's a one-time cost; the browser caches it.
 
 ## Summary table (accuracy · size · speed)
 
