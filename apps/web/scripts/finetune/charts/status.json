@@ -187,6 +187,15 @@
    "fab": 2.1,
    "dx": 6,
    "dy": 22
+  },
+  {
+   "name": "Distilled, 4-bit word table, half precision (fp16 scales)",
+   "label": "",
+   "group": "Distilled, compression variants (Phase 3)",
+   "size": 238,
+   "shown": 98.8,
+   "faithful": 97.0,
+   "fab": 1.8
   }
  ],
  "xmin": 200,
@@ -226,7 +235,7 @@
    "phase": "Half-precision + final test",
    "state": "running",
    "label": "running",
-   "detail": "fp16 scales test, then the frozen 231-question test on all 19 models."
+   "detail": "264 MB model in half precision: 238 MB, identical scores. 191 MB version under test (281/332). Then the frozen 231-question test on all 19 models."
   },
   {
    "phase": "Robustness test, Phase 6",
