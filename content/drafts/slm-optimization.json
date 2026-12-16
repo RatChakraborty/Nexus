@@ -1,0 +1,93 @@
+{
+  "slug": "slm-optimization",
+  "title": "Shrinking NEXUS's on-device model",
+  "summary": "A research project on making the model behind this site's assistant small enough to download in a browser: knowledge distillation into a 360M-parameter model, then quantization, cutting the vocabulary and pruning, each checked against a frozen test.",
+  "status": "in-progress",
+  "statusNote": "Research project · model chosen, further fine-tuning planned",
+  "featured": false,
+  "order": 16,
+  "updated": "2026-12",
+  "categories": [
+    "Research",
+    "Small models",
+    "Model compression"
+  ],
+  "technologies": [
+    "Python",
+    "PyTorch",
+    "SmolLM2-360M",
+    "Qwen2.5-0.5B",
+    "ONNX Runtime",
+    "transformers.js",
+    "DeBERTa-v3 NLI"
+  ],
+  "problem": "The assistant on this site runs a language model in the visitor's browser, and the first version was a 775 MB download. How small can that model get without inventing facts about Ratul's work more often?",
+  "approach": [
+    "Fixed the measurement first: a rule check that rejects any reply with an unsupported claim, a wrong number or repetition, plus a DeBERTa-v3 fact-checker that must find every sentence supported by the grounded draft it rewrites.",
+    "Distilled the fine-tuned 0.5B model into SmolLM2-360M, comparing it against a control trained on the same data without the teacher.",
+    "Tried structured layer pruning, several 4-bit quantization methods (round-to-nearest, GPTQ, HQQ, mixed precision), a 4-bit embedding table, half-precision scales and a vocabulary cut to the words the site uses.",
+    "Also tried and rejected low-rank (SVD) factorisation, weight sparsity and constrained decoding.",
+    "Chose the model on a 332-question development set, then ran the shortlisted models once on a frozen 231-question final test that no earlier decision had used."
+  ],
+  "architecture": {
+    "text": "A large teacher writes answers, the small student learns from them, and each compression step is kept only if the frozen test agrees.",
+    "flow": [
+      "Fine-tuned 0.5B teacher",
+      "Distilled 360M student",
+      "4-bit weights, 4-bit embedding, fp16 scales",
+      "ONNX for the browser",
+      "Rule check + NLI fact-check"
+    ]
+  },
+  "contribution": "Ratul's project: research direction and decisions; experiments run with Claude Code.",
+  "decisions": [
+    {
+      "title": "Measure faithfulness, not fluency",
+      "body": "A reply only counts if it is shown to the visitor and every sentence is supported by the grounded draft. When a reply fails, the site shows the grounded draft instead, so a failure costs polish, never accuracy."
+    },
+    {
+      "title": "Keep the full vocabulary",
+      "body": "Cutting the vocabulary to the site's own words saved about 26 MB, but visitors' wording broke it: a question saying \"in a nutshell\" made the model misspell the phrase back. A sweep over vocabulary sizes found no cut that avoided this, so the shipped model keeps all 49,152 tokens."
+    }
+  ],
+  "challenges": [
+    "Pruning whole layers lost accuracy that retraining could not recover.",
+    "onnxruntime-web has no browser (wasm) kernel for a 4-bit embedding table, so the model needed a rewrite into standard operators to load without WebGPU."
+  ],
+  "results": [
+    {
+      "label": "Download size",
+      "value": "775 MB → 238 MB",
+      "context": "The fine-tuned Qwen2.5-0.5B (4-bit) against the distilled SmolLM2-360M with 4-bit weights and embedding and fp16 scales.",
+      "source": "RESEARCH_REPORT.md, frozen final test (Dec 2026)"
+    },
+    {
+      "label": "Shown and faithful replies",
+      "value": "86.1% → 93.9%",
+      "context": "Frozen 231-question final test, fact-checked by an NLI model; same test and scoring for both models (±3 points noise).",
+      "source": "RESEARCH_REPORT.md, frozen final test (Dec 2026)"
+    },
+    {
+      "label": "Distillation",
+      "value": "73.8% → 97.3%",
+      "context": "Shown and faithful replies on the 332-question development set: SmolLM2-360M trained on template answers (control) against the same model trained on the teacher's verified answers.",
+      "source": "RESEARCH_REPORT.md, Phase 1"
+    }
+  ],
+  "limitations": [
+    "All tests use questions about this site's own content; the model is not a general assistant.",
+    "Most remaining failures are vague opening sentences in answers about a project's limitations, which the fact-checker cannot support.",
+    "Without WebGPU, generating a full answer in the browser is slow, so the site may show the grounded draft first."
+  ],
+  "testEvidence": "Development and final test sets, scoring code and results are in the repository under apps/web/scripts/finetune.",
+  "links": [],
+  "demo": null,
+  "collaborators": [],
+  "sources": [
+    "apps/web/scripts/finetune/RESEARCH_REPORT.md"
+  ],
+  "review": {
+    "status": "needs-owner",
+    "note": "DRAFT for Ratul. Not registered in lib/content/registry.ts yet, so nothing here is public. Check every number, the contribution line and the WebGPU/latency limitation once the browser timings are final."
+  }
+}

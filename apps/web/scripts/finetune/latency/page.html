@@ -1,0 +1,29 @@
+<!DOCTYPE html><meta charset="utf-8"><title>latency</title>
+<script type="importmap">{"imports":{"onnxruntime-web/webgpu":"/nm/onnxruntime-web/dist/ort.webgpu.bundle.min.mjs","onnxruntime-common":"/common-shim.mjs"}}</script>
+<script type="module">
+// Mirrors lib/assistant/device/worker.ts: same runtime files, same pipeline call, same warm-up, same generation
+// settings. Query: ?model=nexus/smol-kd-emb4f16&dtype=q4f16&device=wasm
+import { env, pipeline, TextStreamer } from "/nm/@huggingface/transformers/dist/transformers.web.js";
+const q = new URLSearchParams(location.search);
+env.allowRemoteModels = false; env.allowLocalModels = true; env.localModelPath = "/models/"; env.useBrowserCache = false; env.useWasmCache = false;
+env.backends.onnx.wasm.wasmPaths = { mjs: "/ort/ort-wasm-simd-threaded.asyncify.mjs", wasm: "/ort/ort-wasm-simd-threaded.asyncify.wasm" };
+window.run = async (questions) => {
+  const out = { isolated: self.crossOriginIsolated, threads: env.backends.onnx.wasm.numThreads, cores: navigator.hardwareConcurrency };
+  const t0 = performance.now();
+  const gen = await pipeline("text-generation", q.get("model"), { device: q.get("device") || "wasm", dtype: q.get("dtype") });
+  out.load_ms = performance.now() - t0;
+  const t1 = performance.now();
+  await gen([{ role: "user", content: "Hi" }], { max_new_tokens: 1, do_sample: false });
+  out.warmup_ms = performance.now() - t1;
+  out.answers = [];
+  for (const messages of questions) {
+    let first = null, n = 0; const s = performance.now();
+    const streamer = new TextStreamer(gen.tokenizer, { skip_prompt: true, callback_function: () => { n++; first ??= performance.now() - s; } });
+    const r = await gen(messages, { max_new_tokens: 120, do_sample: false, repetition_penalty: 1.1, streamer });
+    const total = performance.now() - s;
+    out.answers.push({ first_ms: first, total_ms: total, pieces: n, text: r[0].generated_text.at(-1).content.slice(0, 80) });
+  }
+  return out;
+};
+window.ready = true;
+</script>

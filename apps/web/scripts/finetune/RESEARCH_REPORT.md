@@ -5,7 +5,7 @@ quantization and a few other compression methods make the small on-device NEXUS 
 fine-tuned) more accurate and/or smaller? Each phase is filled in as it finishes. Numbers here are measured;
 nothing is estimated unless it says so.
 
-Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 done** (4-bit embedding: 392 → 264 MB, no loss) · **Phase 4 done** (vocab cut + 4-bit table: 212 MB, no loss) · **Phase 5 done** · half-precision test and frozen final test on all models running · fair robustness re-test and **Phase 6 (distillation chain) designed, deferred** (Ratul: stop after Phase 5, then host the site).
+Status: **Phase 1 done** (distillation: 74 % → 99 %) · **Phase 2 done** (pruning: negative) · **Phase 3 done** (4-bit embedding: 392 → 264 MB, no loss) · **Phase 4 done** (vocab cut + 4-bit table: 212 MB, no loss) · **Phase 5 done** · half precision: lossless (238 MB) · frozen final test done: **238 MB chosen**, 93.9 % vs Qwen 86.1 % · vocab sweep: keep full vocabulary · fair robustness re-test and **Phase 6 (distillation chain) designed, deferred** (Ratul: stop after Phase 5, then host the site).
 
 Chart of every model so far: `charts/status.html` (regenerate with `python charts/make_chart.py charts/status.json charts/status.html`).
 
@@ -381,7 +381,30 @@ writes `model_q4f16.onnx`, which transformers.js loads with `dtype: "q4f16"`.
 ## Phase 5 — Lossless compression, SVD, unstructured pruning, constrained decoding
 **Plan.** gzip/brotli transfer sizes; SVD low-rank on MLPs; magnitude pruning (expected no size gain without
 sparse kernels — a negative control); constrained decoding (`constrained.py`: the model may only emit tokens
-from the grounded draft plus connectors). **Results.** _pending_
+from the grounded draft plus connectors). **Results: all rejected.**
+
+*Weight probes on the distilled model* (`probe.py`, KL to the fp32 model and top-1 agreement on 24 training
+prompts; no retraining):
+
+| Variant | KL | Top-1 agreement |
+|---|---|---|
+| 4-bit (shipped method) | 0.016 | 98.4 % |
+| SVD, 90 / 75 / 50 % rank on MLPs | 13–18 | ≤ 0.5 % |
+| Magnitude sparsity 30 % (+4-bit) | 0.10 (0.08) | 95.9 % (97.0 %) |
+| Magnitude sparsity 50 % (+4-bit) | 4.0 | 31–33 % |
+
+SVD destroys the model at every rank tried; small-model MLPs aren't low-rank. 30 % sparsity is nearly
+harmless but saves nothing without sparse kernels, which onnxruntime-web doesn't have.
+
+*Constrained decoding* (111-question subset, fp32 PyTorch): unconstrained 97.3 % shown / 96.4 % shown &
+faithful / 0.9 % fabrication shown; constrained 100 % / 97.3 % / 2.7 %. More replies pass the rule check, but
+the fact-checker finds *more* unsupported replies get through: restricting the vocabulary to draft words stops
+invented names, not invented claims. Within noise on accuracy, and it would need a custom browser sampler.
+Rejected.
+
+*Transfer compression* (brotli q5): the 392 MB model → 267 MB (68 %), but the 4-bit-embedding models barely
+compress (264 → 241 MB, 91 %), and the 238 MB model → 222 MB. 4-bit data is already near-random bytes.
+Worth enabling on the host, but it doesn't change the ranking.
 
 ---
 
@@ -459,5 +482,64 @@ That's **~60–80 h** on this 4-core machine. The stopping rule will likely end 
 5. 135M branch + d135
 6. Final test
 
+## Frozen final test (231 questions, run once)
+
+The development set (332 questions) chose every design. To check that the choice wasn't tuned to it, a
+separate 231-question set (`final.jsonl`, new phrasings, 45 questions on held-out projects) was frozen
+before any of these models existed and run once per shortlisted model. Noise ≈ ±3 points (±7 on held-out).
+
+| Model | Size | Shown | Shown & faithful | Fabrication shown | Dev shown & faithful |
+|---|---|---|---|---|---|
+| Published Qwen2.5-0.5B | 775 MB | 87.0 % | 86.1 % | 0.9 % | 92.2 % |
+| KD + 4-bit embedding | 264 MB | 94.4 % | 93.5 % | 0.9 % | 97.0 % |
+| **KD + 4-bit embedding + fp16 scales (chosen)** | **238 MB** | **94.8 %** | **93.9 %** | **0.9 %** | (= 264 MB) |
+| Vocab 8,606 tokens + 4-bit table | 236 MB | 94.4 % | 91.8 % | 2.6 % | 97.0 % |
+| Vocab 6,984 + 4-bit table | 212 MB | 95.2 % | 90.5 % | 4.8 % | 97.6 % |
+| Same + fp16 scales | 191 MB | 95.2 % | 90.5 % | 4.8 % | 97.6 % |
+
+- Every distilled model beats the 775 MB Qwen by 4–8 points on unseen phrasings, at under a third of the size.
+- The vocabulary cuts, tied or ahead on the dev set, fall behind here. New phrasings use words outside the
+  site's text: a question saying "in a nutshell" made the 212/191 MB models write "nauthell" (5 times), and
+  the 236 MB model "nuthell" twice. The fabrication rate rises from 0.9 % to 2.6–4.8 %.
+- The 238 MB model gives the same answer as the 264 MB one on 222 of 231 questions. Half precision is free.
+- The 238 MB model's 14 failures: 12 are *limitations* questions opening with an unsupported filler sentence
+  ("X has a few areas where it needs work"; 8 of these blocked by the rule check, so the visitor saw the
+  draft), 1 number error, 1 other. That's the target for the next fine-tune (NEXT_STEPS.md).
+
+## Vocabulary minimisation sweep (Ratul's request, replaces the "16k words" fix)
+
+**Question.** How small can the vocabulary get before the "nutshell" error appears?
+**Method** (`vocab_sweep.py`, exact, no generation needed). A vocabulary cut only slices rows, so a reply
+changes only if it needs a removed token. For each size in a grid from 6,984 to 49,152 tokens, every reply the
+full model gave on dev, final and a new 182-question colloquial probe (`vprobe.jsonl`: "TL;DR on X?",
+"Gimme the lowdown on X", "nuts and bolts"…) is checked for removed tokens. The serious case, an **echo
+loss**, is a removed token that also appears in the visitor's question, so the model is likely to copy it.
+
+| Tokens kept | Echo losses: probe (182) | dev (332) | final (231) |
+|---|---|---|---|
+| ≤ 16,000 | 4 | 0–3 | 19 |
+| 24,000–32,000 | 2 | 0 | 12–19 |
+| 49,152 (full) | 0 | 0 | 0 |
+
+Words lost even at 32k: *internally, unfinished, showcased, stuff, nutshell, hood*. **The minimum safe
+vocabulary is the full one.** The ~26 MB saving isn't worth a model that misspells visitors' own words, so
+the chosen model keeps all 49,152 tokens.
+
+## Colloquial probe (182 questions, 238 MB model)
+
+PROBE_RESULTS
+
+## Browser deployment
+
+LATENCY_RESULTS
+
 ## Summary table (accuracy · size · speed)
-_Filled in at the end._
+
+| Model | Download | Brotli | Dev shown & faithful | Final shown & faithful | Fabrication shown (final) |
+|---|---|---|---|---|---|
+| Published Qwen2.5-0.5B | 775 MB | 437 MB | 92.2 % | 86.1 % | 0.9 % |
+| SmolLM2-360M original fine-tune | 392 MB | — | 70.8 % | — | — |
+| SmolLM2-360M distilled | 392 MB | 267 MB | 97.3 % | — | — |
+| + 4-bit embedding | 264 MB | 241 MB | 97.0 % | 93.5 % | 0.9 % |
+| **+ fp16 scales (chosen)** | **238 MB** | **222 MB** | 97.0 % | **93.9 %** | 0.9 % |
+| Vocab cut + 4-bit table + fp16 | 191 MB | 178 MB | 97.6 % | 90.5 % | 4.8 % |
