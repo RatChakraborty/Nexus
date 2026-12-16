@@ -57,7 +57,7 @@ print(len(done), "models with final results")
 if len(sys.argv) > 3:
     labels = {"qwen-ft2": ("Qwen 0.5B (published)", -10, -10), "smol-kd": ("Distilled (392 MB)", 10, -10),
               "smol-kd-emb4": ("264 MB", 6, 22), "smol-kd-v0emb4b": ("212 MB", 6, 22),
-              "smol-kd-v0emb4bf16": ("191 MB", 6, -12), "smol-kd-emb4f16": ("238 MB", 6, -12),
+              "smol-kd-v0emb4bf16": ("191 MB", -9, 4), "smol-kd-emb4f16": ("238 MB", 6, -12),
               "smol-kd-v4096b": ("236 MB", 6, 22), "smol-kd-t12kemb4bf16": ("16k words", -8, -12), "smol-s4": ("SmolLM2 original", 10, 4),
               "smol-p4": ("−4 layers", 10, 4), "smol-p8": ("−8 layers", 10, 4), "smol-p12": ("−12 layers", 10, 4)}
     pts = []

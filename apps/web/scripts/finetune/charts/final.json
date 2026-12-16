@@ -72,8 +72,8 @@
   {
    "name": "Word list cut + 4-bit table, half precision",
    "label": "191 MB",
-   "dx": 6,
-   "dy": -12,
+   "dx": -9,
+   "dy": 4,
    "group": "Distilled, word list cut (Phase 4)",
    "size": 191,
    "shown": 95.2,
