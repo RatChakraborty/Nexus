@@ -10,9 +10,15 @@ export default function Contact() {
       <header className={styles.head}>
         <p className="eyebrow">Contact</p>
         <h1>Say hello</h1>
-        <p className="lede">The quickest way to reach me is through one of these public channels.</p>
+        <p className="lede">The quickest way to reach me is by email. I&apos;m also on these public channels.</p>
       </header>
       <ul className={styles.contactList}>
+        {profile.emails.map((e, i) => (
+          <li key={e}>
+            <a href={`mailto:${e}`}>{i === 0 && profile.emails.length > 1 ? "Email (preferred)" : "Email"}</a>
+            <span className="mono">{e}</span>
+          </li>
+        ))}
         {profile.links.map((l) => (
           <li key={l.href}>
             <a href={l.href} rel="me noopener">

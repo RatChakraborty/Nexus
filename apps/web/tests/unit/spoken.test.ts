@@ -75,3 +75,10 @@ describe("questions about Ratul", () => {
     expect(ask("What's his experience?").reply).toMatch(/a co-founder of Perimeter/);
   });
 });
+
+describe("email addresses", () => {
+  it("are read out", () => {
+    expect(speakable("Email ratulc@andrew.cmu.edu (preferred), or imratulc@gmail.com.")).toContain("Rah-tool C at andrew dot C M U dot E D U");
+    expect(speakable("or imratulc@gmail.com.")).toContain("I M Rah-tool C at gmail dot com");
+  });
+});

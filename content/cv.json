@@ -1,17 +1,6 @@
 {
   "intro": "The full CV: every project and paper, in the same format as the one-page résumés.",
   "pdf": "/resume/ratul-chakraborty-cv.pdf",
-  "experience": [
-    {
-      "title": "Perimeter",
-      "period": "August 2026 – Present",
-      "subtitle": "Co-founder",
-      "bullets": [
-        "Co-founding an agentic security start-up supported by Carnegie Mellon's Foundry program (one of the top seven start-ups at CMU).",
-        "Building game-theoretic RL micro-agents that inspect every step an autonomous agent takes and stop unsafe ones before they execute, running locally so no customer data leaves the customer's environment."
-      ]
-    }
-  ],
   "projects": [
     {
       "title": "Halo: Tokenization Speedups and Fine-Tuning for White Circle's Halo Competition",
@@ -31,6 +20,16 @@
         "Built an Atlassian Forge app for Atlassian Codegeist 2026 that asks up to three questions about the open decisions in a Jira ticket and turns the answers and approved team rules into a spec with numbered decisions.",
         "Served the spec to Claude Code over MCP before code edits; when the agent stops, a hook runs a small local model through Ollama that checks each decision against the changes and returns one round of violations to the agent.",
         "Designed a team-rule workflow in which answers that should last become proposed rules, approved by a person in Jira."
+      ]
+    },
+    {
+      "title": "EXODUS: 3D Fighting Game with Markov-Chain Opponents",
+      "period": "December 2026",
+      "projectSlug": "exodus",
+      "bullets": [
+        "Built a 3D fighting game in Python in which the player fights out of a hostile spacecraft over a three-level campaign, to test how far adaptive intelligence can go without machine learning.",
+        "Implemented three opponents with distinct decision-making: a deterministic tactical policy, a context-sensitive Markov chain, and an adaptive Markov chain that develops its attack as the fight goes on.",
+        "Designed combat mechanics shared by player and enemies (light and heavy attacks, blocking, movement), with windup, active and recovery phases and collision detection, balanced on damage, range, speed and recovery."
       ]
     },
     {
@@ -97,16 +96,6 @@
         "Built a Python framework for stochastic simulation (Euler-Maruyama SDEs, GBM, Merton jump diffusion), Monte Carlo integration, and Metropolis/Gibbs MCMC, using antithetic variates, importance sampling.",
         "Derived closed-form and numerical maximum likelihood estimators with AIC/BIC, and ranked models by held-out log-likelihood on chronological train/test splits.",
         "Packaged as a modular, pip-installable library with a pytest suite and example pipelines."
-      ]
-    },
-    {
-      "title": "EXODUS: 3D Fighting Game with Markov-Chain Opponents",
-      "period": "",
-      "projectSlug": "exodus",
-      "bullets": [
-        "Built a 3D fighting game in Python in which the player fights out of a hostile spacecraft over a three-level campaign, to test how far adaptive intelligence can go without machine learning.",
-        "Implemented three opponents with distinct decision-making: a deterministic tactical policy, a context-sensitive Markov chain, and an adaptive Markov chain that develops its attack as the fight goes on.",
-        "Designed combat mechanics shared by player and enemies (light and heavy attacks, blocking, movement), with windup, active and recovery phases and collision detection, balanced on damage, range, speed and recovery."
       ]
     },
     {
@@ -194,6 +183,6 @@
   ],
   "review": {
     "status": "draft",
-    "note": "Project bullets copied verbatim from my project bank (Dec 2026). Perimeter, Halo, Intent and EXODUS entries are written from the approved project pages and need my approval. EXODUS has no date because its semester isn't recorded."
+    "note": "Project bullets copied verbatim from my project bank (Dec 2026). Halo, Intent and EXODUS entries are written from the approved project pages. Perimeter is left off the résumés and CV on purpose; it stays on the website."
   }
 }

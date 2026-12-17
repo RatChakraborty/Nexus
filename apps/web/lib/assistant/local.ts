@@ -304,7 +304,9 @@ export function localRespond(raw: ChatRequest): ChatResponse {
     );
   }
   if (has(q, ["contact", "email", "reach", "get in touch", "linkedin", "hire"])) {
-    return reply(`Here's how to get in touch. Public channels are ${profile.links.map((l) => l.label).join(" and ")}.`, ["contact"], [{ type: "show_contact" }]);
+    const [preferred, ...other] = profile.emails;
+    const email = preferred ? ` The best way is email: ${preferred}${other.length ? ` (preferred), or ${listAnd(other)}` : ""}.` : "";
+    return reply(`Here's how to get in touch.${email} ${profile.shortName} is also on ${listAnd(profile.links.map((l) => l.label))}.`, ["contact"], [{ type: "show_contact" }]);
   }
   const music = musicReply(q);
   if (music) return reply(music, ["radio"], [{ type: "open_radio" }]);

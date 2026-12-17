@@ -21,6 +21,11 @@ export function Footer() {
                 <Link href={n.href}>{n.label}</Link>
               </li>
             ))}
+            {profile.emails[0] ? (
+              <li>
+                <a href={`mailto:${profile.emails[0]}`}>Email</a>
+              </li>
+            ) : null}
             {profile.links.map((l) => (
               <li key={l.href}>
                 <a href={l.href} rel="me noopener">

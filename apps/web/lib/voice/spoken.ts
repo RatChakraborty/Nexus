@@ -93,9 +93,26 @@ export function yearWords(y: number): string {
 // "2,048" and "142.75", but not the comma after "$11,".
 const NUM = String.raw`(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?`;
 
+/** "ratulc@andrew.cmu.edu" said as "Rah-tool C at andrew dot C M U dot E D U". */
+function sayEmail(address: string): string {
+  const letters = (w: string) => w.toUpperCase().split("").join(" ");
+  const [local, domain] = address.split("@");
+  const spoken = local
+    .split(/(ratul)/i)
+    .filter(Boolean)
+    .map((p) => (/^ratul$/i.test(p) ? "Ratul" : p.length <= 3 ? letters(p) : p))
+    .join(" ");
+  const host = domain
+    .split(".")
+    .map((p) => (p === "com" ? "com" : p.length <= 3 ? letters(p) : p))
+    .join(" dot ");
+  return `${spoken} at ${host}`;
+}
+
 /** The reply rewritten to be heard (all of it; see spokenReply for the short version). */
 export function speakable(text: string): string {
   let t = ` ${text} `;
+  t = t.replace(/[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g, sayEmail);
   // Links, paths and markup are for reading, not hearing.
   t = t.replace(/https?:\/\/\S+|www\.\S+/g, "");
   t = t.replace(/\(\s*\/[\w/-]*\s*\)/g, "").replace(/(^|\s)\/[a-z][\w/-]*/g, "$1");

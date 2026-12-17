@@ -43,8 +43,9 @@ describe("content registry", () => {
     expect(() => validateProjects([p])).toThrow();
   });
 
-  it("does not publish the phone number or an email address", () => {
-    const all = JSON.stringify({ profile, experience, allProjects, resumes });
+  it("publishes email only where Ratul chose (profile.emails) and the phone number only in the résumé PDFs", () => {
+    expect(profile.emails[0]).toBe("ratulc@andrew.cmu.edu");
+    const all = JSON.stringify({ profile: { ...profile, emails: [] }, experience, allProjects, resumes });
     expect(all).not.toMatch(/\(408\)|498-3371/);
     expect(all).not.toMatch(/[\w.+-]+@[\w-]+\.[\w.]+/);
   });

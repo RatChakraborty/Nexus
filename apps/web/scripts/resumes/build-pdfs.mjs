@@ -129,7 +129,6 @@ function cvHtml() {
   return doc(`${profile.name} CV`, [
     section("Education", EDUCATION),
     section("Research Experience", RESEARCH),
-    section("Experience", cv.experience.map(entry).join("\n")),
     section("Software Project Experience", cv.projects.map(entry).join("\n")),
     section("Papers", cv.papers.map(entry).join("\n")),
     section("Skills", skills(cv.skills)),

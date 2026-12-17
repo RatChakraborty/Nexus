@@ -91,6 +91,8 @@ export const profileSchema = z
     location: z.string().nullable(),
     /** What Ratul is working on now, shown on the home and About pages. */
     current: z.object({ text: z.string().min(10), href: z.string().regex(/^\/[\w./-]*$/) }).nullable(),
+    /** Published email addresses, the preferred one first. */
+    emails: z.array(z.string().email()).default([]),
     links: z.array(linkSchema),
     resumePdf: z.string().regex(/^\/[\w./-]+\.pdf$/).nullable(),
     review: reviewSchema,

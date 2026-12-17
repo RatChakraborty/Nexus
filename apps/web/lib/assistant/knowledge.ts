@@ -94,7 +94,9 @@ export function buildKnowledge(): string {
   parts.push(
     `[source:weekly]\nThe Weekly page (/weekly) lists weekly projects, hackathon projects and news, newest first:\n${bullet(updates.map((u) => `${u.title} (${formatDate(u.date)}, ${u.kind === "weekly" ? "weekly project" : u.kind}): ${u.summary}`))}`,
   );
-  parts.push(`[source:contact]\nPublic contact channels are listed on /contact: ${profile.links.map((l) => l.label).join(", ")}.`);
+  parts.push(
+    `[source:contact]\nContact details are listed on /contact. Email: ${profile.emails.join(" (preferred), ")}. Public channels: ${profile.links.map((l) => l.label).join(", ")}.`,
+  );
   return parts.join("\n\n");
 }
 
