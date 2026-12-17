@@ -4,6 +4,6 @@ import { siteUrl } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const base = siteUrl();
-  const routes = ["", "/work", "/about", "/resume", "/radio", "/screening-room", "/contact", "/privacy"];
+  const routes = ["", "/work", "/weekly", "/about", "/resume", "/radio", "/screening-room", "/contact", "/privacy"];
   return [...routes.map((r) => ({ url: `${base}${r}` })), ...projects.map((p) => ({ url: `${base}${projectHref(p)}` })), ...resumes.tracks.map((t) => ({ url: `${base}/resume/${t.id}` }))];
 }

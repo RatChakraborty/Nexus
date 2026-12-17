@@ -25,6 +25,7 @@ import p14 from "@content/projects/perimeter.json";
 import p15 from "@content/projects/exodus.json";
 import resumesJson from "@content/resumes.json";
 import perimeterJson from "@content/perimeter/page.json";
+import weeklyJson from "@content/weekly/log.json";
 import {
   experienceSchema,
   filmsSchema,
@@ -40,6 +41,9 @@ import {
   type PerimeterPage,
   type Radio,
   type Resumes,
+  weeklySchema,
+  type Weekly,
+  type WeeklyEntry,
 } from "./schema";
 
 export const RAW_PROJECTS: unknown[] = [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15];
@@ -90,6 +94,40 @@ for (const track of resumes.tracks) {
 }
 export function getResumeTrack(id: string) {
   return resumes.tracks.find((t) => t.id === id);
+}
+
+export const weekly: Weekly = parse("weekly/log.json", weeklySchema, weeklyJson);
+
+/** One item on the Weekly page: an entry from weekly/log.json, or an event from experience.json. */
+export type Update = Pick<WeeklyEntry, "id" | "date" | "kind" | "title" | "summary" | "links" | "projectSlug">;
+
+/** Everything on the Weekly page, newest first. Experience events are included so they never need entering twice. */
+export const updates: Update[] = (() => {
+  const own = weekly.entries.map((e) => ({ ...e }));
+  const ids = new Set(own.map((e) => e.id));
+  const fromEvents: Update[] = experience.events
+    .filter((e) => !ids.has(e.id))
+    .map((e) => ({ id: e.id, date: e.date, kind: e.kind === "hackathon" ? "hackathon" : "news", title: e.title, summary: e.summary, links: [], projectSlug: e.projectSlug }));
+  const key = (d: string) => (d.length === 7 ? `${d}-00` : d);
+  return [...own, ...fromEvents].sort((a, b) => key(b.date).localeCompare(key(a.date)) || a.title.localeCompare(b.title));
+})();
+
+/** "12 Dec 2026" for a full date, "Dec 2026" for a month. */
+export function formatDate(d: string): string {
+  if (d.length === 7) return formatMonth(d);
+  const [y, m, day] = d.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, day)).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
+
+{
+  const seen = new Set<string>();
+  for (const e of weekly.entries) {
+    if (seen.has(e.id)) throw new Error(`Duplicate weekly entry id "${e.id}"`);
+    seen.add(e.id);
+    if (e.projectSlug && !allProjects.some((p) => p.slug === e.projectSlug)) {
+      throw new Error(`weekly entry ${e.id} references unknown project ${e.projectSlug}`);
+    }
+  }
 }
 
 for (const event of experience.events) {

@@ -9,6 +9,7 @@ export function siteUrl(): string {
 /** The header shows these; the rest sit under "More". */
 export const PRIMARY_NAV = [
   { href: "/work", label: "Work" },
+  { href: "/weekly", label: "Weekly" },
   { href: "/about", label: "About" },
   { href: "/resume", label: "Résumé" },
   { href: "/nexus", label: "NEXUS" },

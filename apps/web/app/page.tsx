@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { HeroStage } from "@/components/nexus/HeroStage";
 import { Gallery } from "@/components/work/Gallery";
-import { experience, films, formatMonth, getProject, profile, projectHref, projects, radio } from "@/lib/content/registry";
+import { UpdateItem } from "@/components/weekly/UpdateItem";
+import { experience, films, formatMonth, getProject, profile, projectHref, projects, radio, updates, weekly } from "@/lib/content/registry";
 import type { Project } from "@/lib/content/schema";
 import { GALLERY, VISUALS, kindOf, oneLine } from "@/lib/work/gallery";
 import styles from "./home.module.css";
@@ -43,6 +44,8 @@ export default function Home() {
   const engineering = projects.filter((p) => kindOf(p) !== "Research" && !GALLERY.includes(p.slug) && !p.page);
   const cmu = experience.experience.find((e) => e.id === "cmu-math-research");
   const hackathons = experience.events.filter((e) => e.kind === "hackathon");
+  // Only entries added to the Weekly log; hackathons already appear under Experience.
+  const latest = updates.filter((u) => weekly.entries.some((e) => e.id === u.id)).slice(0, 3);
   const favourites = films.favorites.map((id) => films.diary.find((f) => f.id === id)).filter((f) => f !== undefined);
   const station = radio.stations[0];
 
@@ -153,6 +156,24 @@ export default function Home() {
           </p>
         </div>
       </section>
+
+      {latest.length ? (
+        <section className={`page ${styles.section}`} aria-labelledby="latest-title">
+          <div className={styles.head}>
+            <h2 id="latest-title">
+              The <em>latest</em>
+            </h2>
+            <Link href="/weekly" className={styles.headLink}>
+              All weekly projects <span aria-hidden>→</span>
+            </Link>
+          </div>
+          <ul className={styles.latest}>
+            {latest.map((u) => (
+              <UpdateItem key={u.id} u={u} level={3} />
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className={`page ${styles.section}`} aria-labelledby="experience-title">
         <div className={styles.head}>

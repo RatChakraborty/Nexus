@@ -2,7 +2,7 @@
  * Builds the approved, public knowledge the assistant may use. Everything here
  * comes from the validated content registry; nothing else reaches the model.
  */
-import { experience, films, perimeterPage, profile, projectHref, projects, radio, resumes, STATUS_LABEL, formatMonth } from "@/lib/content/registry";
+import { experience, films, perimeterPage, profile, projectHref, projects, radio, resumes, STATUS_LABEL, formatDate, formatMonth, updates } from "@/lib/content/registry";
 import type { Source } from "./types";
 
 export const SOURCE_INDEX: Record<string, Source> = Object.fromEntries([
@@ -13,6 +13,7 @@ export const SOURCE_INDEX: Record<string, Source> = Object.fromEntries([
   ["radio", { id: "radio", title: "Radio", href: "/radio" }],
   ["films", { id: "films", title: "Screening Room", href: "/screening-room" }],
   ["contact", { id: "contact", title: "Contact", href: "/contact" }],
+  ["weekly", { id: "weekly", title: "Weekly", href: "/weekly" }],
 ]);
 
 export function resolveSources(ids: string[]): Source[] {
@@ -88,6 +89,9 @@ export function buildKnowledge(): string {
   );
   parts.push(
     `[source:films]\n${films.diary.length && !films.isExample ? [films.letterboxdUsername ? `On Letterboxd as ${films.letterboxdUsername}. Ratul rates films rather than writing reviews; the Screening Room also shows the 50 most recent diary entries from Letterboxd.` : null, films.favorites.length ? `Four favourite films, in order: ${films.favorites.map((id, i) => { const f = films.diary.find((d) => d.id === id)!; return `${i + 1}. ${f.title} (${f.year}${f.director ? `, ${f.director}` : ""})`; }).join("; ")}.` : null, ...films.diary.filter((f) => !films.favorites.includes(f.id)).map((f) => `${f.title} (${f.year})${f.rating ? `, ${f.rating}/5` : ""}${f.note ? `: ${f.note}` : ""}`)].filter(Boolean).join("\n") : "The film diary has not been published yet."}`,
+  );
+  parts.push(
+    `[source:weekly]\nThe Weekly page (/weekly) lists weekly projects, hackathon projects and news, newest first:\n${bullet(updates.map((u) => `${u.title} (${formatDate(u.date)}, ${u.kind === "weekly" ? "weekly project" : u.kind}): ${u.summary}`))}`,
   );
   parts.push(`[source:contact]\nPublic contact channels are listed on /contact: ${profile.links.map((l) => l.label).join(", ")}.`);
   return parts.join("\n\n");

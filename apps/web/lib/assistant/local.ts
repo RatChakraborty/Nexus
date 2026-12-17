@@ -3,7 +3,7 @@
  * Used when no language model is configured or the model is unavailable. It never
  * generates facts; every sentence is assembled from approved records.
  */
-import { experience, featuredProjects, films, formatMonth, getProject, projectHref, resumes, profile, projects, radio, STATUS_LABEL } from "@/lib/content/registry";
+import { experience, featuredProjects, films, formatDate, formatMonth, getProject, projectHref, resumes, profile, projects, radio, STATUS_LABEL, updates } from "@/lib/content/registry";
 import type { Project } from "@/lib/content/schema";
 import { CASE_STUDY_SECTIONS, type Action, type ActionEnvelope } from "@/lib/actions/schema";
 import { resolveSources } from "./knowledge";
@@ -221,6 +221,8 @@ function compareText(a: Project, b: Project): string {
   ].filter(Boolean).join(" ");
 }
 
+const WEEKLY_WORDS = ["latest", "newest", "what s new", "whats new", "anything new", "recent project", "recently", "lately", "this week", "weekly", "news", "updates"];
+
 const PICK_WORDS = ["most interesting", "favorite project", "favourite project", "favorite one", "favourite one", "coolest", "most impressive", "proudest", "proud of", "best project", "where should i start", "where to start", "start with", "which one should", "which project should", "recommend", "must see", "standout", "stand out", "if i only"];
 
 /** The first sentence of a summary, so a list never cuts one off mid-phrase. */
@@ -408,6 +410,12 @@ export function localRespond(req: ChatRequest): ChatResponse {
     return reply(`The site doesn't rank the projects, but the first featured one is ${lead.title}: ${firstSentence(lead.summary)}${others}`, [lead.slug], [{ type: "open_project", slug: lead.slug }], true);
   }
 
+  // "What's new?" reads the Weekly page, newest first.
+  if (updates.length && has(q, WEEKLY_WORDS)) {
+    const top = updates.slice(0, 3).map((u) => `${u.title} (${formatDate(u.date)}): ${u.summary}`);
+    return reply(`The newest on the Weekly page: ${top.join(" ")}${updates.length > 3 ? " The rest are on the Weekly page." : ""}`, ["weekly"], [{ type: "navigate", route: "/weekly" }]);
+  }
+
   if (profile.current && has(q, ["right now", "currently", "these days", "at the moment", "working on now", "up to"])) {
     const href = profile.current.href;
     const slug = projects.find((p) => projectHref(p) === href)?.slug;
@@ -426,9 +434,10 @@ export function localRespond(req: ChatRequest): ChatResponse {
     );
   }
   if (has(q, ["hackathon", "competition", "codegeist", "award", "prize"])) {
-    if (!experience.events.length) return reply("No events or competitions have been published on this site yet.", ["experience"]);
-    const list = experience.events.map((e) => `${e.title} (${formatMonth(e.date)}): ${e.summary}`).join(" ");
-    return reply(list, ["experience"], [{ type: "navigate", route: "/about" }], true);
+    const hacks = updates.filter((u) => u.kind === "hackathon");
+    if (!hacks.length) return reply("No hackathons or competitions have been published on this site yet.", ["weekly"]);
+    const list = hacks.map((u) => `${u.title} (${formatDate(u.date)}): ${u.summary}`).join(" ");
+    return reply(list, ["weekly"], [{ type: "navigate", route: "/weekly" }], true);
   }
   if (has(q, ["about him", "about ratul", "about them", "who is", "who's", "background", "education", "study", "studied", "university", "college", "school", "degree", "major", "carnegie", "cmu", "research", "advisor", "experience", "skills", "worked", "work history", "compan", "employ", "job", "internship"])) {
     const edu = experience.education.map((e) => `${e.degree} at ${e.institution} (${e.period.toLowerCase()})`).join("; ");

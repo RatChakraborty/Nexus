@@ -30,6 +30,11 @@
       "label": "LinkedIn",
       "href": "https://www.linkedin.com/in/ratchak",
       "kind": "linkedin"
+    },
+    {
+      "label": "X",
+      "href": "https://x.com/RattBatt",
+      "kind": "x"
     }
   ],
   "resumePdf": null,

@@ -15,7 +15,7 @@ const sitePath = z.string().regex(/^\/[\w./-]+$/, "expected an https URL or a /p
 export const linkSchema = z.object({
   label: z.string().min(1),
   href: z.union([httpsUrl, sitePath]),
-  kind: z.enum(["repository", "demo", "paper", "docs", "deck", "github", "linkedin", "email", "other"]),
+  kind: z.enum(["repository", "demo", "paper", "docs", "deck", "github", "linkedin", "x", "email", "other"]),
 });
 
 export const projectStatus = z.enum(["completed", "experimental", "in-progress", "planned", "archived"]);
@@ -234,3 +234,28 @@ export const perimeterPageSchema = z
   })
   .strict();
 export type PerimeterPage = z.infer<typeof perimeterPageSchema>;
+
+const isoDate = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?$/, "expected YYYY-MM-DD or YYYY-MM");
+
+/** The Weekly page: weekly builds, hackathon projects and news, added over time. */
+export const weeklySchema = z
+  .object({
+    intro: z.string().nullable(),
+    entries: z.array(
+      z
+        .object({
+          id: slug,
+          date: isoDate,
+          kind: z.enum(["weekly", "hackathon", "news"]),
+          title: z.string().min(1).max(120),
+          summary: z.string().min(1).max(600),
+          links: z.array(linkSchema).default([]),
+          projectSlug: slug.optional(),
+        })
+        .strict(),
+    ),
+    review: reviewSchema,
+  })
+  .strict();
+export type Weekly = z.infer<typeof weeklySchema>;
+export type WeeklyEntry = Weekly["entries"][number];
