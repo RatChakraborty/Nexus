@@ -19,6 +19,7 @@ describe("weekly page", () => {
     for (let i = 1; i < updates.length; i++) expect(key(updates[i - 1].date) >= key(updates[i].date)).toBe(true);
   });
   it("lets NEXUS answer what's new and about hackathons from it", () => {
+    expect(ask("What is new?").reply).toMatch(/^The newest on the Weekly page: /);
     const news = ask("What's new?");
     expect(news.reply).toMatch(/^The newest on the Weekly page: /);
     expect(news.actions.map((a) => a.action)).toEqual([{ type: "navigate", route: "/weekly" }]);

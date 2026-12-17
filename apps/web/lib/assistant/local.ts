@@ -221,7 +221,7 @@ function compareText(a: Project, b: Project): string {
   ].filter(Boolean).join(" ");
 }
 
-const WEEKLY_WORDS = ["latest", "newest", "what s new", "whats new", "anything new", "recent project", "recently", "lately", "this week", "weekly", "news", "updates"];
+const WEEKLY_WORDS = ["latest", "newest", "what s new", "whats new", "what is new", "what has been new", "anything new", "new project", "new this", "recent project", "recently", "lately", "this week", "weekly", "news", "updates"];
 
 const PICK_WORDS = ["most interesting", "favorite project", "favourite project", "favorite one", "favourite one", "coolest", "most impressive", "proudest", "proud of", "best project", "where should i start", "where to start", "start with", "which one should", "which project should", "recommend", "must see", "standout", "stand out", "if i only"];
 
