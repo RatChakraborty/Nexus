@@ -1,7 +1,7 @@
 {
   "slug": "halo",
   "title": "Halo",
-  "summary": "Entries to White Circle's Halo Competition across twelve tracks: Halo's tokenize stage made 81–143x faster with identical tokens, and small open models fine-tuned with Halo to write better SQL and solve more maths problems.",
+  "summary": "Group entries to White Circle's Halo Competition across twelve tracks: Halo's tokenize stage made 81–143x faster with identical tokens, and small open models fine-tuned with Halo to write better SQL and solve more maths problems.",
   "status": "completed",
   "statusNote": "Halo Competition entries · Dec 2026",
   "featured": false,
@@ -30,7 +30,7 @@
     "Every result is checked: token ids must match the base commit exactly, and fine-tuned models are tested on databases or problems they never saw, averaged over three training seeds."
   ],
   "architecture": null,
-  "contribution": "Team project with Raunak Mondal, the team lead. The code is on Raunak's fork of Halo.",
+  "contribution": "Group work for White Circle's Halo Competition, with Raunak Mondal as team lead. The group made Halo's tokenize stage faster on seven model families and fine-tuned five open models with Halo, submitting each as its own entry.",
   "decisions": [
     {
       "title": "Repeat the training, not the eval",
@@ -89,6 +89,6 @@
   ],
   "review": {
     "status": "draft",
-    "note": "Owner asked (Dec 2026) for this work to be listed; numbers read from the team's committed writeups. Contribution wording awaits the owner's confirmation."
+    "note": "Owner confirmed (Dec 2026) this was group work for the Halo Competition; numbers read from the team's committed writeups."
   }
 }
