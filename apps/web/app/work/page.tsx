@@ -20,7 +20,6 @@ export default function WorkIndex() {
         <h1>
           Selected <em>work</em>
         </h1>
-        <p>Research, AI systems and software. Each case study keeps its methods, results and limitations.</p>
       </header>
       <WorkBrowser featured={featured} archive={archive} />
     </div>

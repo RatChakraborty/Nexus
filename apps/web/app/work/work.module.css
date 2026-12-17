@@ -1,13 +1,5 @@
 .head {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem clamp(2rem, 5vw, 4rem);
-  align-items: end;
   padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(2.5rem, 5vw, 3.5rem);
 }
 .head h1 { font-size: clamp(3.4rem, 1.6rem + 6.4vw, 7.5rem); line-height: 0.92; letter-spacing: -0.035em; margin: 0; }
 .head h1 em { color: var(--rust); }
-.head p { margin: 0; color: var(--ink-soft); font-size: clamp(1.05rem, 1rem + 0.3vw, 1.2rem); max-width: 32em; }
-@media (max-width: 860px) {
-  .head { grid-template-columns: 1fr; }
-}

@@ -11,7 +11,7 @@ export default function About() {
       <header className={styles.head}>
         <p className="eyebrow">About</p>
         <h1>{profile.name}</h1>
-        <p className="lede">{profile.summary}</p>
+        <p className={`lede ${styles.wide}`}>{profile.summary}</p>
         {profile.current ? (
           <p>
             <Link href={profile.current.href}>{profile.current.text}</Link>
