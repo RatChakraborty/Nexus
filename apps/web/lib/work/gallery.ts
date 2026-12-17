@@ -26,13 +26,13 @@ export const VISUALS: Record<string, Visual> = {
   nautilus: { src: "/work/nautilus.png", width: 1200, height: 630, alt: "Nautilus evidence workspace comparing candidate controller traces", mat: "deep" },
   nexus: { src: "/work/nexus.png", width: 780, height: 1186, alt: "The NEXUS conversation panel answering a question about the site", mat: "blue" },
   pact: { src: "/work/pact.png", width: 1440, height: 900, alt: "Pact guided demo at the approval stage", mat: "dark" },
+  marketbugs: { src: "/work/marketbugs.png", width: 1374, height: 978, alt: "The MarketBugs mascot, a round black bug with yellow antennae", mat: "paper" },
   perimeter: { src: "/work/perimeter.png", width: 2200, height: 1238, alt: "Cover of the Perimeter pitch deck", mat: "paper" },
 };
 
 /** What would make a good image, shown until the owner supplies one. */
 export const VISUAL_WANTED: Record<string, string> = {
   minerva: "Architecture diagram or app screenshot",
-  marketbugs: "Results figure from the paper",
 };
 
 export type Kind = "Research" | "AI & ML" | "Software";
