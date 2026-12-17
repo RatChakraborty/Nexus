@@ -60,6 +60,8 @@ test("on-device model and natural voice are opt-in and download nothing until tu
   });
   await page.goto("/");
   const panel = await openPanel(page);
+  // The model and voice switches live behind the settings gear.
+  await panel.getByRole("button", { name: "NEXUS settings" }).click();
   await expect(panel.getByRole("button", { name: "Turn on the on-device model" })).toBeVisible();
   await expect(panel).toContainText("runs on your device");
   await expect(panel.getByRole("button", { name: "Turn on the natural voice" })).toBeVisible();

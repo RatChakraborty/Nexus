@@ -7,7 +7,6 @@ import { endSession, interrupt, sendMessage, setSpeakReplies, startVoice, stopVo
 import { useNexus } from "@/lib/store";
 import { DeviceModelControl } from "./DeviceModelControl";
 import { NaturalVoiceControl } from "./NaturalVoiceControl";
-import { RobotFace } from "./RobotFace";
 import styles from "./Companion.module.css";
 
 const STATUS_TEXT: Record<string, string> = {
@@ -35,6 +34,7 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
   const speakReplies = useNexus((s) => s.speakReplies);
   const draft = useNexus((s) => s.draft);
   const [text, setText] = useState("");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -60,154 +60,168 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
 
   return (
     <section id="nexus-panel" className={styles.panel} data-hero={heroMode} aria-label="Conversation with NEXUS">
-      <header className={styles.panelHead}>
-        <div className={styles.headLeft}>
-          <div className={styles.miniFace} aria-hidden>
-            <RobotFace state={avatar} level={level} decorative />
-          </div>
-          <div>
-          <p className={styles.panelTitle}>NEXUS</p>
+      {/* The robot speaks: the conversation is a speech bubble pointing at it. */}
+      <div className={styles.bubble}>
+        <header className={styles.bubbleHead}>
           <p className={styles.panelStatus} role="status" aria-live="polite">
-            {voice === "requesting" ? "Waiting for microphone permission…" : STATUS_TEXT[avatar]}
-            {lastMode === "local" ? " · answering from the site index" : lastMode === "device" ? " · answered on this device" : ""}
+            <span className={styles.panelTitle}>NEXUS</span>{" "}
+            {voice === "requesting" ? "is waiting for microphone permission…" : STATUS_TEXT[avatar].toLowerCase()}
+            {lastMode === "device" ? " · answered on this device" : ""}
           </p>
-          </div>
-        </div>
-        <div className={styles.panelTools}>
-          <button type="button" className={styles.iconBtn} onClick={() => setSpeakReplies(!speakReplies)} aria-pressed={speakReplies} title={speakReplies ? "Mute spoken replies" : "Speak replies aloud"}>
-            {speakReplies ? <IconSpeaker /> : <IconMuted />}
-            <span className="visually-hidden">Spoken replies</span>
-          </button>
-          <button type="button" className={styles.iconBtn} onClick={() => useNexus.setState({ panelOpen: false })} title="Minimise conversation">
-            <IconMinimise />
-            <span className="visually-hidden">Minimise conversation</span>
-          </button>
-          <button
-            type="button"
-            className={styles.iconBtn}
-            onClick={() => {
-              interrupt();
-              useNexus.setState({ panelOpen: false, presentation: "collapsed" });
-            }}
-            title="Hide NEXUS"
-          >
-            <IconClose />
-            <span className="visually-hidden">Hide NEXUS</span>
-          </button>
-        </div>
-      </header>
-
-      <ol ref={listRef} className={styles.transcript} aria-live="polite" aria-relevant="additions">
-        {transcript.map((t) => (
-          <li key={t.id} className={styles[`msg_${t.role}`]}>
-            <span className="visually-hidden">{t.role === "user" ? "You said:" : t.role === "assistant" ? "NEXUS said:" : "Notice:"}</span>
-            <p>{t.text}</p>
-            {t.sources?.length ? (
-              <p className={styles.sources}>
-                Sources:{" "}
-                {t.sources.map((s, i) => (
-                  <span key={s.id}>
-                    {i > 0 ? " · " : ""}
-                    <Link href={s.href}>{s.title}</Link>
-                  </span>
-                ))}
-              </p>
-            ) : null}
-            {t.results?.length ? (
-              <ul className={styles.results}>
-                {t.results.map((r) => (
-                  <li key={r.id} data-ok={r.ok}>
-                    {r.ok ? "→" : "×"} {r.detail}
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            {t.runOffer ? (
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => {
-                  useNexus.setState({ runRequest: Date.now() });
-                  useNexus.getState().update(t.id, { runOffer: false });
-                }}
-              >
-                Run simulation
+          <div className={styles.panelTools}>
+            {avatar === "speaking" || pending ? (
+              <button type="button" className={styles.stop} onClick={interrupt} title="Stop (Esc)">
+                Stop
               </button>
             ) : null}
-          </li>
-        ))}
-        {draft !== null ? (
-          // Streaming text stays out of the live region; the finished answer is announced once.
-          <li className={styles.msg_assistant} aria-hidden="true" data-draft>
-            <p>{draft}</p>
-          </li>
-        ) : pending ? (
-          <li className={styles.msg_pending} aria-label="NEXUS is thinking">
-            <span />
-            <span />
-            <span />
-          </li>
-        ) : null}
-        {interim ? <li className={styles.msg_interim}>{interim}…</li> : null}
-      </ol>
-
-      {transcript.length <= 1 ? (
-        <div className={styles.suggestions}>
-          {SUGGESTIONS.map((s) => (
-            <button key={s} type="button" onClick={() => void sendMessage(s, { router, pathname })}>
-              {s}
+            <button type="button" className={styles.iconBtn} onClick={() => setSpeakReplies(!speakReplies)} aria-pressed={speakReplies} title={speakReplies ? "Mute spoken replies" : "Speak replies aloud"}>
+              {speakReplies ? <IconSpeaker /> : <IconMuted />}
+              <span className="visually-hidden">Spoken replies</span>
             </button>
-          ))}
-        </div>
-      ) : null}
+            <button type="button" className={styles.iconBtn} onClick={() => useNexus.setState({ panelOpen: false })} title="Minimise conversation">
+              <IconMinimise />
+              <span className="visually-hidden">Minimise conversation</span>
+            </button>
+            <button
+              type="button"
+              className={styles.iconBtn}
+              onClick={() => {
+                interrupt();
+                useNexus.setState({ panelOpen: false, presentation: "collapsed" });
+              }}
+              title="Hide NEXUS"
+            >
+              <IconClose />
+              <span className="visually-hidden">Hide NEXUS</span>
+            </button>
+          </div>
+        </header>
 
-      <form className={styles.composer} onSubmit={submit}>
-        <label htmlFor="nexus-input" className="visually-hidden">
-          Ask NEXUS
-        </label>
-        <input
-          ref={inputRef}
-          id="nexus-input"
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-          maxLength={600}
-          autoComplete="off"
-          placeholder={voiceOn ? "Speak, or type here" : "Ask about the work…"}
-        />
-        <button type="submit" className={styles.send} disabled={!text.trim()}>
-          Send
-        </button>
+        <ol ref={listRef} className={styles.transcript} aria-live="polite" aria-relevant="additions">
+          {transcript.map((t) => (
+            <li key={t.id} className={styles[`msg_${t.role}`]}>
+              <span className="visually-hidden">{t.role === "user" ? "You said:" : t.role === "assistant" ? "NEXUS said:" : "Notice:"}</span>
+              <p>{t.role === "user" ? `\u201c${t.text}\u201d` : t.text}</p>
+              {t.sources?.length || t.results?.length ? (
+                <p className={styles.sources}>
+                  {t.sources?.length ? (
+                    <>
+                      From{" "}
+                      {t.sources.map((s, i) => (
+                        <span key={s.id}>
+                          {i > 0 ? (i === t.sources!.length - 1 ? " and " : ", ") : ""}
+                          <Link href={s.href}>{s.title}</Link>
+                        </span>
+                      ))}
+                    </>
+                  ) : null}
+                  {t.results?.map((r) => (
+                    <span key={r.id} className={styles.result} data-ok={r.ok}>
+                      {" · "}
+                      {r.ok ? "" : "couldn\u2019t: "}
+                      {r.detail}
+                    </span>
+                  ))}
+                </p>
+              ) : null}
+              {t.runOffer ? (
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => {
+                    useNexus.setState({ runRequest: Date.now() });
+                    useNexus.getState().update(t.id, { runOffer: false });
+                  }}
+                >
+                  Run simulation
+                </button>
+              ) : null}
+            </li>
+          ))}
+          {draft !== null ? (
+            // Streaming text stays out of the live region; the finished answer is announced once.
+            <li className={styles.msg_assistant} aria-hidden="true" data-draft>
+              <p>{draft}</p>
+            </li>
+          ) : pending ? (
+            <li className={styles.msg_pending} aria-label="NEXUS is thinking">
+              <span />
+              <span />
+              <span />
+            </li>
+          ) : null}
+          {interim ? <li className={styles.msg_interim}>{interim}…</li> : null}
+        </ol>
+
+        {transcript.length <= 1 ? (
+          <div className={styles.suggestions}>
+            {SUGGESTIONS.map((s) => (
+              <button key={s} type="button" onClick={() => void sendMessage(s, { router, pathname })}>
+                {s}
+              </button>
+            ))}
+          </div>
+        ) : null}
+
+        {settingsOpen ? (
+          <div id="nexus-settings" className={styles.settings}>
+            <DeviceModelControl />
+            <NaturalVoiceControl />
+            <p className={styles.settingsFoot}>
+              <Link href="/privacy">Privacy</Link> ·{" "}
+              <button type="button" className={styles.linkBtn} onClick={endSession}>
+                End session
+              </button>
+            </p>
+          </div>
+        ) : null}
+      </div>
+
+      <div className={styles.askRow}>
         <button
           type="button"
-          className={styles.mic}
-          data-active={voiceOn}
-          aria-pressed={voiceOn}
-          onClick={() => (voiceOn ? stopVoice() : void startVoice())}
-          title={voiceOn ? "Turn off microphone" : "Talk with your voice"}
+          className={styles.gear}
+          aria-expanded={settingsOpen}
+          aria-controls="nexus-settings"
+          onClick={() => setSettingsOpen(!settingsOpen)}
+          title="NEXUS settings"
         >
-          <IconMic />
-          <span className="visually-hidden">{voiceOn ? "Turn off microphone" : "Talk with your voice"}</span>
+          <IconGear />
+          <span className="visually-hidden">NEXUS settings</span>
         </button>
-      </form>
-
-      <DeviceModelControl />
-      <NaturalVoiceControl />
-
-      <footer className={styles.panelFoot}>
-        {avatar === "speaking" || pending ? (
-          <button type="button" className="btn-quiet btn" onClick={interrupt}>
-            Stop <kbd>Esc</kbd>
-          </button>
-        ) : (
-          <span />
-        )}
-        <span>
-          <Link href="/privacy">Privacy</Link> ·{" "}
-          <button type="button" className={styles.linkBtn} onClick={endSession}>
-            End session
-          </button>
-        </span>
-      </footer>
+        <form className={styles.composer} onSubmit={submit}>
+          <label htmlFor="nexus-input" className="visually-hidden">
+            Ask NEXUS
+          </label>
+          <input
+            ref={inputRef}
+            id="nexus-input"
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            maxLength={600}
+            autoComplete="off"
+            placeholder={voiceOn ? "Speak, or type here" : "Ask me something\u2026"}
+          />
+          {text.trim() ? (
+            <button type="submit" className={styles.send}>
+              <IconSend />
+              <span className="visually-hidden">Send</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={styles.mic}
+              data-active={voiceOn}
+              aria-pressed={voiceOn}
+              onClick={() => (voiceOn ? stopVoice() : void startVoice())}
+              title={voiceOn ? "Turn off microphone" : "Talk with your voice"}
+            >
+              <IconMic />
+              <span className="visually-hidden">{voiceOn ? "Turn off microphone" : "Talk with your voice"}</span>
+            </button>
+          )}
+        </form>
+      </div>
     </section>
   );
 }
@@ -234,6 +248,21 @@ function IconMuted() {
     <svg {...svg}>
       <path d="M4 9h4l5-4v14l-5-4H4z" />
       <path d="M17 9l5 6M22 9l-5 6" />
+    </svg>
+  );
+}
+function IconSend() {
+  return (
+    <svg {...svg} strokeWidth={2.2}>
+      <path d="M12 19V5M5 12l7-7 7 7" />
+    </svg>
+  );
+}
+function IconGear() {
+  return (
+    <svg {...svg}>
+      <circle cx="12" cy="12" r="3" />
+      <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
     </svg>
   );
 }
