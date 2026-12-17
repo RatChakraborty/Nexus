@@ -39,7 +39,7 @@
       "Repository-cluster bootstrap"
     ]
   },
-  "contribution": "Team project. Ratul came up with the idea and did the implementation. The repository is hosted on a teammate's account.",
+  "contribution": "Team project. I came up with the idea and did the implementation. The repository is hosted on a teammate's account.",
   "decisions": [
     {
       "title": "Preregister, then freeze",

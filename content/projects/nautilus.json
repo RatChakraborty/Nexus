@@ -39,7 +39,7 @@
       "Report (hash-linked evidence export)"
     ]
   },
-  "contribution": "Team project. Ratul came up with the idea and did the implementation.",
+  "contribution": "Team project. I came up with the idea and did the implementation.",
   "decisions": [
     {
       "title": "The host decides, not the model",
@@ -68,7 +68,7 @@
       "label": "Muse investigator vs deterministic baseline",
       "value": "7/9, with fewer model fits",
       "context": "Diagnosis accuracy on 12 frozen cases, matched against a resource-matched deterministic baseline (which also scored 7/9).",
-      "source": "Owner's résumé (Dec 2026)"
+      "source": "My résumé (Dec 2026)"
     },
     {
       "label": "Case C · aggressive lookahead rejected",

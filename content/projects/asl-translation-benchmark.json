@@ -35,7 +35,7 @@
       "Control sequence"
     ]
   },
-  "contribution": "Ratul's project: idea and implementation.",
+  "contribution": "My project: idea and implementation.",
   "decisions": [],
   "challenges": [],
   "results": [
@@ -43,11 +43,11 @@
       "label": "Best architecture",
       "value": "SNN-CNN hybrid",
       "context": "Highest validation accuracy of the five architectures across four cross-validation runs each.",
-      "source": "Owner's résumé (Dec 2026)"
+      "source": "My résumé (Dec 2026)"
     }
   ],
   "limitations": [
-    "Private project: there is no public repository, so the results on this page are as reported by Ratul and can't be checked from this site.",
+    "Private project: there is no public repository, so the results on this page are my own reports and can't be checked from this site.",
     "Covers isolated signs, not continuous signing."
   ],
   "testEvidence": null,
@@ -55,7 +55,7 @@
   "demo": null,
   "collaborators": [],
   "sources": [
-    "Owner's résumé (Dec 2026)"
+    "My résumé (Dec 2026)"
   ],
   "review": {
     "status": "draft",

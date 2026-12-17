@@ -3,6 +3,7 @@
  * comes from the validated content registry; nothing else reaches the model.
  */
 import { experience, films, perimeterPage, profile, projectHref, projects, radio, resumes, STATUS_LABEL, formatDate, formatMonth, updates } from "@/lib/content/registry";
+import { aboutOwner } from "./third-person";
 import type { Source } from "./types";
 
 export const SOURCE_INDEX: Record<string, Source> = Object.fromEntries([
@@ -37,7 +38,7 @@ function bullet(items: string[]) {
 export function buildKnowledge(): string {
   const parts: string[] = [];
   parts.push(
-    `[source:profile]\nName: ${profile.name}\nRole: ${profile.role}\nSummary: ${profile.summary}\n${profile.current ? `Currently: ${profile.current.text}\n` : ""}Interests: ${profile.interests.join(", ")}\nPublic links: ${profile.links.map((l) => `${l.label} ${l.href}`).join("; ")}`,
+    `[source:profile]\nName: ${profile.name}\nRole: ${profile.role}\nSummary: ${aboutOwner(profile.summary)}\n${profile.current ? `Currently: ${profile.current.text}\n` : ""}Interests: ${profile.interests.join(", ")}\nPublic links: ${profile.links.map((l) => `${l.label} ${l.href}`).join("; ")}`,
   );
   const exp = experience;
   parts.push(
@@ -54,17 +55,17 @@ export function buildKnowledge(): string {
     const lines = [
       `[source:${p.slug}] ${p.title}`,
       `Status: ${STATUS_LABEL[p.status]}${p.statusNote ? ` (${p.statusNote})` : ""}. Last updated ${formatMonth(p.updated)}. Featured: ${p.featured ? "yes" : "no"}.`,
-      `Summary: ${p.summary}`,
+      `Summary: ${aboutOwner(p.summary)}`,
       `Technologies: ${p.technologies.join(", ")}`,
       `Problem: ${p.problem}`,
       `Approach:\n${bullet(p.approach)}`,
     ];
     if (p.architecture) lines.push(`Architecture: ${p.architecture.text} Flow: ${p.architecture.flow.join(" → ")}`);
-    lines.push(`Personal contribution: ${p.contribution ?? "not stated in the approved material"}`);
+    lines.push(`Personal contribution: ${p.contribution ? aboutOwner(p.contribution) : "not stated in the approved material"}`);
     if (p.collaborators.length) lines.push(`Collaborators: ${p.collaborators.join(", ")}`);
     if (p.decisions.length) lines.push(`Engineering decisions:\n${bullet(p.decisions.map((d) => `${d.title}: ${d.body}`))}`);
     if (p.results.length) lines.push(`Results (with context):\n${bullet(p.results.map((r) => `${r.label}: ${r.value}. ${r.context}`))}`);
-    if (p.limitations.length) lines.push(`Limitations:\n${bullet(p.limitations)}`);
+    if (p.limitations.length) lines.push(`Limitations:\n${bullet(p.limitations.map(aboutOwner))}`);
     lines.push(`Tests: ${p.testEvidence ?? "no test evidence published"}`);
     if (p.demo) lines.push(`Interactive demo on its page: ${p.demo.label} (${p.demo.provenance} computation).`);
     if (p.slug === "perimeter") {

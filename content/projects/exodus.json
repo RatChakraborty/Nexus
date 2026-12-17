@@ -37,7 +37,7 @@
       "Hits, damage and HUD"
     ]
   },
-  "contribution": "Ratul's project: idea and implementation.",
+  "contribution": "My project: idea and implementation.",
   "decisions": [
     {
       "title": "Same rules for everyone",
@@ -63,7 +63,7 @@
   "demo": null,
   "collaborators": [],
   "sources": [
-    "Owner's project description (Dec 2026)"
+    "My project description (Dec 2026)"
   ],
   "review": {
     "status": "draft",

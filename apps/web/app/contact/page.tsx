@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { profile } from "@/lib/content/registry";
 import styles from "../page.module.css";
 
-export const metadata: Metadata = { title: "Contact", description: `How to reach ${profile.name}.`, alternates: { canonical: "/contact" } };
+export const metadata: Metadata = { title: "Contact", description: "How to reach me.", alternates: { canonical: "/contact" } };
 
 export default function Contact() {
   return (
@@ -10,7 +10,7 @@ export default function Contact() {
       <header className={styles.head}>
         <p className="eyebrow">Contact</p>
         <h1>Say hello</h1>
-        <p className="lede">The quickest way to reach {profile.shortName} is through one of these public channels.</p>
+        <p className="lede">The quickest way to reach me is through one of these public channels.</p>
       </header>
       <ul className={styles.contactList}>
         {profile.links.map((l) => (

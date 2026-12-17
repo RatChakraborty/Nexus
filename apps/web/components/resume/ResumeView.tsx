@@ -1,4 +1,5 @@
 import Link from "next/link";
+import cv from "@content/cv.json";
 import { experience, getProject, profile, projectHref, resumes } from "@/lib/content/registry";
 import type { ResumeTrack } from "@/lib/content/schema";
 import styles from "@/app/page.module.css";
@@ -20,6 +21,13 @@ export function ResumeView({ track }: { track: ResumeTrack }) {
           )}
         </nav>
       ) : null}
+      {/* The longer CV with every project and paper, kept apart from the one-page versions. */}
+      <nav aria-label="Download the full CV" className={`${own.downloads} ${own.cv} ${styles.noPrint}`}>
+        <span className={own.downloadsLabel}>Full CV, every project and paper (PDF)</span>
+        <a href={cv.pdf} download className={own.download}>
+          Full CV <span aria-hidden>↓</span>
+        </a>
+      </nav>
       <header className={styles.head}>
         <p className="eyebrow">Résumé</p>
         <h1>{profile.name}</h1>

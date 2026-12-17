@@ -11,3 +11,6 @@ __pycache__
 apps/web/public/ort/
 apps/web/public/piper/
 apps/web/public/arcade/vendor/
+
+# Résumé email and phone: kept out of the public repo until Ratul approves publishing them.
+content/resume-contact.json

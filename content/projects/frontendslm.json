@@ -39,7 +39,7 @@
       "Bounded repair"
     ]
   },
-  "contribution": "Ratul's project: idea and implementation.",
+  "contribution": "My project: idea and implementation.",
   "decisions": [
     {
       "title": "Generate less, fix more of the harness",
@@ -64,7 +64,7 @@
       "label": "Paired comparison: critique validity",
       "value": "0/11 → 20/20",
       "context": "Structurally valid Design Critic outputs before and after constrained output generation and deterministic evaluation contracts, in the paired development comparison.",
-      "source": "Owner's résumé (Dec 2026)"
+      "source": "My résumé (Dec 2026)"
     },
     {
       "label": "Prospective evaluation",

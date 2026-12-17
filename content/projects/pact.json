@@ -40,7 +40,7 @@
       "Audit"
     ]
   },
-  "contribution": "Team project. Ratul came up with the idea and did the implementation.",
+  "contribution": "Team project. I came up with the idea and did the implementation.",
   "decisions": [
     {
       "title": "Consent is bound to a version",

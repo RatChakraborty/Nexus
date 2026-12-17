@@ -7,6 +7,7 @@ import { experience, featuredProjects, films, formatDate, formatMonth, getProjec
 import type { Project } from "@/lib/content/schema";
 import { CASE_STUDY_SECTIONS, type Action, type ActionEnvelope } from "@/lib/actions/schema";
 import { resolveSources } from "./knowledge";
+import { aboutOwner } from "./third-person";
 import { correctTypos } from "./typos";
 import type { ChatRequest, ChatResponse } from "./types";
 
@@ -221,7 +222,7 @@ const archText = (p: Project) =>
 const resultsText = (p: Project) =>
   p.results.length ? `${p.title} results: ${p.results.map((r) => `${r.label}, ${r.value}`).join("; ")}. Each one has its measurement context on the page.` : `${p.title} has no quantitative results published.`;
 const limitsText = (p: Project) =>
-  p.limitations.length ? `Limitations of ${p.title}: ${p.limitations.slice(0, 3).join(" ")}` : `No limitations are recorded for ${p.title}.`;
+  p.limitations.length ? `Limitations of ${p.title}: ${aboutOwner(p.limitations.slice(0, 3).join(" "))}` : `No limitations are recorded for ${p.title}.`;
 // Notes and labels keep their capitals: they hold names ("Halo Competition entries · Dec 2026").
 const statusText = (p: Project) => `${STATUS_LABEL[p.status]}${p.statusNote ? ` (${p.statusNote})` : ""}`;
 
@@ -229,8 +230,8 @@ function compareText(a: Project, b: Project): string {
   const shared = a.categories.filter((c) => b.categories.includes(c));
   return [
     `${a.title} and ${b.title}, side by side.`,
-    `${a.title}: ${a.summary} Status: ${statusText(a)}.`,
-    `${b.title}: ${b.summary} Status: ${statusText(b)}.`,
+    `${a.title}: ${aboutOwner(a.summary)} Status: ${statusText(a)}.`,
+    `${b.title}: ${aboutOwner(b.summary)} Status: ${statusText(b)}.`,
     shared.length ? `Both are filed under ${listAnd(shared.map((c) => c.toLowerCase()))}.` : "",
   ].filter(Boolean).join(" ");
 }
@@ -245,7 +246,7 @@ const firstSentence = (t: string) => (t.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? t).tr
 function describe(p: Project): string {
   const status = statusText(p);
   const headline = p.results[0] ? ` One documented result: ${p.results[0].label}, ${p.results[0].value}.` : "";
-  return `${p.title}: ${p.summary} Status: ${status}.${headline}`;
+  return `${p.title}: ${aboutOwner(p.summary)} Status: ${status}.${headline}`;
 }
 
 export function localRespond(raw: ChatRequest): ChatResponse {
@@ -331,7 +332,7 @@ export function localRespond(raw: ChatRequest): ChatResponse {
       const p = subject;
       const said = req.messages.filter((m) => m.role === "assistant").map((m) => m.text).join("\n");
       const stages: [boolean, () => ChatResponse][] = [
-        [!said.includes(`${p.title}: ${p.summary}`), () => reply(describe(p), [p.slug], [open(p)], true)],
+        [!said.includes(`${p.title}: ${aboutOwner(p.summary)}`), () => reply(describe(p), [p.slug], [open(p)], true)],
         [p.approach.length > 0 && !said.includes(`How ${p.title} was done:`), () => reply(`How ${p.title} was done: ${p.approach.slice(0, 3).join(" ")}`, [p.slug], [open(p), hl("approach")], true)],
         [p.architecture !== null && !said.includes(`${p.title}, in short:`), () => reply(archText(p), [p.slug], [open(p), hl("architecture")], true)],
         [p.decisions.length > 0 && !said.includes(`Design decisions in ${p.title}:`), () => reply(`Design decisions in ${p.title}: ${p.decisions.slice(0, 2).map((d) => `${d.title}. ${d.body}`).join(" ")}`, [p.slug], [open(p), hl("decisions")], true)],
@@ -403,7 +404,7 @@ export function localRespond(raw: ChatRequest): ChatResponse {
     return reply(`The question behind ${subject.title}: ${subject.problem}`, [subject.slug], [open(subject), hl("problem")], true);
   }
   if (subject && has(iq, INTENT_WORDS.contribution)) {
-    const who = [subject.contribution, subject.collaborators.length ? `Collaborators: ${listAnd(subject.collaborators)}.` : ""].filter(Boolean).join(" ");
+    const who = [subject.contribution ? aboutOwner(subject.contribution) : "", subject.collaborators.length ? `Collaborators: ${listAnd(subject.collaborators)}.` : ""].filter(Boolean).join(" ");
     return reply(who || `The approved material doesn't say who worked on ${subject.title}, so I won't guess.`, [subject.slug], [open(subject)]);
   }
   if (subject && (has(iq, INTENT_WORDS.links) || /\b(repos?|url)\b/.test(iq))) {
@@ -424,12 +425,12 @@ export function localRespond(raw: ChatRequest): ChatResponse {
   if (featuredProjects.length && has(q, PICK_WORDS)) {
     const [lead, ...rest] = featuredProjects;
     const others = rest.length ? ` The other featured ${rest.length === 1 ? "project is" : "projects are"} ${listTitles(rest)}.` : "";
-    return reply(`The site doesn't rank the projects, but the first featured one is ${lead.title}: ${firstSentence(lead.summary)}${others}`, [lead.slug], [{ type: "open_project", slug: lead.slug }], true);
+    return reply(`The site doesn't rank the projects, but the first featured one is ${lead.title}: ${aboutOwner(firstSentence(lead.summary))}${others}`, [lead.slug], [{ type: "open_project", slug: lead.slug }], true);
   }
 
   // "What's new?" reads the Weekly page, newest first.
   if (updates.length && has(q, WEEKLY_WORDS)) {
-    const top = updates.slice(0, 3).map((u) => `${u.title} (${formatDate(u.date)}): ${u.summary}`);
+    const top = updates.slice(0, 3).map((u) => `${u.title} (${formatDate(u.date)}): ${aboutOwner(u.summary)}`);
     return reply(`The newest on the Weekly page: ${top.join(" ")}${updates.length > 3 ? " The rest are on the Weekly page." : ""}`, ["weekly"], [{ type: "navigate", route: "/weekly" }]);
   }
 
@@ -453,7 +454,7 @@ export function localRespond(raw: ChatRequest): ChatResponse {
   if (has(q, ["hackathon", "competition", "codegeist", "award", "prize"])) {
     const hacks = updates.filter((u) => u.kind === "hackathon");
     if (!hacks.length) return reply("No hackathons or competitions have been published on this site yet.", ["weekly"]);
-    const list = hacks.map((u) => `${u.title} (${formatDate(u.date)}): ${u.summary}`).join(" ");
+    const list = hacks.map((u) => `${u.title} (${formatDate(u.date)}): ${aboutOwner(u.summary)}`).join(" ");
     return reply(list, ["weekly"], [{ type: "navigate", route: "/weekly" }], true);
   }
   // Whole words only: "role" is inside "controller", and a "case study" isn't about Ratul's studies.
@@ -502,7 +503,7 @@ export function localRespond(raw: ChatRequest): ChatResponse {
   }
   if (has(q, ["project", "work", "portfolio", "built", "show me", "best", "featured", "machine learning", " ml", " ai", "research"])) {
     return reply(
-      `Here are the featured projects. ${featuredProjects.map((p) => `${p.title}: ${p.hook ?? firstSentence(p.summary)}`).join(" ")} Want me to open one?`,
+      `Here are the featured projects. ${featuredProjects.map((p) => `${p.title}: ${aboutOwner(p.hook ?? firstSentence(p.summary))}`).join(" ")} Want me to open one?`,
       featuredProjects.map((p) => p.slug),
       [{ type: "navigate", route: "/work" }],
     );

@@ -5,7 +5,7 @@ import styles from "../page.module.css";
 
 export const metadata: Metadata = {
   title: "Arcade",
-  description: "Play EXODUS, a 2.5D fighting game by Ratul Chakraborty, in your browser.",
+  description: "Play EXODUS, a 2.5D fighting game I made, in your browser.",
   alternates: { canonical: "/arcade" },
 };
 

@@ -1,0 +1,199 @@
+{
+  "intro": "The full CV: every project and paper, in the same format as the one-page résumés.",
+  "pdf": "/resume/ratul-chakraborty-cv.pdf",
+  "experience": [
+    {
+      "title": "Perimeter",
+      "period": "August 2026 – Present",
+      "subtitle": "Co-founder",
+      "bullets": [
+        "Co-founding an agentic security start-up supported by Carnegie Mellon's Foundry program (one of the top seven start-ups at CMU).",
+        "Building game-theoretic RL micro-agents that inspect every step an autonomous agent takes and stop unsafe ones before they execute, running locally so no customer data leaves the customer's environment."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "title": "Halo: Tokenization Speedups and Fine-Tuning for White Circle's Halo Competition",
+      "period": "December 2026",
+      "projectSlug": "halo",
+      "bullets": [
+        "Split twelve competition tracks with teammate Raunak Mondal; made Halo's tokenize stage 81–143x faster across seven model families with token ids identical to the base commit, by handing whole text columns to gigatoken's parallel Rust encoder.",
+        "Resolved per-family tokenizer cases, including Mistral's 1,000 control tokens, Nemotron's byte tokens and Gemma 4's SentencePiece tokenizer built from a saved snapshot.",
+        "Fine-tuned five open models with Halo using LoRA on Spider text-to-SQL and rejection-sampling fine-tuning on GSM8K; raised Ministral 3 8B from 63.64% to 77.44% on unseen Spider databases and Qwen3-1.7B from 74.60% to 78.38% on 5,000 fresh GSM-Symbolic problems (means of three seeds)."
+      ]
+    },
+    {
+      "title": "Intent: Decision Specs and Coding-Agent Verification for Jira",
+      "period": "December 2026",
+      "projectSlug": "intent",
+      "bullets": [
+        "Built an Atlassian Forge app for Atlassian Codegeist 2026 that asks up to three questions about the open decisions in a Jira ticket and turns the answers and approved team rules into a spec with numbered decisions.",
+        "Served the spec to Claude Code over MCP before code edits; when the agent stops, a hook runs a small local model through Ollama that checks each decision against the changes and returns one round of violations to the agent.",
+        "Designed a team-rule workflow in which answers that should last become proposed rules, approved by a person in Jira."
+      ]
+    },
+    {
+      "title": "Pact: Multi-Agent Commerce and Transaction Authorization Platform",
+      "period": "October 2026 – November 2026",
+      "projectSlug": "pact",
+      "bullets": [
+        "Architected a full-stack multi-agent commerce platform using FastAPI, React/TypeScript, and PostgreSQL, enabling customer and business agents to negotiate service agreements through bounded, structured proposals and deterministic policy enforcement.",
+        "Engineered a trusted transaction authorization system that validates spending limits, contract scope, recipient identity, and agreement versions independently of language-model output, preventing unauthorized changes and requiring explicit human confirmation before payment.",
+        "Integrated the PayPal Sandbox Invoicing API with OAuth authentication, idempotent invoice creation, provider verification, and transaction reconciliation; validated a historical $300 sandbox payment through provider-confirmed invoice readback.",
+        "Developed independent participant sessions, version-bound contract confirmations, audit histories, and automated deliverable checks; evaluated an advisory contract critic that identified 6/6 contradictory proposals while accepting 7/8 legitimate proposals in a separate recorded test set."
+      ]
+    },
+    {
+      "title": "MarketBugs: Evidence Aggregation for Small Language Model Software Debugging",
+      "period": "October 2026 – November 2026",
+      "projectSlug": "marketbugs",
+      "bullets": [
+        "Developed a market-inspired software fault localization framework using Gemma 4 E4B, aggregating diagnostic evidence from five specialized agents analyzing execution traces, call graphs, function specifications, static code patterns, and semantic similarity to rank probable buggy functions.",
+        "Constructed a reproducible fault localization benchmark comprising 330 validated single-function mutations across 10 Python repositories, generating deterministic failing tests and enforcing repository-disjoint development and evaluation splits to prevent data leakage.",
+        "Implemented probabilistic evidence aggregation using weighted logarithmic pooling, Hedge-based expert weighting, coalition valuation, and sequential belief updating, converting specialist observations into explicit probability distributions over 20 retrieved candidate functions.",
+        "Designed and conducted a preregistered evaluation on 210 held-out bugs across seven previously unseen repositories, achieving 64.8% Top-1 localization accuracy with the full-evidence baseline and identifying an 81.9% candidate-retrieval ceiling; quantified uncertainty using 10,000-replicate repository-cluster bootstrap confidence intervals.",
+        "Evaluated learned evidence pooling against a matched full-evidence baseline, finding 63.8% versus 64.8% Top-1 accuracy, respectively (paired difference −0.95 percentage points; 95% CI [−4.3, +2.9]), demonstrating no statistically established benefit from learned pooling and identifying retrieval quality and evidence stability as major limitations."
+      ]
+    },
+    {
+      "title": "Minerva: Multi-Agent Small Language Model Software Engineering Platform",
+      "period": "September 2026 – November 2026",
+      "projectSlug": "minerva",
+      "bullets": [
+        "Architected a hierarchical multi-agent software engineering system combining a Qwen3-1.7B manager with four domain-specialized Qwen3-0.6B LoRA adapters, decomposing natural-language project specifications into coordinated database, authentication, networking, and frontend development tasks.",
+        "Engineered a dependency-aware task dispatcher and deterministic integration pipeline, executing independent tasks concurrently and validating generated applications through eight interface consistency checks covering API endpoints, database schemas, imports, authorization guards, and application configuration.",
+        "Developed an automated code generation and verification workflow integrating FastAPI, PostgreSQL, React, and TypeScript, with sandboxed execution, functional testing, targeted error-driven repair, and append-only execution traces to evaluate generated full-stack applications.",
+        "Evaluated specialized agent architectures against conventional agent loops and commercial language models; a four-specialist configuration achieved a 0.70 average functional run score versus 0.24 for a single-model tool loop on three development projects, while a separately trained small-model team achieved an estimated $0.045 per working application, compared with $0.156 for Claude Opus across five benchmark projects."
+      ]
+    },
+    {
+      "title": "FrontEndSLM: Small Language Model UI Generation and Evaluation System",
+      "period": "September 2026 – November 2026",
+      "projectSlug": "frontendslm",
+      "bullets": [
+        "Developed a reproducible multimodal AI experimentation platform using 4B-parameter language models for frontend code generation and visual critique, orchestrating GPU inference on Modal with isolated application execution, browser rendering, and structured evaluation.",
+        "Engineered an automated verification harness measuring compilation, runtime errors, accessibility violations, responsive overflow, keyboard navigation, and interaction behavior across five desktop and mobile viewport configurations.",
+        "Improved successful application builds from 7/20 to 20/20 and structured critique validity from 0/11 to 20/20 through constrained output generation, deterministic evaluation contracts, and engineering refinements in a paired development comparison.",
+        "Evaluated bounded code-repair workflows on 10 previously unused design briefs, achieving combined audit acceptance on 4/10 cases after up to three repair attempts, while preserving execution records, model provenance, and reproducible experimental artifacts."
+      ]
+    },
+    {
+      "title": "Nautilus: Agentic Robotics Failure Investigation Platform",
+      "period": "August 2026 – November 2026",
+      "projectSlug": "nautilus",
+      "bullets": [
+        "Engineered an agentic failure investigation platform for simulated autonomous underwater vehicles, integrating a Python simulation and numerical evaluation backend with a TypeScript/React interface, Three.js trajectory visualization, and bounded Meta Muse agent tooling.",
+        "Developed a reproducible 3-DOF marine vehicle simulator modeling surge, sway, and yaw dynamics, incorporating ocean currents, thruster degradation, heading sensor bias, observation noise, and configurable control policies to investigate competing fault hypotheses.",
+        "Implemented counterfactual investigation and controller verification workflows using numerical fault-model fitting, matched baseline/candidate simulations, and predefined acceptance criteria; reduced mean RMS tracking error from 0.994 m to 0.410 m in a deterministic controller evaluation, passing 8/8 development gates.",
+        "Designed an auditable engineering pipeline with controller fingerprints, experiment histories, evidence exports, and separate held-out robustness evaluation; integrated recorded authentic Meta Muse tool interactions while enforcing host-controlled validation and execution boundaries."
+      ]
+    },
+    {
+      "title": "Stochastic Inference Engine Library",
+      "period": "August 2026",
+      "projectSlug": "stochastic-inference-engine",
+      "bullets": [
+        "Built a Python framework for stochastic simulation (Euler-Maruyama SDEs, GBM, Merton jump diffusion), Monte Carlo integration, and Metropolis/Gibbs MCMC, using antithetic variates, importance sampling.",
+        "Derived closed-form and numerical maximum likelihood estimators with AIC/BIC, and ranked models by held-out log-likelihood on chronological train/test splits.",
+        "Packaged as a modular, pip-installable library with a pytest suite and example pipelines."
+      ]
+    },
+    {
+      "title": "EXODUS: 3D Fighting Game with Markov-Chain Opponents",
+      "period": "",
+      "projectSlug": "exodus",
+      "bullets": [
+        "Built a 3D fighting game in Python in which the player fights out of a hostile spacecraft over a three-level campaign, to test how far adaptive intelligence can go without machine learning.",
+        "Implemented three opponents with distinct decision-making: a deterministic tactical policy, a context-sensitive Markov chain, and an adaptive Markov chain that develops its attack as the fight goes on.",
+        "Designed combat mechanics shared by player and enemies (light and heavy attacks, blocking, movement), with windup, active and recovery phases and collision detection, balanced on damage, range, speed and recovery."
+      ]
+    },
+    {
+      "title": "Custom Assembly Language: Snake Game and Low-Level Programming",
+      "period": "2026",
+      "projectSlug": "assembly-snake",
+      "bullets": [
+        "Developed a playable Snake game in a custom Turing-complete assembly language, implementing directional movement, food collection, snake growth, and collision-based game termination through low-level instruction sequences.",
+        "Implemented game-state management through explicit memory registers, conditional branches, and coordinate updates, including movement constraints preventing immediate reversal of direction.",
+        "Designed and debugged control-flow routines for interactive gameplay within a constrained instruction set, strengthening practical understanding of state representation, memory manipulation, and assembly-level programming."
+      ]
+    },
+    {
+      "title": "I.N.S.I.G.H.T.",
+      "period": "December 2023 – November 2025",
+      "projectSlug": "insight",
+      "bullets": [
+        "Led 7-person cross-functional team in hardware, software, and marketing to develop prototype, pitch to VCs, professors, and achieve Top 1% (Top 100) worldwide at Blue Ocean Student Entrepreneur Competition.",
+        "As lead developer, engineered an edge-computed assistive navigation headset for visually impaired users in urban environments, fusing a custom 5-block TensorFlow/Keras CNN, fine-tuned YOLOv3, and LiDAR/ultrasonic telemetry.",
+        "Fine-tuned a LLaMA LLM using Unsloth (QLoRA) to achieve memory-efficient instruction tuning, converting target velocity and spatial telemetry into low-latency conversational audio guidance.",
+        "Optimized CNN models using Adam optimization and binary cross-entropy loss over spatial datasets, evaluating real-time trajectory predictions to achieve 95% obstacle evasion accuracy."
+      ]
+    },
+    {
+      "title": "Benchmarking of ML Models for Real-Time Translation of ASL in Biomedical Use-Cases",
+      "period": "June 2025",
+      "projectSlug": "asl-translation-benchmark",
+      "bullets": [
+        "Engineered a neural architecture pipeline to translate isolated ASL gestures into prosthetic control sequences using the Google Isolated Sign Language Recognition dataset.",
+        "Preprocessed 83,000 video sequences across 250 signs into normalized landmark embeddings (lips, hands, pose) to train and evaluate five distinct architectures.",
+        "Benchmarked performance using four cross-validation runs per model, establishing that the SNN-CNN hybrid achieved the top validation accuracy. Presented the project at Southern California Conference for Undergraduate Research 2025."
+      ]
+    },
+    {
+      "title": "Tracking Linguistic Evolution in Greek Using Methods in Computational Linguistics",
+      "period": "September 2023",
+      "projectSlug": "greek-linguistic-evolution",
+      "bullets": [
+        "Developed an NLP processing pipeline to quantify longitudinal linguistic shifts across 2,000 years of Classical and Contemporary Greek literature. Classified corpus formality using spaCy's grc_perseus_sm model, mapping sentences to high-dimensional Word2Vec embeddings and projecting cluster spaces via t-SNE.",
+        "Evaluated structural drift via Affinity Propagation, demonstrating higher stability in informal versus formal registers."
+      ]
+    }
+  ],
+  "papers": [
+    {
+      "title": "Unsupervised Learning of Molecular Embeddings for Enhanced Clustering and Emergent Properties of Chemical Compounds",
+      "period": "Published October 2023",
+      "projectSlug": "molecular-embeddings",
+      "bullets": [
+        "Built an unsupervised learning computational chemistry framework integrating SimCLR fingerprint embeddings and Mahalanobis clustering to discover emergent patterns across 328k SMILES molecular graphs.",
+        "Combined an MPNN property predictor with LLaMA 2 fine-tuning and a DeepLake/GPT-3.5 RAG vector database for natural language property querying."
+      ]
+    }
+  ],
+  "skills": [
+    {
+      "group": "Programming Languages",
+      "items": [
+        "Python",
+        "Java",
+        "C/C++",
+        "TypeScript",
+        "SQL",
+        "R",
+        "MATLAB"
+      ]
+    },
+    {
+      "group": "Technologies",
+      "items": [
+        "React",
+        "FastAPI",
+        "PostgreSQL",
+        "Git",
+        "PyTorch",
+        "TensorFlow",
+        "Keras",
+        "Scikit-learn",
+        "NumPy",
+        "Pandas",
+        "Matplotlib",
+        "OpenCV"
+      ]
+    }
+  ],
+  "review": {
+    "status": "draft",
+    "note": "Project bullets copied verbatim from my project bank (Dec 2026). Perimeter, Halo, Intent and EXODUS entries are written from the approved project pages and need my approval. EXODUS has no date because its semester isn't recorded."
+  }
+}

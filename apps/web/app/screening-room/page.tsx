@@ -32,7 +32,7 @@ export default function ScreeningRoom() {
           </p>
         ) : null}
       </header>
-      {films.isExample ? <p className="banner-example">Preview with example data. These are not Ratul&apos;s films. {films.intro}</p> : null}
+      {films.isExample ? <p className="banner-example">Preview with example data. These are not my films. {films.intro}</p> : null}
 
       {films.diary.length === 0 ? (
         <p className={page.pending}>The projector is warming up: the diary hasn&apos;t been published yet.</p>

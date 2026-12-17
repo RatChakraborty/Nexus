@@ -43,7 +43,7 @@
       "Sandboxed run + repair"
     ]
   },
-  "contribution": "Team project. Ratul came up with the idea and did the implementation.",
+  "contribution": "Team project. I came up with the idea and did the implementation.",
   "decisions": [
     {
       "title": "Specialise by domain, not by step",
@@ -60,13 +60,13 @@
       "label": "Architecture vs agent loop",
       "value": "0.70 vs 0.24",
       "context": "Average functional run score on three development projects, specialist layout versus a conventional single-model tool-calling loop, 3 repeats each.",
-      "source": "Owner's résumé (Dec 2026); repository README"
+      "source": "My résumé (Dec 2026); repository README"
     },
     {
       "label": "Cost per working app",
       "value": "$0.045 vs $0.156",
       "context": "Estimated GPU cost for a separately trained small-model team versus Claude Opus at list price, across five benchmark projects.",
-      "source": "Owner's résumé (Dec 2026); repository README"
+      "source": "My résumé (Dec 2026); repository README"
     }
   ],
   "limitations": [
@@ -85,7 +85,7 @@
   "demo": null,
   "collaborators": [],
   "sources": [
-    "Owner's résumé (Dec 2026)",
+    "My résumé (Dec 2026)",
     "README.md",
     "docs/STATUS.md"
   ],

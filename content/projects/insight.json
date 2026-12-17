@@ -47,24 +47,24 @@
       "label": "Blue Ocean Student Entrepreneur Competition",
       "value": "Top 100 (top 1%)",
       "context": "Worldwide ranking of the team's entry.",
-      "source": "Owner's résumé (Dec 2026)"
+      "source": "My résumé (Dec 2026)"
     },
     {
       "label": "Obstacle evasion accuracy",
       "value": "95%",
       "context": "Real-time trajectory predictions evaluated over the team's spatial datasets; evaluation data is private.",
-      "source": "Owner's résumé (Dec 2026)"
+      "source": "My résumé (Dec 2026)"
     }
   ],
   "limitations": [
-    "Private project: there is no public repository, so the results on this page are as reported by Ratul and can't be checked from this site."
+    "Private project: there is no public repository, so the results on this page are my own reports and can't be checked from this site."
   ],
   "testEvidence": null,
   "links": [],
   "demo": null,
   "collaborators": [],
   "sources": [
-    "Owner's résumé (Dec 2026)"
+    "My résumé (Dec 2026)"
   ],
   "review": {
     "status": "draft",

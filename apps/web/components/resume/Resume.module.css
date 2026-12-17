@@ -37,6 +37,7 @@
   border: 1px solid var(--rule);
   border-radius: 4px;
 }
+.cv { margin-top: 0.6rem; }
 .downloadsLabel { font-weight: 500; margin-right: 0.5rem; }
 .download {
   display: inline-flex;

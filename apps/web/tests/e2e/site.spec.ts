@@ -153,6 +153,15 @@ test.describe("résumé", () => {
       expect(res.headers()["content-type"]).toContain("application/pdf");
     }
   });
+
+  test("the full CV is a separate download", async ({ page, request }) => {
+    await page.goto("/resume");
+    const link = page.getByRole("navigation", { name: "Download the full CV" }).locator("a[download]");
+    await expect(link).toHaveCount(1);
+    const res = await request.get((await link.getAttribute("href"))!);
+    expect(res.status()).toBe(200);
+    expect(res.headers()["content-type"]).toContain("application/pdf");
+  });
 });
 
 

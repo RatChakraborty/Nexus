@@ -27,7 +27,7 @@
     "Measured structural drift with Affinity Propagation clustering."
   ],
   "architecture": null,
-  "contribution": "Ratul's project: idea and implementation.",
+  "contribution": "My project: idea and implementation.",
   "decisions": [],
   "challenges": [],
   "results": [
@@ -35,18 +35,18 @@
       "label": "Finding",
       "value": "Informal registers more stable",
       "context": "Structural drift measured with Affinity Propagation over the Classical and Contemporary corpus.",
-      "source": "Owner's résumé (Dec 2026)"
+      "source": "My résumé (Dec 2026)"
     }
   ],
   "limitations": [
-    "Private project: there is no public repository, so the results on this page are as reported by Ratul and can't be checked from this site."
+    "Private project: there is no public repository, so the results on this page are my own reports and can't be checked from this site."
   ],
   "testEvidence": null,
   "links": [],
   "demo": null,
   "collaborators": [],
   "sources": [
-    "Owner's résumé (Dec 2026)"
+    "My résumé (Dec 2026)"
   ],
   "review": {
     "status": "draft",

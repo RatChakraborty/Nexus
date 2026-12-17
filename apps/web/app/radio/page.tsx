@@ -13,7 +13,7 @@ export default function Radio() {
         <h1>On the stereo</h1>
         <p className="lede">{radio.intro && !radio.isExample ? radio.intro : "What\u2019s on the stereo. Pick a station; nothing plays until you ask."}</p>
       </header>
-      {radio.isExample ? <p className="banner-example">Preview with example data. These are not Ratul&apos;s stations. {radio.intro}</p> : null}
+      {radio.isExample ? <p className="banner-example">Preview with example data. These are not my stations. {radio.intro}</p> : null}
       {radio.stations.length ? (
         <Tuner stations={radio.stations} />
       ) : (

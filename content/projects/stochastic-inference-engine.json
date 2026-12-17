@@ -38,7 +38,7 @@
       "ModelComparator (held-out log-likelihood)"
     ]
   },
-  "contribution": "Designed and built by Ratul (listed as author in the package metadata).",
+  "contribution": "I designed and built it; the package metadata lists me as author.",
   "decisions": [
     {
       "title": "Exact discretisation where it exists",
