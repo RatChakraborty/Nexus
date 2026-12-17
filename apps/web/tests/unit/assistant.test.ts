@@ -143,4 +143,12 @@ describe("prompt grounding", () => {
     expect(SYSTEM_PROMPT).toBe(SYSTEM_PROMPT);
     expect(SYSTEM_PROMPT).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
   });
+  it("answers 'most interesting project' with one project, and lists featured work in whole sentences", () => {
+    const pick = ask("What's the most interesting project?");
+    expect(pick.reply).toMatch(/^The site doesn't rank the projects, but the first featured one is Stochastic Inference Engine: /);
+    expect(pick.actions.map((a) => a.action)).toEqual([{ type: "open_project", slug: "stochastic-inference-engine" }]);
+    const list = ask("show me the projects").reply;
+    expect(list).not.toMatch(/…/);
+    expect(list).toMatch(/Stochastic Inference Engine: Simulate, calibrate and compare stochastic models, live in your browser\./);
+  });
 });

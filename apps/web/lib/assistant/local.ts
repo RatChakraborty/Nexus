@@ -221,6 +221,11 @@ function compareText(a: Project, b: Project): string {
   ].filter(Boolean).join(" ");
 }
 
+const PICK_WORDS = ["most interesting", "favorite project", "favourite project", "favorite one", "favourite one", "coolest", "most impressive", "proudest", "proud of", "best project", "where should i start", "where to start", "start with", "which one should", "which project should", "recommend", "must see", "standout", "stand out", "if i only"];
+
+/** The first sentence of a summary, so a list never cuts one off mid-phrase. */
+const firstSentence = (t: string) => (t.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? t).trim();
+
 function describe(p: Project): string {
   const status = `${STATUS_LABEL[p.status]}${p.statusNote ? `, ${p.statusNote.toLowerCase()}` : ""}`;
   const headline = p.results[0] ? ` One documented result: ${p.results[0].label.toLowerCase()}, ${p.results[0].value}.` : "";
@@ -396,6 +401,13 @@ export function localRespond(req: ChatRequest): ChatResponse {
     return reply(describe(target), [target.slug], [{ type: "open_project", slug: target.slug }], true);
   }
 
+  // "Most interesting" asks for one pick: answer with a single project rather than the whole list.
+  if (featuredProjects.length && has(q, PICK_WORDS)) {
+    const [lead, ...rest] = featuredProjects;
+    const others = rest.length ? ` The other featured ${rest.length === 1 ? "project is" : "projects are"} ${listTitles(rest)}.` : "";
+    return reply(`The site doesn't rank the projects, but the first featured one is ${lead.title}: ${firstSentence(lead.summary)}${others}`, [lead.slug], [{ type: "open_project", slug: lead.slug }], true);
+  }
+
   if (profile.current && has(q, ["right now", "currently", "these days", "at the moment", "working on now", "up to"])) {
     const href = profile.current.href;
     const slug = projects.find((p) => projectHref(p) === href)?.slug;
@@ -430,7 +442,7 @@ export function localRespond(req: ChatRequest): ChatResponse {
   }
   if (has(q, ["project", "work", "portfolio", "built", "show me", "best", "featured", "machine learning", " ml", " ai", "research"])) {
     return reply(
-      `Featured work: ${featuredProjects.map((p) => `${p.title}, ${p.summary.charAt(0).toLowerCase()}${p.summary.slice(1, 90).replace(/[,.;:\s]+\S*$/, "")}…`).join(" ")} Want me to open one?`,
+      `Here are the featured projects. ${featuredProjects.map((p) => `${p.title}: ${p.hook ?? firstSentence(p.summary)}`).join(" ")} Want me to open one?`,
       featuredProjects.map((p) => p.slug),
       [{ type: "navigate", route: "/work" }],
     );
