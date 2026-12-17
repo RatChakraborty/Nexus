@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 const REPLY_STEPS = [
   ["Find the answer", "The keyword responder reads the question and the conversation so far, and picks the matching facts from the site's approved content. It also decides which actions to offer, such as opening a project."],
   ["Show it", "That grounded answer appears straight away. With the on-device model off (the default), this is the whole story."],
-  ["Reword it (optional)", "If you switched the on-device model on, it rewrites the answer for your question in a web worker on your device, using WebGPU where available and WebAssembly otherwise."],
+  ["Reword it (optional)", "If you switched the on-device model on and your browser has WebGPU, it rewrites the answer for your question in a web worker on your device. It gets a few seconds; if it needs longer, you get the grounded answer at once. Without WebGPU it would take over a minute, so it isn't used."],
   ["Check it", "Every number in the reworded reply must appear in the approved text, and the reply must pass the wording rules. If it doesn't, you keep the grounded answer."],
   ["Act", "Actions are typed and allowlisted. The browser validates each one, and if you navigate yourself in the meantime, stale actions are cancelled."],
 ] as const;

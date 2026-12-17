@@ -23,6 +23,8 @@ function subscribeNudge(fn: () => void) {
 }
 function nudgeDismissed(): boolean {
   if (nudgeHiddenThisVisit) return true;
+  // Without WebGPU the model is too slow to answer in time, so it isn't offered (Settings still has it).
+  if (!("gpu" in navigator)) return true;
   try {
     return window.localStorage.getItem(NUDGE_KEY) === "1" || deviceOptedIn();
   } catch {

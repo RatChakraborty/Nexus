@@ -7,6 +7,7 @@ import { experience, featuredProjects, films, formatDate, formatMonth, getProjec
 import type { Project } from "@/lib/content/schema";
 import { CASE_STUDY_SECTIONS, type Action, type ActionEnvelope } from "@/lib/actions/schema";
 import { resolveSources } from "./knowledge";
+import { correctTypos } from "./typos";
 import type { ChatRequest, ChatResponse } from "./types";
 
 const ALIASES: Record<string, string[]> = {
@@ -30,6 +31,18 @@ const ALIASES: Record<string, string[]> = {
 const FILM_WORDS = ["film", "movie", "cinema", "letterboxd", "screening", "watch", "director", "flick"];
 const MUSIC_WORDS = ["music", "radio", "spotify", "song", "album", "listen", "playlist", "musician", "genre"];
 const words = (t: string) => new Set(t.split(/\s+/).filter(Boolean));
+
+/** "Undergraduate Researcher in Convex Geometry & ML (advisor: …)" → "undergraduate researcher in convex geometry and machine learning". */
+function plainRole(title: string): string {
+  return title.replace(/\s*\(.*\)\s*/, "").replace(/\bML\b/g, "machine learning").replace(/\s*&\s*/g, " and ").toLowerCase();
+}
+
+/** "Aug 2026 – present" → "August 2026". */
+function spokenSince(period: string): string {
+  const start = period.split(/\s*[–-]\s*/)[0];
+  const months: Record<string, string> = { Jan: "January", Feb: "February", Mar: "March", Apr: "April", Jun: "June", Jul: "July", Aug: "August", Sep: "September", Sept: "September", Oct: "October", Nov: "November", Dec: "December" };
+  return start.replace(/^([A-Z][a-z]+)/, (m) => months[m] ?? m);
+}
 
 function listAnd(items: string[]) {
   return items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
@@ -209,7 +222,8 @@ const resultsText = (p: Project) =>
   p.results.length ? `${p.title} results: ${p.results.map((r) => `${r.label}, ${r.value}`).join("; ")}. Each one has its measurement context on the page.` : `${p.title} has no quantitative results published.`;
 const limitsText = (p: Project) =>
   p.limitations.length ? `Limitations of ${p.title}: ${p.limitations.slice(0, 3).join(" ")}` : `No limitations are recorded for ${p.title}.`;
-const statusText = (p: Project) => `${STATUS_LABEL[p.status]}${p.statusNote ? `, ${p.statusNote.toLowerCase()}` : ""}`;
+// Notes and labels keep their capitals: they hold names ("Halo Competition entries · Dec 2026").
+const statusText = (p: Project) => `${STATUS_LABEL[p.status]}${p.statusNote ? ` (${p.statusNote})` : ""}`;
 
 function compareText(a: Project, b: Project): string {
   const shared = a.categories.filter((c) => b.categories.includes(c));
@@ -229,12 +243,15 @@ const PICK_WORDS = ["most interesting", "favorite project", "favourite project",
 const firstSentence = (t: string) => (t.match(/^.*?[.!?](?=\s|$)/)?.[0] ?? t).trim();
 
 function describe(p: Project): string {
-  const status = `${STATUS_LABEL[p.status]}${p.statusNote ? `, ${p.statusNote.toLowerCase()}` : ""}`;
-  const headline = p.results[0] ? ` One documented result: ${p.results[0].label.toLowerCase()}, ${p.results[0].value}.` : "";
+  const status = statusText(p);
+  const headline = p.results[0] ? ` One documented result: ${p.results[0].label}, ${p.results[0].value}.` : "";
   return `${p.title}: ${p.summary} Status: ${status}.${headline}`;
 }
 
-export function localRespond(req: ChatRequest): ChatResponse {
+export function localRespond(raw: ChatRequest): ChatResponse {
+  // "Tell me about Raul" is a question about Ratul.
+  const last = raw.messages[raw.messages.length - 1];
+  const req: ChatRequest = { ...raw, messages: [...raw.messages.slice(0, -1), { ...last, text: correctTypos(last.text) }] };
   const text = req.messages[req.messages.length - 1].text;
   const q = norm(text);
   const reply = (r: string, sources: string[], actions: Action[] = [], explain = false): ChatResponse => ({
@@ -439,14 +456,48 @@ export function localRespond(req: ChatRequest): ChatResponse {
     const list = hacks.map((u) => `${u.title} (${formatDate(u.date)}): ${u.summary}`).join(" ");
     return reply(list, ["weekly"], [{ type: "navigate", route: "/weekly" }], true);
   }
-  if (has(q, ["about him", "about ratul", "about them", "who is", "who's", "background", "education", "study", "studied", "university", "college", "school", "degree", "major", "carnegie", "cmu", "research", "advisor", "experience", "skills", "worked", "work history", "compan", "employ", "job", "internship"])) {
-    const edu = experience.education.map((e) => `${e.degree} at ${e.institution} (${e.period.toLowerCase()})`).join("; ");
-    const roles = experience.experience.map((e) => `${e.title} at ${e.organization}, ${e.period}`).join("; ");
-    const parts = [`${profile.name}: ${profile.role}.`];
-    if (edu) parts.push(`Education: ${edu}.`);
-    if (roles) parts.push(`Research: ${roles}.`);
-    if (!edu && !roles) parts.push("Education and work history haven't been published on this site yet, so I can't answer questions about them.");
-    else parts.push("No industry employment is listed beyond that.");
+  // Whole words only: "role" is inside "controller", and a "case study" isn't about Ratul's studies.
+  const qw = ` ${q.replace(/case stud(y|ies)/g, " ").replace(/\s+/g, " ")} `;
+  const isEducation = has(qw, ["education", " study", " studies", " studied", " studying", "university", "college", "school", "degree", " major ", "graduat", "coursework", " courses", "class of"]);
+  const isResearch = has(qw, ["research", "advisor", "adviser", "professor", "tikhomirov", "convex", "geometry"]);
+  // "Show me his work" means projects; "where did he study and work" means roles.
+  const isWork = has(qw, ["experience", " worked", "work history", " job", "internship", "employ", "compan", " role", " roles "]) || (isEducation && qw.includes(" work "));
+  const isAbout = has(q, ["about him", "about her", "about ratul", "about them", "who is", "who's", "background", "carnegie", "cmu", "introduce", profile.name.toLowerCase(), profile.name.split(" ").at(-1)!.toLowerCase()]) || new RegExp(`\\b${profile.shortName.toLowerCase()}\\b\\W*$`).test(q.trim());
+  if (isEducation || isResearch || isWork || isAbout) {
+    const name = profile.shortName;
+    const edu = experience.education[0];
+    const lab = experience.experience.find((e) => /research/i.test(e.title));
+    const roles = experience.experience;
+    const said: string[] = [];
+    if (isEducation && edu) {
+      said.push(`${name} is studying for a ${edu.degree.replace(/^B\.S\./, "bachelor's degree")} at ${edu.institution}, ${edu.period.replace(/^Expected /, "graduating in ")}.`);
+      // Asked about study and work together: the degree, then the roles, without the course list.
+      if (!isWork) for (const n of edu.notes) said.push(`${n.replace(/^Relevant coursework: /, "Courses include ").replace(/^Honors: /, "Honours: ")}.`);
+    }
+    if (isResearch && lab && !isWork) {
+      const advisor = lab.title.match(/advisor: (?:Prof\. )?([^)]+)\)/)?.[1];
+      const field = plainRole(lab.title).replace(/^undergraduate researcher in /, "");
+      said.push(`${name} has done research in ${field} at Carnegie Mellon${advisor ? ` with Professor ${advisor}` : ""} since ${spokenSince(lab.period)}.`);
+      if (!isEducation) for (const h of lab.highlights) said.push(`${name} ${h.charAt(0).toLowerCase()}${h.slice(1)}`);
+    }
+    if (isWork && roles.length) {
+      const list = roles.map((e) => {
+        const role = plainRole(e.title);
+        return `${/^[aeiou]/.test(role) ? "an" : "a"} ${role} ${/founder/.test(role) ? "of" : "at"} ${e.organization.split(",")[0]} (since ${spokenSince(e.period)})`;
+      });
+      said.push(`${name} is ${listAnd(list)}. No industry employment is listed beyond that.`);
+    }
+    if (said.length) return reply(said.join(" "), ["experience"], [{ type: "navigate", route: "/about" }], true);
+    // Who Ratul is, in plain sentences (from the bio on the About page).
+    const parts = [`${name} studies computational and applied mathematics, statistics and machine learning at Carnegie Mellon.`];
+    parts.push(`${name}'s work comes back to two questions: how to make computation faster, especially AI inference, and how to make intelligent systems more reliable and trustworthy.`);
+    const startup = roles.find((e) => /founder/i.test(e.title));
+    const advisor = lab?.title.match(/advisor: (?:Prof\. )?([^)]+)\)/)?.[1];
+    if (lab || startup)
+      parts.push(
+        `${name} ${[lab ? `does research in convex geometry and machine learning${advisor ? ` with Professor ${advisor}` : ""}` : "", startup ? `is co-founding ${startup.organization}, an AI security start-up` : ""].filter(Boolean).join(", and ")}.`,
+      );
+    parts.push("The About page has the full story.");
     return reply(parts.join(" "), ["profile", "experience"], [{ type: "navigate", route: "/about" }], true);
   }
   if (has(q, ["project", "work", "portfolio", "built", "show me", "best", "featured", "machine learning", " ml", " ai", "research"])) {

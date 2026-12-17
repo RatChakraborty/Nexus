@@ -3,8 +3,12 @@
 import { dispatchActions, type Navigator } from "@/lib/actions/dispatch";
 import { useNexus } from "@/lib/store";
 import { VoiceSession, voiceSupport } from "@/lib/voice/speech";
+import { spokenReply } from "@/lib/voice/spoken";
 import { generateOnDevice, interruptDevice } from "./device";
 import type { ActionResult, ChatResponse } from "./types";
+
+/** How long the on-device model may take to start, and to finish, before the site's own wording is used. */
+export const DEVICE_BUDGET = { firstTokenMs: 2500, totalMs: 8000 } as const;
 
 let voice: VoiceSession | null = null;
 let controller: AbortController | null = null;
@@ -50,7 +54,8 @@ function sayNow(text: string) {
     return;
   }
   let pulse = 0;
-  v().speak(text, {
+  // The screen keeps the exact text; the voice says a version written to be heard (lib/voice/spoken.ts).
+  v().speak(spokenReply(text), {
     onStart: () => useNexus.setState({ avatar: "speaking", level: 0.5 }),
     // Speech synthesis exposes word boundaries, not audio; mouth pulses on each word.
     // The natural voice reports the actual loudness of its audio.
@@ -157,7 +162,10 @@ async function answerOnDevice(history: History, actionResults: ActionResult[], c
   if (signal.aborted) return;
   const { base } = plan;
 
-  if (!plan.prompt || !plan.reference) {
+  // The model only rewords an answer that is already checked, so it never gets to keep a visitor waiting.
+  // Without a GPU it takes a minute or more per answer (scripts/finetune/RESEARCH_REPORT.md, Timings), so
+  // there the site's wording is shown at once; with WebGPU it gets a short time budget.
+  if (!plan.prompt || !plan.reference || useNexus.getState().deviceBackend !== "webgpu") {
     const entryId = useNexus.getState().push({ role: "assistant", text: base.reply, sources: base.sources, mode: "local" });
     finish(base, entryId, ctx, navSeqAtRequest, base.reply);
     return;
@@ -168,16 +176,37 @@ async function answerOnDevice(history: History, actionResults: ActionResult[], c
   const stop = () => interruptDevice();
   signal.addEventListener("abort", stop, { once: true });
   let text: string | null = null;
+  let late = false;
+  let timer = 0;
   try {
-    const raw = await generateOnDevice(plan.prompt, (t) => {
-      if (!signal.aborted) useNexus.setState({ draft: t, pending: false });
+    const raw = await new Promise<string | null>((resolve, reject) => {
+      const giveUp = () => {
+        late = true;
+        interruptDevice();
+        resolve(null);
+      };
+      // It must start writing quickly, and then finish within the overall budget.
+      timer = window.setTimeout(giveUp, DEVICE_BUDGET.firstTokenMs);
+      let started = false;
+      generateOnDevice(plan.prompt!, (t) => {
+        if (!started) {
+          started = true;
+          clearTimeout(timer);
+          timer = window.setTimeout(giveUp, DEVICE_BUDGET.totalMs - DEVICE_BUDGET.firstTokenMs);
+        }
+        if (!late && !signal.aborted) useNexus.setState({ draft: t, pending: false });
+      }).then((r) => resolve(late ? null : r), reject);
     });
+    clearTimeout(timer);
+    // Over the budget: keep the site's wording rather than a reply cut off mid-sentence.
+    if (raw === null) throw new Error("over the time budget");
     const check = checkDeviceReply(raw, plan.reference);
     text = check.ok ? check.text : null;
     // Stays in this browser's console: why the site's own wording was shown instead of the model's.
     if (!check.ok) console.info(`NEXUS: on-device reply not used (${check.reason}); showing the site's wording.`, raw);
   } catch (err) {
-    console.info("NEXUS: on-device model failed; showing the site's wording.", err);
+    clearTimeout(timer);
+    console.info("NEXUS: on-device reply not used; showing the site's wording.", (err as Error).message);
     text = null;
   } finally {
     signal.removeEventListener("abort", stop);
