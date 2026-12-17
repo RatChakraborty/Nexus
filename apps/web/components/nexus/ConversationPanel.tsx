@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { endSession, interrupt, sendMessage, setSpeakReplies, startVoice, stopVoice } from "@/lib/assistant/client";
+import { deviceOptedIn, enableDevice } from "@/lib/assistant/device";
+import { enableNaturalVoice, naturalVoiceOptedIn } from "@/lib/voice/natural";
 import { useNexus } from "@/lib/store";
 import { DeviceModelControl, DeviceNudge } from "./DeviceModelControl";
 import { NaturalVoiceControl } from "./NaturalVoiceControl";
@@ -37,6 +39,12 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const listRef = useRef<HTMLOListElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // A visitor who turned these on before gets them back (from the browser cache) when they open NEXUS.
+    if (deviceOptedIn() && useNexus.getState().device === "off") enableDevice();
+    if (naturalVoiceOptedIn() && useNexus.getState().naturalVoice === "off") enableNaturalVoice();
+  }, []);
 
   useEffect(() => {
     // Focus the composer on desktop; on touch screens that would pop the keyboard uninvited.

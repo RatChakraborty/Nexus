@@ -152,3 +152,15 @@ describe("prompt grounding", () => {
     expect(list).toMatch(/Stochastic Inference Engine: Simulate, calibrate and compare stochastic models, live in your browser\./);
   });
 });
+
+describe("on-device self-test", () => {
+  it("accepts a plain rewrite and rejects garbled or looping text", async () => {
+    const { selfTestPasses } = await import("@/lib/assistant/device/selftest");
+    expect(selfTestPasses("The harbour has an old lighthouse with a bright lamp.")).toBe(true);
+    expect(selfTestPasses("There's an old lighthouse at the harbour, with a bright lamp!")).toBe(true);
+    expect(selfTestPasses("")).toBe(false);
+    expect(selfTestPasses("!!!!!!!!!!!!!!!!!!!!!!!")).toBe(false);
+    expect(selfTestPasses("the the the the the the the the the")).toBe(false);
+    expect(selfTestPasses("ĠĠĠ<unk><unk> 12 34 56 78")).toBe(false);
+  });
+});

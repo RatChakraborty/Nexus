@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { DEVICE_MODEL } from "@/lib/assistant/device/config";
 import { deviceOptedIn, disableDevice, enableDevice } from "@/lib/assistant/device";
 import { useNexus } from "@/lib/store";
@@ -66,11 +66,6 @@ export function DeviceModelControl() {
   const device = useNexus((s) => s.device);
   const progress = useNexus((s) => s.deviceProgress);
   const backend = useNexus((s) => s.deviceBackend);
-
-  useEffect(() => {
-    // A visitor who turned it on before gets it back (from the browser cache) when they open NEXUS.
-    if (deviceOptedIn() && useNexus.getState().device === "off") enableDevice();
-  }, []);
 
   const size = deviceModelSize();
 

@@ -7,6 +7,7 @@
 import { env, InterruptableStoppingCriteria, pipeline, TextStreamer, type TextGenerationPipeline } from "@huggingface/transformers";
 import { DEVICE_MODEL, ORT_BASE } from "./config";
 import type { FromWorker, ToWorker } from "./protocol";
+import { SELF_TEST_PROMPT, selfTestPasses } from "./selftest";
 
 declare const self: DedicatedWorkerGlobalScope;
 
@@ -38,11 +39,9 @@ async function hasWebGpuF16(): Promise<boolean> {
   }
 }
 
-async function load() {
-  const webgpu = await hasWebGpuF16();
-  const backend = webgpu ? "webgpu" : "wasm";
+async function open(backend: "webgpu" | "wasm") {
   let last = -1;
-  generator = (await pipeline("text-generation", DEVICE_MODEL.id, {
+  return (await pipeline("text-generation", DEVICE_MODEL.id, {
     device: backend,
     dtype: DEVICE_MODEL.dtype,
     progress_callback: (info: { status: string; progress?: number }) => {
@@ -52,9 +51,33 @@ async function load() {
       }
     },
   })) as TextGenerationPipeline;
-  // Warm up so the first real answer doesn't pay for shader compilation.
+}
+
+/** Doubles as the warm-up, so the first real answer doesn't pay for shader compilation. */
+async function selfTest(g: TextGenerationPipeline): Promise<boolean> {
+  const out = (await g(SELF_TEST_PROMPT, { max_new_tokens: 24, do_sample: false })) as unknown as { generated_text: { content: string }[] }[];
+  const text = out[0]?.generated_text?.at(-1)?.content ?? "";
+  return selfTestPasses(text);
+}
+
+async function load() {
+  if (await hasWebGpuF16()) {
+    try {
+      const g = await open("webgpu");
+      if (await selfTest(g)) {
+        generator = g;
+        post({ type: "ready", backend: "webgpu" });
+        return;
+      }
+      await g.dispose();
+    } catch {
+      /* this GPU can't run it: use the CPU below */
+    }
+  }
+  generator = await open("wasm");
+  // Warm up so the first real answer starts promptly.
   await generator([{ role: "user", content: "Hi" }], { max_new_tokens: 1, do_sample: false });
-  post({ type: "ready", backend });
+  post({ type: "ready", backend: "wasm" });
 }
 
 self.onmessage = async (e: MessageEvent<ToWorker>) => {

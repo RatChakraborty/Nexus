@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { NATURAL_VOICE, voiceBackend, type VoiceBackend } from "@/lib/voice/natural/config";
-import { disableNaturalVoice, enableNaturalVoice, naturalVoiceOptedIn } from "@/lib/voice/natural";
+import { disableNaturalVoice, enableNaturalVoice } from "@/lib/voice/natural";
 import { useNexus } from "@/lib/store";
 import styles from "./Companion.module.css";
 
@@ -16,7 +16,6 @@ export function NaturalVoiceControl() {
 
   useEffect(() => {
     void voiceBackend().then(setBackend);
-    if (naturalVoiceOptedIn() && useNexus.getState().naturalVoice === "off") enableNaturalVoice();
   }, []);
 
   if (!speak && state === "off") return null;

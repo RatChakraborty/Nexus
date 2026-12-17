@@ -20,7 +20,29 @@ function v() {
 
 type Ctx = { router: Navigator; pathname: string };
 
+/** If the natural voice is still loading, wait for it (briefly) rather than speak in the browser's voice. */
+function voiceSettled(ms: number): Promise<void> {
+  if (useNexus.getState().naturalVoice !== "loading") return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      unsub();
+      resolve();
+    };
+    const timer = window.setTimeout(done, ms);
+    const unsub = useNexus.subscribe((s) => s.naturalVoice !== "loading" && done());
+  });
+}
+
 function say(text: string) {
+  if (useNexus.getState().naturalVoice === "loading" && useNexus.getState().speakReplies) {
+    void voiceSettled(15000).then(() => sayNow(text));
+    return;
+  }
+  sayNow(text);
+}
+
+function sayNow(text: string) {
   const s = useNexus.getState();
   if (!s.speakReplies || !voiceSupport().tts) {
     useNexus.setState({ avatar: "idle" });
@@ -130,7 +152,7 @@ type History = { role: "user" | "assistant"; text: string }[];
  * actions, and the small model rewrites the answer from those sources.
  */
 async function answerOnDevice(history: History, actionResults: ActionResult[], ctx: Ctx, navSeqAtRequest: number, signal: AbortSignal) {
-  const { planDeviceAnswer, acceptDeviceReply } = await import("./device/plan");
+  const { planDeviceAnswer, checkDeviceReply } = await import("./device/plan");
   const plan = planDeviceAnswer({ messages: history, pathname: ctx.pathname, actionResults });
   if (signal.aborted) return;
   const { base } = plan;
@@ -150,8 +172,12 @@ async function answerOnDevice(history: History, actionResults: ActionResult[], c
     const raw = await generateOnDevice(plan.prompt, (t) => {
       if (!signal.aborted) useNexus.setState({ draft: t, pending: false });
     });
-    text = acceptDeviceReply(raw, plan.reference);
-  } catch {
+    const check = checkDeviceReply(raw, plan.reference);
+    text = check.ok ? check.text : null;
+    // Stays in this browser's console: why the site's own wording was shown instead of the model's.
+    if (!check.ok) console.info(`NEXUS: on-device reply not used (${check.reason}); showing the site's wording.`, raw);
+  } catch (err) {
+    console.info("NEXUS: on-device model failed; showing the site's wording.", err);
     text = null;
   } finally {
     signal.removeEventListener("abort", stop);

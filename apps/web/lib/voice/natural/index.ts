@@ -108,6 +108,26 @@ function fail(message: string) {
   if (process.env.NODE_ENV !== "production") console.warn("natural voice:", message);
 }
 
+/**
+ * Browsers keep audio locked until the visitor interacts, and Safari only unlocks it inside the click or key
+ * press itself. The voice can be restored on page load, outside any click, so the next click or key press
+ * (asking a question is one) unlocks it.
+ */
+let unlockListening = false;
+function unlockOnInteraction() {
+  if (unlockListening) return;
+  unlockListening = true;
+  const unlock = () => {
+    if (!ctx) return;
+    void ctx.resume();
+    if (ctx.state === "running") {
+      for (const ev of ["pointerdown", "keydown", "touchend"]) document.removeEventListener(ev, unlock, true);
+      unlockListening = false;
+    }
+  };
+  for (const ev of ["pointerdown", "keydown", "touchend"]) document.addEventListener(ev, unlock, true);
+}
+
 /** Download (or load from the browser cache) and start the voice. Visitor-initiated only. */
 export function enableNaturalVoice() {
   if (!naturalVoiceCapable()) {
@@ -115,9 +135,10 @@ export function enableNaturalVoice() {
     return;
   }
   setPref(true);
-  // Created inside the click, so the browser lets it play.
+  // Created inside the click when there is one, so the browser lets it play; otherwise unlocked by the next one.
   ctx ??= new AudioContext();
   void ctx.resume();
+  unlockOnInteraction();
   if (!analyser) {
     analyser = ctx.createAnalyser();
     analyser.fftSize = 512;
@@ -152,7 +173,12 @@ export function disableNaturalVoice() {
 export function speakNatural(text: string, h: SpeakHandlers): boolean {
   if (!naturalVoiceReady() || !worker || !ctx) return false;
   stopNatural();
-  void ctx.resume();
+  if (ctx.state !== "running") {
+    // Still locked: try again, and use the browser's voice this time rather than play into silence.
+    void ctx.resume();
+    unlockOnInteraction();
+    return false;
+  }
   active = { id: nextId++, h, started: false, playAt: 0, sources: [], raf: 0 };
   worker.postMessage({ type: "speak", id: active.id, text });
   return true;
