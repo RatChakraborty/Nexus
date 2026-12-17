@@ -19,10 +19,11 @@ export const PRIMARY_NAV = [
 export const MORE_NAV = [
   { href: "/radio", label: "Radio" },
   { href: "/screening-room", label: "Screening Room" },
+  { href: "/arcade", label: "Arcade" },
   { href: "/contact", label: "Contact" },
 ] as const;
 
 export const NAV = [...PRIMARY_NAV, ...MORE_NAV] as const;
 
-/** Radio and Screening Room are side rooms: reached from "More" and the home page, not the footer. */
-export const SIDE_ROOMS: readonly string[] = ["/radio", "/screening-room"];
+/** Radio, Screening Room and Arcade are side rooms: reached from "More" and the home page, not the footer. */
+export const SIDE_ROOMS: readonly string[] = ["/radio", "/screening-room", "/arcade"];

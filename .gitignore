@@ -10,3 +10,4 @@ __pycache__
 # Copied from node_modules at build time (scripts/copy-ort.mjs)
 apps/web/public/ort/
 apps/web/public/piper/
+apps/web/public/arcade/vendor/

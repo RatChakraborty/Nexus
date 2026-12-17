@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/work", "/weekly", "/work/stochastic-inference-engine", "/work/nautilus", "/nexus", "/perimeter", "/about", "/resume", "/radio", "/screening-room", "/contact", "/privacy"];
+const ROUTES = ["/", "/work", "/weekly", "/work/stochastic-inference-engine", "/work/nautilus", "/nexus", "/perimeter", "/about", "/resume", "/radio", "/screening-room", "/arcade", "/contact", "/privacy"];
 
 test.describe("pages", () => {
   for (const route of ROUTES) {
@@ -155,3 +155,15 @@ test.describe("résumé", () => {
   });
 });
 
+
+test("the arcade downloads nothing until Play, then loads the game from this site", async ({ page }) => {
+  const game: string[] = [];
+  page.on("request", (r) => r.url().includes("/arcade/") && game.push(r.url()));
+  await page.goto("/arcade");
+  await expect(page.getByRole("button", { name: "Play EXODUS" })).toBeVisible();
+  expect(game.filter((u) => !u.endsWith("/arcade"))).toEqual([]);
+  await page.getByRole("button", { name: "Play EXODUS" }).click();
+  await expect(page.locator("iframe[title=EXODUS]")).toBeVisible();
+  const frame = page.frameLocator("iframe[title=EXODUS]");
+  await expect(frame.locator("#overlay-title")).toHaveText("EXODUS");
+});

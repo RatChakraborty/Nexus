@@ -1,0 +1,136 @@
+<!--
+EXEMPT CODE: This entire file is exempt.
+It defines the layout and structure of the game's interface.
+Developed with assistance from ChatGPT.
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>EXODUS</title>
+
+    <!-- Site version: styles, fonts, three.js and the game's scripts are served from this site. -->
+    <link rel="stylesheet" href="./style.css">
+    <link rel="stylesheet" href="./fonts.css">
+    <link rel="stylesheet" href="./overlay.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "../vendor/three/build/three.module.js",
+            "three/addons/": "../vendor/three/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+
+    <div id="game-container"></div>
+
+    <div id="hud">
+
+
+        <div class="fighter-hud">
+
+            <div class="fighter-name">
+                PLAYER
+            </div>
+
+            <div class="health-bar">
+                <div id="player-health-fill"
+                     class="health-fill"></div>
+            </div>
+
+            <div id="player-health-text">
+                100 / 100 HP
+            </div>
+
+        </div>
+
+        <div id="round-information">
+
+            <div id="round-timer">99</div>
+
+            <div id="level-text">LEVEL 1</div>
+
+        </div>
+
+        <div class="fighter-hud">
+
+            <div class="fighter-name" id="enemy-name">
+                SCOUT
+            </div>
+
+            <div class="health-bar">
+                <div id="enemy-health-fill"
+                     class="health-fill"></div>
+            </div>
+
+            <div id="enemy-health-text">
+                100 / 100 HP
+            </div>
+
+        </div>
+
+    </div>
+
+    <div id="controls">
+        A / D: Move |
+        J: Light Attack |
+        K: Heavy Attack |
+        S: Block
+    </div>
+
+<div id="game-overlay" class="theme-loading">
+
+    <div class="overlay-panel">
+
+        <div id="overlay-eyebrow"
+             class="overlay-eyebrow">
+            Initializing
+        </div>
+
+        <h1 id="overlay-title">EXODUS</h1>
+
+        <div id="overlay-rule"
+             class="overlay-rule">
+        </div>
+
+        <p id="overlay-message" aria-live="polite">
+            Loading station assets...
+        </p>
+
+        <div id="overlay-stats"
+             class="overlay-stats">
+        </div>
+
+        <div id="overlay-progress"
+             class="overlay-progress">
+        </div>
+
+        <button id="start-button"
+                type="button"
+                disabled>
+            LOADING
+        </button>
+
+        <div id="overlay-hint"
+             class="overlay-hint">
+        </div>
+    </div>
+</div>
+
+    <script type="module"
+            src="./renderer.js"></script>
+
+</body>
+</html>
+

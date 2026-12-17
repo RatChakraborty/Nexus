@@ -18,13 +18,17 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",
     "@diffusionstudio/piper-wasm": "^1.0.0",
+    "@fontsource/orbitron": "^5.3.1",
+    "@fontsource/rajdhani": "^5.3.1",
     "@huggingface/transformers": "^4.3.2",
     "@mintplex-labs/piper-tts-web": "^1.0.5",
     "kokoro-js": "^1.2.1",
     "motion": "^15.0.2",
     "next": "^16.5.1",
+    "pyodide": "^314.0.8",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "three": "^0.170.0",
     "zod": "^4.6.7",
     "zustand": "^5.1.0"
   },

@@ -1,0 +1,44 @@
+###############################################
+Source: https://towardsdatascience.com/modeling-games-with-markov-chains-c7b614731a7f/
+Description: I used this source to study how markov chains model games.
+###############################################
+
+###############################################
+Source: https://www.scitepress.org/Papers/2020/89858/89858.pdf
+Description: I used this source to study the design of adaptive markov chains can be used in gameplay.
+###############################################
+
+###############################################
+Source:https://medium.com/@dlcraddock/how-mortal-kombat-made-the-jump-to-super-nes-and-sega-genesis-1285c653d480
+Description: My initial inspiration for game design was mortal combat, so I read up on how/why mortal combat was designed the way it was.
+###############################################
+
+###############################################
+Source: https://www.ixiegaming.com/blog/the-art-of-2-point-5d/
+Description: This source helped me to figure out how I would configure my three.js environment for a 2.5D game, and helped me decide whether or not I should go for a fully-realized 3D game.
+###############################################
+
+###############################################
+Source: https://pmc.ncbi.nlm.nih.gov/articles/PMC5862921/
+Description: This source helped refresh sampling techniques from markov chains for me, which I implemented into the adaptive markov enemy.
+###############################################
+
+###############################################
+Source: https://quaternius.com/packs/modularscifimegakit
+Description: I used this asset pack to construct the 3D spacecraft environment, including floor panels, walls, doors, structural columns and associated textures. These externally sourced assets are exempt.
+###############################################
+
+###############################################
+Source: https://quaternius.com/packs/scifiessentialskit.html
+Description: I used this asset pack for the three animated robotic enemies (Enemy_EyeDrone for Sentinel, Enemy_QuadShell for Overseer, and Enemy_Trilobite for Scout), as well as environmental props, textures and animations. These externally sourced assets are exempt.
+###############################################
+
+###############################################
+Source: https://github.com/mrdoob/three.js/tree/r170/examples/models/gltf/RobotExpressive
+Description: I used the RobotExpressive model from the Three.js example repository as the playable character, including its skeletal rig and preexisting movement, attack, idle and defeat animations. These externally sourced assets are exempt.
+###############################################
+
+###############################################
+Source: https://quaternius.com/packs/ultimatespacekit.html
+Description: I used this asset pack for character and environment models during the initial development and prototyping stages of EXODUS. These externally sourced assets are exempt.
+###############################################

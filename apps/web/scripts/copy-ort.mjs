@@ -33,3 +33,22 @@ for (const f of ["piper_phonemize.wasm", "piper_phonemize.data"]) {
   copyFileSync(src, join(piperOut, f));
 }
 console.log("copied Piper phonemizer files to public/piper");
+
+// The Arcade's EXODUS game: Pyodide (its Python runs in the browser), three.js 0.170 and its fonts, served from this site.
+const vendor = join(here, "..", "public", "arcade", "vendor");
+const copies = [
+  [join(modules, "pyodide"), join(vendor, "pyodide"), ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]],
+  [join(modules, "three", "build"), join(vendor, "three", "build"), ["three.module.js"]],
+  [join(modules, "three", "examples", "jsm"), join(vendor, "three", "examples", "jsm"), ["loaders/GLTFLoader.js", "utils/BufferGeometryUtils.js"]],
+  [join(modules, "@fontsource", "orbitron", "files"), join(vendor, "fonts"), ["orbitron-latin-500-normal.woff2", "orbitron-latin-700-normal.woff2", "orbitron-latin-900-normal.woff2"]],
+  [join(modules, "@fontsource", "rajdhani", "files"), join(vendor, "fonts"), ["rajdhani-latin-500-normal.woff2", "rajdhani-latin-600-normal.woff2"]],
+];
+for (const [from, to, files] of copies) {
+  for (const f of files) {
+    const src = join(from, f);
+    if (!existsSync(src)) throw new Error(`missing ${src}`);
+    mkdirSync(dirname(join(to, f)), { recursive: true });
+    copyFileSync(src, join(to, f));
+  }
+}
+console.log("copied the Arcade's Pyodide, three.js and font files to public/arcade/vendor");
