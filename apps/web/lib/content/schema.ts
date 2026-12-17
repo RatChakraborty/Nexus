@@ -241,6 +241,8 @@ const isoDate = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))
 export const weeklySchema = z
   .object({
     intro: z.string().nullable(),
+    /** Ids of experience events to leave off the Weekly page (they stay on About). */
+    exclude: z.array(slug).default([]),
     entries: z.array(
       z
         .object({

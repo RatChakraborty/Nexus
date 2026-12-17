@@ -1,6 +1,25 @@
 {
   "intro": "Weekly builds, hackathon projects and news, newest first.",
-  "entries": [],
+  "exclude": [
+    "paper-molecular-2023"
+  ],
+  "entries": [
+    {
+      "id": "pact",
+      "date": "2026-11",
+      "kind": "weekly",
+      "title": "Pact",
+      "summary": "AI agents negotiate a contract; a trusted host makes sure they cannot overspend, expose private limits, change approved terms or pay without human consent.",
+      "links": [
+        {
+          "label": "Guided demo",
+          "href": "https://pact-agentic-commerce.vercel.app/demo",
+          "kind": "demo"
+        }
+      ],
+      "projectSlug": "pact"
+    }
+  ],
   "review": {
     "status": "approved",
     "note": "Owner adds entries here. Hackathons already listed under experience events appear on the Weekly page automatically, so don't repeat them here."

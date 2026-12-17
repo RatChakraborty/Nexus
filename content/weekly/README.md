@@ -20,4 +20,6 @@ Add an entry to `entries` in `log.json` for each weekly project, hackathon or pi
 - `links`: optional. Each needs `label`, `href` (https, or a `/path` on this site) and `kind` (`repository`, `demo`, `paper`, `docs`, `deck`, `github`, `linkedin`, `x`, `email` or `other`).
 - `projectSlug`: optional, links the entry to a full project page under `content/projects`.
 
+To leave one of those experience events off the Weekly page (it stays on About), add its `id` to `exclude`.
+
 Hackathons and papers already listed under `events` in `content/experience/experience.json` appear on the Weekly page automatically, so don't add them twice. If the build fails after an edit, the error names the field that's wrong.

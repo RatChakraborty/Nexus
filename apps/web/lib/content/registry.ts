@@ -106,7 +106,7 @@ export const updates: Update[] = (() => {
   const own = weekly.entries.map((e) => ({ ...e }));
   const ids = new Set(own.map((e) => e.id));
   const fromEvents: Update[] = experience.events
-    .filter((e) => !ids.has(e.id))
+    .filter((e) => !ids.has(e.id) && !weekly.exclude.includes(e.id))
     .map((e) => ({ id: e.id, date: e.date, kind: e.kind === "hackathon" ? "hackathon" : "news", title: e.title, summary: e.summary, links: [], projectSlug: e.projectSlug }));
   const key = (d: string) => (d.length === 7 ? `${d}-00` : d);
   return [...own, ...fromEvents].sort((a, b) => key(b.date).localeCompare(key(a.date)) || a.title.localeCompare(b.title));
@@ -128,6 +128,10 @@ export function formatDate(d: string): string {
       throw new Error(`weekly entry ${e.id} references unknown project ${e.projectSlug}`);
     }
   }
+}
+
+for (const id of weekly.exclude) {
+  if (!experience.events.some((e) => e.id === id)) throw new Error(`weekly exclude lists unknown event ${id}`);
 }
 
 for (const event of experience.events) {
