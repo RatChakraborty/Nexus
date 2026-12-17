@@ -1,10 +1,65 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import { DEVICE_MODEL } from "@/lib/assistant/device/config";
 import { deviceOptedIn, disableDevice, enableDevice } from "@/lib/assistant/device";
 import { useNexus } from "@/lib/store";
 import styles from "./Companion.module.css";
+
+const NUDGE_KEY = "nexus.device-nudge-dismissed";
+
+/** "about 240 MB" (or a range when the WebGPU and WebAssembly builds differ). */
+export function deviceModelSize(): string {
+  const [lo, hi] = [DEVICE_MODEL.sizeMb.webgpu, DEVICE_MODEL.sizeMb.wasm].map((mb) => Math.round(mb / 10) * 10);
+  return lo === hi ? `about ${lo} MB` : `${lo}\u2013${hi} MB`;
+}
+
+/** A one-line invitation in the conversation, until the visitor turns the model on or says not now. */
+const nudgeListeners = new Set<() => void>();
+let nudgeHiddenThisVisit = false;
+function subscribeNudge(fn: () => void) {
+  nudgeListeners.add(fn);
+  return () => nudgeListeners.delete(fn);
+}
+function nudgeDismissed(): boolean {
+  if (nudgeHiddenThisVisit) return true;
+  try {
+    return window.localStorage.getItem(NUDGE_KEY) === "1" || deviceOptedIn();
+  } catch {
+    return false;
+  }
+}
+
+export function DeviceNudge() {
+  const device = useNexus((s) => s.device);
+  // Hidden on the server and until the browser says otherwise, so it never flashes.
+  const dismissed = useSyncExternalStore(subscribeNudge, nudgeDismissed, () => true);
+  if (dismissed || device !== "off") return null;
+  const notNow = () => {
+    nudgeHiddenThisVisit = true;
+    try {
+      window.localStorage.setItem(NUDGE_KEY, "1");
+    } catch {
+      /* storage can be unavailable; it stays hidden for this visit */
+    }
+    nudgeListeners.forEach((fn) => fn());
+  };
+  return (
+    <p className={styles.nudge}>
+      <span>
+        Let NEXUS write its own answers with a small AI model that runs in your browser ({deviceModelSize()}, downloaded once).
+      </span>
+      <span className={styles.nudgeActions}>
+        <button type="button" className={styles.nudgeOn} onClick={enableDevice}>
+          Turn it on
+        </button>
+        <button type="button" className={styles.linkBtn} onClick={notNow}>
+          Not now
+        </button>
+      </span>
+    </p>
+  );
+}
 
 /** Opt-in switch for the small model that answers inside the visitor's browser. */
 export function DeviceModelControl() {
@@ -17,8 +72,7 @@ export function DeviceModelControl() {
     if (deviceOptedIn() && useNexus.getState().device === "off") enableDevice();
   }, []);
 
-  const [lo, hi] = [DEVICE_MODEL.sizeMb.webgpu, DEVICE_MODEL.sizeMb.wasm].map((mb) => Math.round(mb / 10) * 10);
-  const size = lo === hi ? `about ${lo} MB` : `${lo}–${hi} MB`;
+  const size = deviceModelSize();
 
   return (
     <div className={styles.device} data-state={device}>

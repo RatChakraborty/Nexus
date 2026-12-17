@@ -73,3 +73,24 @@ test("on-device model and natural voice are opt-in and download nothing until tu
   await expect(page).toHaveURL(/\/work\/nautilus$/, { timeout: 10_000 });
   expect(external).toEqual([]);
 });
+
+test("the conversation invites visitors to try the on-device model until they say not now", async ({ page }) => {
+  const external: string[] = [];
+  page.on("request", (r) => {
+    if (/huggingface\.co|hf\.co/.test(r.url())) external.push(r.url());
+  });
+  await page.goto("/");
+  const panel = await openPanel(page);
+  const invite = panel.getByText(/small AI model that runs in your browser/);
+  await expect(invite).toBeVisible();
+  // Opening settings shows the full switch instead, never both.
+  await panel.getByRole("button", { name: "NEXUS settings" }).click();
+  await expect(invite).toHaveCount(0);
+  await panel.getByRole("button", { name: "NEXUS settings" }).click();
+  await panel.getByRole("button", { name: "Not now" }).click();
+  await expect(invite).toHaveCount(0);
+  await page.reload();
+  const again = await openPanel(page);
+  await expect(again.getByText(/small AI model that runs in your browser/)).toHaveCount(0);
+  expect(external).toEqual([]);
+});

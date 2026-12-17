@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { endSession, interrupt, sendMessage, setSpeakReplies, startVoice, stopVoice } from "@/lib/assistant/client";
 import { useNexus } from "@/lib/store";
-import { DeviceModelControl } from "./DeviceModelControl";
+import { DeviceModelControl, DeviceNudge } from "./DeviceModelControl";
 import { NaturalVoiceControl } from "./NaturalVoiceControl";
 import styles from "./Companion.module.css";
 
@@ -162,6 +162,8 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
             ))}
           </div>
         ) : null}
+
+        {settingsOpen ? null : <DeviceNudge />}
 
         {settingsOpen ? (
           <div id="nexus-settings" className={styles.settings}>
