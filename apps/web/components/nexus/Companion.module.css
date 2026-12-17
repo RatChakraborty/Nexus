@@ -278,38 +278,34 @@
 /* The invitation to turn on the on-device model: one quiet line at the foot of the bubble. */
 .nudge {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.6rem;
-  margin: 0 1.1rem;
-  padding: 0.55rem 0 0.75rem;
-  border-top: 1px solid var(--rule);
-  font-size: 0.78rem;
-  line-height: 1.3;
-  color: var(--ink-soft);
+  gap: 0.35rem 0.8rem;
+  margin: 0 0.7rem 0.2rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 14px;
+  background: #e6eef0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--ink);
   flex: none;
 }
 .nudge > span:first-child {
-  flex: 1 1 auto;
-  min-width: 0;
+  flex: 1 1 14rem;
 }
-.nudgeOn,
-.nudgeX {
-  font: 500 0.78rem/1 var(--font-body);
-  border: 0;
-  background: none;
-  padding: 0.2rem 0;
-  cursor: pointer;
-  flex: none;
+.nudgeActions {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
 }
 .nudgeOn {
-  color: var(--robot-blue-ink);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-.nudgeX {
-  color: var(--ink-soft);
-  font-size: 1rem;
-  padding: 0.1rem 0.2rem;
+  font: 500 0.8rem/1 var(--font-body);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.4rem 0.75rem;
+  background: var(--robot-blue-ink);
+  color: #fff;
+  cursor: pointer;
 }
 
 /* The ask box sits beside the robot, level with it. */

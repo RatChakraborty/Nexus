@@ -97,6 +97,8 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
           </div>
         </header>
 
+        {settingsOpen ? null : <DeviceNudge />}
+
         <ol ref={listRef} className={styles.transcript} aria-live="polite" aria-relevant="additions">
           {transcript.map((t) => (
             <li key={t.id} className={styles[`msg_${t.role}`]}>
@@ -153,7 +155,7 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
           {interim ? <li className={styles.msg_interim}>{interim}…</li> : null}
         </ol>
 
-        {transcript.length <= 1 ? (
+        {transcript.length <= 1 && pathname === "/" ? (
           <div className={styles.suggestions}>
             {SUGGESTIONS.map((s) => (
               <button key={s} type="button" onClick={() => void sendMessage(s, { router, pathname })}>
@@ -162,8 +164,6 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
             ))}
           </div>
         ) : null}
-
-        {settingsOpen ? null : <DeviceNudge />}
 
         {settingsOpen ? (
           <div id="nexus-settings" className={styles.settings}>

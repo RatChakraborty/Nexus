@@ -46,14 +46,18 @@ function say(text: string) {
   });
 }
 
+/** Away from the home page the greeting stays short, with no suggestions under it. */
+export const SHORT_GREETING = (name: string) => `Hello, I'm NEXUS! Ask me any questions you have about ${name}.`;
+
 export function greet(name: string) {
   const s = useNexus.getState();
   s.activate();
   if (s.transcript.length === 0) {
-    s.push({ role: "assistant", text: GREETING(name) });
+    const text = window.location.pathname === "/" ? GREETING(name) : SHORT_GREETING(name);
+    s.push({ role: "assistant", text });
     useNexus.setState({ avatar: "happy" });
     window.setTimeout(() => {
-      if (useNexus.getState().avatar === "happy") say(GREETING(name));
+      if (useNexus.getState().avatar === "happy") say(text);
     }, 450);
   }
 }

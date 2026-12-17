@@ -46,13 +46,17 @@ export function DeviceNudge() {
   };
   return (
     <p className={styles.nudge}>
-      <span>Try the on-device AI model ({deviceModelSize().replace("about ", "")})</span>
-      <button type="button" className={styles.nudgeOn} onClick={enableDevice}>
-        Turn on
-      </button>
-      <button type="button" className={styles.nudgeX} onClick={notNow} aria-label="Not now" title="Not now">
-        ×
-      </button>
+      <span>
+        Let NEXUS write its own answers with a small AI model that runs in your browser ({deviceModelSize()}, downloaded once).
+      </span>
+      <span className={styles.nudgeActions}>
+        <button type="button" className={styles.nudgeOn} onClick={enableDevice}>
+          Turn it on
+        </button>
+        <button type="button" className={styles.linkBtn} onClick={notNow}>
+          Not now
+        </button>
+      </span>
     </p>
   );
 }
