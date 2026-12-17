@@ -28,10 +28,6 @@
 .entries li:last-child {
   border-bottom: 0;
 }
-/* Two entry lists in a row (experience, then events) keep the rule between them. */
-.entries:has(+ .entries) > li:last-child {
-  border-bottom: 1px solid var(--rule);
-}
 /* The About bio runs the full width of the page. */
 .head .wide {
   max-width: none;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { bioParagraphs, experience, formatMonth, getProject, profile, profileDescription, projectHref } from "@/lib/content/registry";
+import { bioParagraphs, experience, profile, profileDescription } from "@/lib/content/registry";
 import styles from "../page.module.css";
 
 export const metadata: Metadata = { title: "About", description: profileDescription, alternates: { canonical: "/about" } };
@@ -50,22 +50,6 @@ export default function About() {
           ) : (
             <p className={styles.pending}>Work history will appear here once the résumé is published.</p>
           )}
-          <ul className={styles.entries} aria-label="Hackathons, papers and events">
-            {experience.events.map((e) => {
-              const p = e.projectSlug ? getProject(e.projectSlug) : undefined;
-              return (
-                <li key={e.id}>
-                  <p className={styles.entryTitle}>{e.title}</p>
-                  <p className={styles.entryMeta}>
-                    {formatMonth(e.date)} · {e.kind}
-                  </p>
-                  <p>
-                    {e.summary} {p ? <Link href={projectHref(p)}>Read about {p.title} →</Link> : null}
-                  </p>
-                </li>
-              );
-            })}
-          </ul>
         </div>
       </section>
 
