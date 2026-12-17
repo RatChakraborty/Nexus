@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { experience, formatMonth, getProject, profile, projectHref } from "@/lib/content/registry";
+import { bioParagraphs, experience, formatMonth, getProject, profile, profileDescription, projectHref } from "@/lib/content/registry";
 import styles from "../page.module.css";
 
-export const metadata: Metadata = { title: "About", description: profile.summary, alternates: { canonical: "/about" } };
+export const metadata: Metadata = { title: "About", description: profileDescription, alternates: { canonical: "/about" } };
 
 export default function About() {
   return (
@@ -11,7 +11,11 @@ export default function About() {
       <header className={styles.head}>
         <p className="eyebrow">About</p>
         <h1>{profile.name}</h1>
-        <p className={`lede ${styles.wide}`}>{profile.summary}</p>
+        {bioParagraphs.map((para) => (
+          <p key={para} className={`lede ${styles.wide}`}>
+            {para}
+          </p>
+        ))}
         {profile.current ? (
           <p>
             <Link href={profile.current.href}>{profile.current.text}</Link>

@@ -78,6 +78,9 @@ export const allProjects: Project[] = validateProjects(RAW_PROJECTS);
 export const showUnreviewed = process.env.NEXUS_SHOW_UNREVIEWED === "1";
 export const projects: Project[] = allProjects.filter((p) => showUnreviewed || p.review.status !== "needs-owner");
 export const profile: Profile = parse("profile.json", profileSchema, profileJson);
+/** The bio split at blank lines; the first paragraph doubles as the page description. */
+export const bioParagraphs = profile.summary.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+export const profileDescription = bioParagraphs[0];
 export const experience: Experience = parse("experience.json", experienceSchema, experienceJson);
 export const resumes: Resumes = parse("resumes.json", resumesSchema, resumesJson);
 export const perimeterPage: PerimeterPage = parse("perimeter/page.json", perimeterPageSchema, perimeterJson);

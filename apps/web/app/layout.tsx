@@ -3,7 +3,7 @@ import { Hanken_Grotesk, IBM_Plex_Mono } from "next/font/google";
 import { CompanionLoader } from "@/components/nexus/CompanionLoader";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
-import { profile } from "@/lib/content/registry";
+import { profile, profileDescription } from "@/lib/content/registry";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
 
@@ -16,10 +16,10 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
   title: { default: `${profile.name}`, template: `%s · ${profile.name}` },
-  description: profile.summary,
+  description: profileDescription,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: profile.name, title: profile.name, description: profile.summary, url: "/" },
-  twitter: { card: "summary_large_image", title: profile.name, description: profile.summary },
+  openGraph: { type: "website", siteName: profile.name, title: profile.name, description: profileDescription, url: "/" },
+  twitter: { card: "summary_large_image", title: profile.name, description: profileDescription },
 };
 
 export const viewport: Viewport = { themeColor: "#f4f1e9", width: "device-width", initialScale: 1 };
