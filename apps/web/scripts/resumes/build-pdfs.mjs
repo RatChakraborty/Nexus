@@ -8,8 +8,8 @@
 // ATS: every PDF is one column of real text in reading order (no tables, text boxes or images), set in a static
 // TrueType font with ligatures off so it extracts letter for letter. tests/unit/resume-pdf.test.ts checks this.
 //
-// Email and phone come from content/resume-contact.json ({ "email": "…", "phone": "…" }) when that file exists.
-// Without it they are left out, and the build fails if either turns up anywhere else.
+// Email and phone come from content/resume-contact.json ({ "email": "…", "phone": "…" }); Ratul approved publishing
+// them (Dec 2026). Without that file they are left out, and the build fails if either turns up anywhere else.
 import { chromium } from "@playwright/test";
 import { existsSync, readFileSync, mkdirSync } from "node:fs";
 import { createRequire } from "node:module";
