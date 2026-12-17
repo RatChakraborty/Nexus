@@ -30,7 +30,7 @@
     "Every result is checked: token ids must match the base commit exactly, and fine-tuned models are tested on databases or problems they never saw, averaged over three training seeds."
   ],
   "architecture": null,
-  "contribution": "Group work for White Circle's Halo Competition, with Raunak Mondal as team lead. The group made Halo's tokenize stage faster on seven model families and fine-tuned five open models with Halo, submitting each as its own entry.",
+  "contribution": "Group work for White Circle's Halo Competition, split between Ratul and Raunak Mondal. Raunak is listed as team lead in the repository, but the work was shared. Together they made Halo's tokenize stage faster on seven model families and fine-tuned five open models with Halo, submitting each as its own entry.",
   "decisions": [
     {
       "title": "Repeat the training, not the eval",
@@ -89,6 +89,6 @@
   ],
   "review": {
     "status": "draft",
-    "note": "Owner confirmed (Dec 2026) this was group work for the Halo Competition; numbers read from the team's committed writeups."
+    "note": "Owner confirmed (Dec 2026) this was group work for the Halo Competition, split with Raunak Mondal; numbers read from the team's committed writeups."
   }
 }
