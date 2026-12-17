@@ -1,0 +1,94 @@
+{
+  "slug": "halo",
+  "title": "Halo",
+  "summary": "Entries to White Circle's Halo Competition across twelve tracks: Halo's tokenize stage made 81–143x faster with identical tokens, and small open models fine-tuned with Halo to write better SQL and solve more maths problems.",
+  "status": "completed",
+  "statusNote": "Halo Competition entries · Dec 2026",
+  "featured": false,
+  "order": 15,
+  "updated": "2026-12",
+  "categories": [
+    "Training infrastructure",
+    "Fine-tuning",
+    "Performance"
+  ],
+  "kinds": ["AI & ML", "Software"],
+  "technologies": [
+    "Python",
+    "Rust",
+    "PyTorch",
+    "Hugging Face",
+    "LoRA",
+    "vLLM",
+    "Modal"
+  ],
+  "problem": "Halo is White Circle's open-source framework for training language models. Its competition asked teams to make a stage of Halo faster on one model family, or to post-train an open model on a task of their choosing, with results that judges could reproduce.",
+  "approach": [
+    "Tokenization (seven tracks): instead of mapping over documents one at a time, Halo hands the whole text column to gigatoken's Rust encoder in one parallel call, with the encoder built on threads while the data loads and a checked tokenizer snapshot that skips loading the tokenizer through transformers.",
+    "Each model family needed its own fix, such as Mistral's 1,000 control tokens at ids 0–999, Nemotron's byte tokens cut to 8 bits by stock gigatoken, and Gemma 4's SentencePiece tokenizer, built from a saved snapshot.",
+    "Fine-tuning (five tracks): LoRA adapters trained with Halo on Spider for text-to-SQL, and Qwen3-1.7B trained on its own correct answers to GSM8K problems (rejection-sampling fine-tuning).",
+    "Every result is checked: token ids must match the base commit exactly, and fine-tuned models are tested on databases or problems they never saw, averaged over three training seeds."
+  ],
+  "architecture": null,
+  "contribution": "Team project with Raunak Mondal, the team lead. The code is on Raunak's fork of Halo.",
+  "decisions": [
+    {
+      "title": "Repeat the training, not the eval",
+      "body": "Greedy decoding gives the same answers on every eval run, so each fine-tune was trained three times with different seeds and the mean is reported."
+    },
+    {
+      "title": "Identical tokens or nothing",
+      "body": "A faster tokenizer only counts if every token id, row boundary and order matches the original, so each speedup was checked against the base commit's batch digests."
+    }
+  ],
+  "challenges": [
+    "The first tokenization change was only 1.4x faster; most of the later gain came from costs that looked minor, such as how long the tokenizer takes to load."
+  ],
+  "results": [
+    {
+      "label": "Tokenize stage, Qwen3-4B",
+      "value": "142.75x",
+      "context": "Official run of the submitted commit against the base, median of three, on CPU, with identical tokens. The other six families ranged from 80.73x (Gemma 4) to 133.65x (Muse Glimmer 30B).",
+      "source": "raunak2007/halo, branches work and opt-*, competition/WRITEUP.md"
+    },
+    {
+      "label": "Text-to-SQL, Ministral 3 8B",
+      "value": "63.64% → 77.44%",
+      "context": "Spider dev on databases unseen in training, mean of three seeds. Inkling-2-Mini went from 71.66% to 82.01%, Muse Glimmer 30B from 70.79% to 79.33% and Nemotron 3.5 Lightning from 67.41% to 72.63%.",
+      "source": "raunak2007/halo, branches ft-mistral, ft-inkling, ft-meta, ft-nemotron, competition/WRITEUP.md"
+    },
+    {
+      "label": "Maths, Qwen3-1.7B",
+      "value": "74.60% → 78.38%",
+      "context": "5,000 fresh GSM-Symbolic problems, mean of three seeds, after training on the model's own correct answers.",
+      "source": "raunak2007/halo, branch ft-hf, competition/WRITEUP.md"
+    }
+  ],
+  "limitations": [
+    "The SQL models were tested only on Spider dev, which has been public since 2018, so the base models may have seen it during pretraining.",
+    "The maths fine-tune lowers MMLU scores, because the tuned model reasons step by step instead of answering with a single letter."
+  ],
+  "testEvidence": "The competition kit's equivalence checks on token ids, and committed eval summaries for the base model and each of the three tuned seeds.",
+  "links": [
+    {
+      "label": "Code on GitHub",
+      "href": "https://github.com/raunak2007/halo",
+      "kind": "repository"
+    },
+    {
+      "label": "Tokenization writeup",
+      "href": "https://github.com/raunak2007/halo/blob/work/competition/WRITEUP.md",
+      "kind": "docs"
+    }
+  ],
+  "demo": null,
+  "collaborators": ["Raunak Mondal"],
+  "sources": [
+    "competition/WRITEUP.md on each branch",
+    "competition/submission.yaml on each branch"
+  ],
+  "review": {
+    "status": "draft",
+    "note": "Owner asked (Dec 2026) for this work to be listed; numbers read from the team's committed writeups. Contribution wording awaits the owner's confirmation."
+  }
+}

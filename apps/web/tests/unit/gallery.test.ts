@@ -30,10 +30,10 @@ describe("work gallery", () => {
       ["asl-translation-benchmark", "frontendslm", "greek-linguistic-evolution", "marketbugs", "minerva", "molecular-embeddings"].sort(),
     );
     expect(under("AI & ML")).toEqual(
-      ["asl-translation-benchmark", "frontendslm", "insight", "marketbugs", "minerva", "molecular-embeddings", "nautilus", "nexus", "pact", "perimeter"].sort(),
+      ["asl-translation-benchmark", "frontendslm", "halo", "insight", "marketbugs", "minerva", "molecular-embeddings", "nautilus", "nexus", "pact", "perimeter"].sort(),
     );
     expect(under("Software")).toEqual(
-      ["assembly-snake", "exodus", "insight", "intent", "nautilus", "nexus", "pact", "perimeter", "stochastic-inference-engine"].sort(),
+      ["assembly-snake", "exodus", "halo", "insight", "intent", "nautilus", "nexus", "pact", "perimeter", "stochastic-inference-engine"].sort(),
     );
     // "All" is every project once; every project is under at least one filter, and its card label is one of its kinds.
     expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length);

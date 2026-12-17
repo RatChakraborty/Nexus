@@ -17,6 +17,7 @@ describe("weekly page", () => {
     for (const e of experience.events) expect(updates.some((u) => u.id === e.id)).toBe(!weekly.exclude.includes(e.id));
     expect(updates.some((u) => u.id === "paper-molecular-2023")).toBe(false);
     expect(updates.some((u) => u.id === "pact")).toBe(true);
+    expect(updates.some((u) => u.id === "halo-competition")).toBe(true);
     const key = (d: string) => (d.length === 7 ? `${d}-00` : d);
     for (let i = 1; i < updates.length; i++) expect(key(updates[i - 1].date) >= key(updates[i].date)).toBe(true);
   });

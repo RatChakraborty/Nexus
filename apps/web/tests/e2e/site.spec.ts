@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-const ROUTES = ["/", "/work", "/weekly", "/work/stochastic-inference-engine", "/work/nautilus", "/nexus", "/perimeter", "/about", "/resume", "/radio", "/screening-room", "/arcade", "/contact", "/privacy"];
+const ROUTES = ["/", "/work", "/weekly", "/work/stochastic-inference-engine", "/work/nautilus", "/work/halo", "/nexus", "/perimeter", "/about", "/resume", "/radio", "/screening-room", "/arcade", "/contact", "/privacy"];
 
 test.describe("pages", () => {
   for (const route of ROUTES) {

@@ -5,6 +5,21 @@
   ],
   "entries": [
     {
+      "id": "halo-competition",
+      "date": "2026-12-14",
+      "kind": "hackathon",
+      "title": "Halo Competition",
+      "summary": "Twelve entries with Raunak Mondal to White Circle's Halo Competition: Halo's tokenize stage made up to 142.75x faster with identical tokens, and small open models fine-tuned to write better SQL.",
+      "links": [
+        {
+          "label": "Code on GitHub",
+          "href": "https://github.com/raunak2007/halo",
+          "kind": "repository"
+        }
+      ],
+      "projectSlug": "halo"
+    },
+    {
       "id": "pact",
       "date": "2026-11",
       "kind": "weekly",

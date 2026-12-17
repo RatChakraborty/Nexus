@@ -23,6 +23,7 @@ import p12 from "@content/projects/molecular-embeddings.json";
 import p13 from "@content/projects/greek-linguistic-evolution.json";
 import p14 from "@content/projects/perimeter.json";
 import p15 from "@content/projects/exodus.json";
+import p16 from "@content/projects/halo.json";
 import resumesJson from "@content/resumes.json";
 import perimeterJson from "@content/perimeter/page.json";
 import weeklyJson from "@content/weekly/log.json";
@@ -46,7 +47,7 @@ import {
   type WeeklyEntry,
 } from "./schema";
 
-export const RAW_PROJECTS: unknown[] = [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15];
+export const RAW_PROJECTS: unknown[] = [p1, p2, p3, p4, p5, p6, p7, p8, p9, p10, p11, p12, p13, p14, p15, p16];
 
 function parse<T>(label: string, schema: { safeParse: (v: unknown) => { success: true; data: T } | { success: false; error: { issues: { path: PropertyKey[]; message: string }[] } } }, value: unknown): T {
   const result = schema.safeParse(value);
