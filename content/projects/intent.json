@@ -12,6 +12,7 @@
     "Agents",
     "Small models"
   ],
+  "kinds": ["Software"],
   "technologies": [
     "TypeScript",
     "Atlassian Forge",

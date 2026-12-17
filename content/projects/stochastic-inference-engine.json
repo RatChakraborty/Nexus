@@ -13,6 +13,7 @@
     "Statistics",
     "Quantitative finance"
   ],
+  "kinds": ["Software"],
   "technologies": [
     "Python",
     "NumPy",

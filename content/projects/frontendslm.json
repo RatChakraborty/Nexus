@@ -12,6 +12,7 @@
     "Evaluation",
     "Front-end generation"
   ],
+  "kinds": ["AI & ML", "Research"],
   "technologies": [
     "Python",
     "Qwen 4B",

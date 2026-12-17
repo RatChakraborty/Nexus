@@ -13,6 +13,7 @@
     "Small models",
     "Software debugging"
   ],
+  "kinds": ["Research", "AI & ML"],
   "technologies": [
     "Python",
     "Gemma 4 E4B",

@@ -15,6 +15,7 @@
     "Model compression",
     "Interaction design"
   ],
+  "kinds": ["AI & ML", "Software"],
   "technologies": [
     "Next.js",
     "React",

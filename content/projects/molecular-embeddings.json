@@ -13,6 +13,7 @@
     "Computational chemistry",
     "Machine learning"
   ],
+  "kinds": ["Research", "AI & ML"],
   "technologies": [
     "SimCLR",
     "MPNN",

@@ -5,6 +5,10 @@ const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "slug must be kebab-
 const yearMonth = z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/, "expected YYYY-MM");
 const httpsUrl = z.url({ protocol: /^https$/ });
 
+/** The Work page filters (besides "All"). A project can be in several. */
+export const WORK_KINDS = ["Research", "AI & ML", "Software"] as const;
+export type WorkKind = (typeof WORK_KINDS)[number];
+
 export const reviewSchema = z.object({
   status: z.enum(["draft", "needs-owner", "approved"]),
   note: z.string(),
@@ -38,6 +42,11 @@ export const projectSchema = z
     order: z.number().int().positive(),
     updated: yearMonth,
     categories: z.array(z.string()).min(1),
+    /** Which Work filters list the project; the first is the label shown on its card and decides its home-page column. */
+    kinds: z
+      .array(z.enum(WORK_KINDS))
+      .min(1)
+      .refine((k) => new Set(k).size === k.length, "a kind is listed twice"),
     technologies: z.array(z.string()).min(1),
     problem: z.string().min(1),
     approach: z.array(z.string()).min(1),

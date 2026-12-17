@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { projectHref } from "@/lib/content/registry";
 import type { Project } from "@/lib/content/schema";
-import { KINDS, kindOf, oneLine, type Kind } from "@/lib/work/gallery";
+import { KINDS, inKind, kindOf, oneLine, type Kind } from "@/lib/work/gallery";
 import { Gallery } from "./Gallery";
 import styles from "./WorkBrowser.module.css";
 
 export function WorkBrowser({ featured, archive }: { featured: Project[]; archive: Project[] }) {
   const [kind, setKind] = useState<Kind | "All">("All");
-  const show = (p: Project) => kind === "All" || kindOf(p) === kind;
+  const show = (p: Project) => kind === "All" || inKind(p, kind);
   const f = featured.filter(show);
   const a = archive.filter(show);
 

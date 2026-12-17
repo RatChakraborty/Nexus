@@ -12,6 +12,7 @@
     "Small models",
     "Model compression"
   ],
+  "kinds": ["Research", "AI & ML"],
   "technologies": [
     "Python",
     "PyTorch",

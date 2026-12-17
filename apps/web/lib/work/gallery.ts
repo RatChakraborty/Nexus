@@ -1,4 +1,4 @@
-import type { Project } from "@/lib/content/schema";
+import { WORK_KINDS, type Project, type WorkKind } from "@/lib/content/schema";
 
 /** Presentation only: which projects lead the gallery, and the real images shown for them. Facts stay in content/. */
 export type Visual = { src: string; width: number; height: number; alt: string; mat: "paper" | "deep" | "dark" | "blue" };
@@ -34,14 +34,17 @@ export const VISUALS: Record<string, Visual> = {
 /** What would make a good image, shown until the owner supplies one. */
 export const VISUAL_WANTED: Record<string, string> = {};
 
-export type Kind = "Research" | "AI & ML" | "Software";
-export const KINDS: readonly Kind[] = ["Research", "AI & ML", "Software"];
+export type Kind = WorkKind;
+export const KINDS: readonly Kind[] = WORK_KINDS;
 
-export function kindOf(p: Pick<Project, "categories">): Kind {
-  const c = p.categories.join(" ").toLowerCase();
-  if (/\bresearch\b|\bpaper\b/.test(c)) return "Research";
-  if (/model|agent|machine learning|\bnlp\b|\bai\b|vision|reinforcement/.test(c)) return "AI & ML";
-  return "Software";
+/** The project's main kind: the label on its card. */
+export function kindOf(p: Pick<Project, "kinds">): Kind {
+  return p.kinds[0];
+}
+
+/** Whether a Work filter lists the project (a project can be in several). */
+export function inKind(p: Pick<Project, "kinds">, kind: Kind): boolean {
+  return p.kinds.includes(kind);
 }
 
 /** A short label from the first two categories. */

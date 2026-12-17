@@ -12,6 +12,7 @@
     "NLP",
     "Computational linguistics"
   ],
+  "kinds": ["Research"],
   "technologies": [
     "Python",
     "spaCy (grc_perseus_sm)",

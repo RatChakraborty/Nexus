@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getProject, profile, projects } from "@/lib/content/registry";
-import { GALLERY, GALLERY_SPAN, KINDS, VISUAL_WANTED, VISUALS, kindOf, oneLine } from "@/lib/work/gallery";
+import { GALLERY, GALLERY_SPAN, KINDS, VISUAL_WANTED, VISUALS, inKind, kindOf, oneLine } from "@/lib/work/gallery";
 
 describe("work gallery", () => {
   it("leads with six real projects, each with an image or a stated need", () => {
@@ -24,10 +24,23 @@ describe("work gallery", () => {
     }
   });
 
-  it("files every project under exactly one kind, with research where the content says so", () => {
-    for (const p of projects) expect(KINDS).toContain(kindOf(p));
-    expect(kindOf(getProject("molecular-embeddings")!)).toBe("Research");
-    expect(kindOf(getProject("assembly-snake")!)).toBe("Software");
+  it("lists exactly the intended projects under each Work filter", () => {
+    const under = (k: (typeof KINDS)[number]) => projects.filter((p) => inKind(p, k)).map((p) => p.slug).sort();
+    expect(under("Research")).toEqual(
+      ["asl-translation-benchmark", "frontendslm", "greek-linguistic-evolution", "marketbugs", "minerva", "molecular-embeddings"].sort(),
+    );
+    expect(under("AI & ML")).toEqual(
+      ["asl-translation-benchmark", "frontendslm", "insight", "marketbugs", "minerva", "molecular-embeddings", "nautilus", "nexus", "pact", "perimeter"].sort(),
+    );
+    expect(under("Software")).toEqual(
+      ["assembly-snake", "exodus", "insight", "intent", "nautilus", "nexus", "pact", "perimeter", "stochastic-inference-engine"].sort(),
+    );
+    // "All" is every project once; every project is under at least one filter, and its card label is one of its kinds.
+    expect(new Set(projects.map((p) => p.slug)).size).toBe(projects.length);
+    for (const p of projects) {
+      expect(p.kinds.length, p.slug).toBeGreaterThan(0);
+      expect(p.kinds, p.slug).toContain(kindOf(p));
+    }
   });
 
   it("uses the hook, or else the first sentence, as the one-line description", () => {

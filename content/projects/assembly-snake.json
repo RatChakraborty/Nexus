@@ -11,6 +11,7 @@
     "Systems",
     "Games"
   ],
+  "kinds": ["Software"],
   "technologies": [
     "Custom assembly",
     "Python",

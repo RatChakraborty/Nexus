@@ -13,6 +13,7 @@
     "Code generation",
     "Evaluation"
   ],
+  "kinds": ["AI & ML", "Research"],
   "technologies": [
     "Python",
     "Qwen3",

@@ -12,6 +12,7 @@
     "Commerce",
     "Security"
   ],
+  "kinds": ["AI & ML", "Software"],
   "technologies": [
     "Python",
     "FastAPI",

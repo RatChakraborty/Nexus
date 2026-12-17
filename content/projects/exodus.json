@@ -12,6 +12,7 @@
     "Game AI",
     "Stochastic processes"
   ],
+  "kinds": ["Software"],
   "technologies": [
     "Python",
     "Markov chains",

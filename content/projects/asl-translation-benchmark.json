@@ -12,6 +12,7 @@
     "Machine learning",
     "Biomedical"
   ],
+  "kinds": ["Research", "AI & ML"],
   "technologies": [
     "Python",
     "Neural networks",
