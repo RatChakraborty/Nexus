@@ -81,7 +81,7 @@ test("the conversation invites visitors to try the on-device model until they sa
   });
   await page.goto("/");
   const panel = await openPanel(page);
-  const invite = panel.getByText(/small AI model that runs in your browser/);
+  const invite = panel.getByText(/Try the on-device AI model/);
   await expect(invite).toBeVisible();
   // Opening settings shows the full switch instead, never both.
   await panel.getByRole("button", { name: "NEXUS settings" }).click();
@@ -91,6 +91,6 @@ test("the conversation invites visitors to try the on-device model until they sa
   await expect(invite).toHaveCount(0);
   await page.reload();
   const again = await openPanel(page);
-  await expect(again.getByText(/small AI model that runs in your browser/)).toHaveCount(0);
+  await expect(again.getByText(/Try the on-device AI model/)).toHaveCount(0);
   expect(external).toEqual([]);
 });
