@@ -13,13 +13,14 @@
       ]
     },
     {
-      "title": "Intent: Decision Specs and Coding-Agent Verification for Jira",
+      "title": "Intent: Guarding Coding Agents from Jira Decisions",
       "period": "December 2026",
       "projectSlug": "intent",
       "bullets": [
-        "Built an Atlassian Forge app for Atlassian Codegeist 2026 that asks up to three questions about the open decisions in a Jira ticket and turns the answers and approved team rules into a spec with numbered decisions.",
-        "Served the spec to Claude Code over MCP before code edits; when the agent stops, a hook runs a small local model through Ollama that checks each decision against the changes and returns one round of violations to the agent.",
-        "Designed a team-rule workflow in which answers that should last become proposed rules, approved by a person in Jira."
+        "Led the idea and product for a team Atlassian Codegeist 2026 entry: a Forge app (TypeScript) that asks up to three questions about the open decisions in a Jira ticket, each with a recommended safe answer, and turns answers, approved team rules and project context into a spec of numbered decisions served to Claude Code over MCP and to a Rovo agent.",
+        "Built a local Monitor that checks every file write and shell command through Claude Code hooks and a small Ollama model, blocking disabled TLS, hardcoded secrets, SSRF, injection and destructive commands with a reason and a safe alternative, and a local Checker that verifies each decision against the final diff.",
+        "Turned every block into a lesson and a proposed team rule approved by a person in Jira, with Build reports per issue and a project dashboard; code never leaves the developer's machine.",
+        "On the team's held-out benchmark (10 tickets × 2 decisions × 2 passes), decisions implemented as intended rose from 14/40 to 35/40 with Intent; the Monitor wrongly blocked 0 of 80 real safe tool calls."
       ]
     },
     {
