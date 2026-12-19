@@ -32,6 +32,7 @@ export function PortraitIntro() {
   const stage = useRef<HTMLElement>(null);
   const face = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
+  const toPage = useRef<(() => void) | null>(null);
   const [typed, setTyped] = useState<number | null>(null);
   const [ready, setReady] = useState(false);
 
@@ -174,19 +175,113 @@ export function PortraitIntro() {
       settle = window.setTimeout(glide, 160);
       if (!raf) raf = requestAnimationFrame(update);
     };
+    // Going down is one step, not a free scroll: any downward wheel, swipe or key press while the portrait is showing
+    // plays the whole sweep at a fixed pace and stops exactly on the description, whatever the size of the gesture.
+    // A trackpad keeps sending wheel events after the fingers lift, so those are absorbed until the wheel goes quiet.
+    let gliding = 0;
+    let quietUntil = 0;
+    let touchY = 0;
+    const restY = () => {
+      const hero = document.getElementById("hero-title")?.closest("section");
+      const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      return hero ? hero.getBoundingClientRect().top + window.scrollY - pad : 0;
+    };
+    const inIntro = () => window.scrollY < restY() - 2;
+    const stopGlide = () => {
+      cancelAnimationFrame(gliding);
+      gliding = 0;
+    };
+    const glideDown = () => {
+      if (gliding) return;
+      const from = window.scrollY;
+      const to = restY();
+      const start = performance.now();
+      const duration = 650 + 450 * clamp((to - from) / (el.offsetHeight || 1));
+      let last = from;
+      const step = (now: number) => {
+        // Something else moved the page (a link, the scrollbar): let it.
+        if (Math.abs(window.scrollY - last) > 2) return stopGlide();
+        const k = clamp((now - start) / duration);
+        window.scrollTo({ top: from + (to - from) * easeInOut(k), behavior: "instant" });
+        last = window.scrollY;
+        if (k < 1) gliding = requestAnimationFrame(step);
+        else {
+          gliding = 0;
+          quietUntil = performance.now() + 250;
+        }
+      };
+      gliding = requestAnimationFrame(step);
+    };
+    const onWheel = (e: WheelEvent) => {
+      if (e.ctrlKey) return; // pinch zoom
+      if (e.deltaY < 0) {
+        // Up stays a free scroll, and takes over from a glide.
+        stopGlide();
+        quietUntil = 0;
+        return;
+      }
+      if (e.deltaY === 0) return;
+      const now = performance.now();
+      if (gliding || now < quietUntil) {
+        e.preventDefault();
+        if (!gliding) quietUntil = now + 250;
+        return;
+      }
+      if (!inIntro()) return;
+      e.preventDefault();
+      glideDown();
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      touchY = e.touches[0]?.clientY ?? 0;
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const dy = touchY - (e.touches[0]?.clientY ?? touchY);
+      if (gliding) {
+        if (dy > 0) e.preventDefault();
+        else stopGlide();
+        return;
+      }
+      if (dy > 6 && inIntro()) {
+        e.preventDefault();
+        glideDown();
+      }
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+      const t = e.target as HTMLElement | null;
+      if (t?.closest("input, textarea, select, [contenteditable]")) return;
+      const down = ["ArrowDown", "PageDown"].includes(e.key) || (e.key === " " && !e.shiftKey && !t?.closest("button, a"));
+      if (!down || !inIntro()) return;
+      e.preventDefault();
+      glideDown();
+    };
+    toPage.current = glideDown;
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("touchstart", onTouchStart, { passive: true });
+    window.addEventListener("touchmove", onTouchMove, { passive: false });
+    window.addEventListener("keydown", onKey);
     return () => {
       cancelAnimationFrame(raf);
+      stopGlide();
       clearTimeout(settle);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("touchstart", onTouchStart);
+      window.removeEventListener("touchmove", onTouchMove);
+      window.removeEventListener("keydown", onKey);
       avatar.style.opacity = "";
+      toPage.current = null;
     };
   }, []);
 
-  const toPage = () => document.getElementById("hero-title")?.closest("section")?.scrollIntoView({ behavior: "smooth" });
+  const goToPage = () =>
+    toPage.current
+      ? toPage.current()
+      : document.getElementById("hero-title")?.closest("section")?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <section id="intro-stage" ref={stage} className={styles.stage} aria-label="Introduction" data-ready={ready || undefined}>
@@ -205,7 +300,7 @@ export function PortraitIntro() {
           </span>
         ) : null}
       </p>
-      <button type="button" className={styles.next} onClick={toPage}>
+      <button type="button" className={styles.next} onClick={goToPage}>
         <span>Scroll</span>
         <span aria-hidden className={styles.arrow}>↓</span>
       </button>
