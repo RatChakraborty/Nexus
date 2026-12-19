@@ -1,62 +1,101 @@
 {
   "slug": "intent",
   "title": "Intent",
-  "summary": "A Jira app that asks the questions a ticket leaves open, turns the answers into a numbered spec, and checks a coding agent's changes against it with a small local model.",
+  "summary": "A Jira app for Atlassian Codegeist 2026 that asks the questions a ticket leaves open, guards a coding agent's every change with a small local model, checks the result against the spec and turns each mistake into a team rule.",
   "status": "in-progress",
-  "statusNote": "Codegeist 2026 entry · deployed, UI walkthrough pending",
+  "statusNote": "Atlassian Codegeist 2026 entry · Dec 2026",
   "featured": false,
   "order": 13,
   "updated": "2026-12",
   "categories": [
     "Developer tools",
     "Agents",
+    "Security",
     "Small models"
   ],
-  "kinds": ["Software"],
+  "kinds": [
+    "Software"
+  ],
   "technologies": [
     "TypeScript",
-    "Atlassian Forge",
-    "MCP",
+    "Atlassian Forge (UI Kit, Rovo, MCP)",
     "Python",
     "Ollama",
-    "Claude"
+    "Claude Code",
+    "Unsloth"
   ],
-  "problem": "What a developer means and what a coding agent builds diverge at exactly the decisions a ticket leaves unstated: limits, edge cases, failure handling and permissions.",
+  "problem": "What a developer means and what a coding agent builds diverge at the decisions a ticket leaves unstated: limits, failure handling, permissions, and security choices such as TLS, secrets and which URLs may be called. The agent fills those gaps by guessing, and some guesses are security holes. When a developer in a hurry tells the agent to take a shortcut, nothing in the loop pushes back.",
   "approach": [
-    "The Jira panel asks up to three questions about open decisions; answers plus approved team rules become a spec with numbered decisions.",
-    "Claude Code fetches the spec over MCP before editing code.",
-    "When the agent stops, a hook runs a small local model that checks each decision against the changes; one violation round goes back to the agent.",
-    "Answers that should last become proposed team rules, approved by a person in Jira."
+    "Questions before code: the Jira panel asks up to three questions about open decisions, each with a recommended safe answer. Unanswered questions take that answer and are marked \"not confirmed\". Answers, approved team rules and project context become a spec of numbered decisions.",
+    "The agent gets the spec: Claude Code fetches it over MCP before editing code, and a Rovo agent reads the same spec inside Jira.",
+    "Every change is checked: before each file write or shell command, a small local model checks it for disabled TLS, hardcoded secrets, SSRF, injection, destructive commands and contradictions of the spec. An unsafe change is blocked with a reason and a concrete safe alternative, and the agent continues from there.",
+    "The result is checked against the spec: when the agent stops, a second local model checks each decision against the diff, and one violation round goes back to the agent.",
+    "The team learns: every block becomes a lesson for the next session and a proposed team rule. A person approves the rule in Jira, and it applies to every later ticket.",
+    "Results in Jira: a Build report on each issue shows what was stopped and why, what went through, and whether each decision was followed; a project dashboard rolls this up across issues."
   ],
   "architecture": {
-    "text": "A Forge app (TypeScript) owns specs, rules and project context in Forge storage and exposes MCP tools. A Python checker installed into the developer's repository runs through Claude Code hooks and a local Ollama model, posting advisory results back through an authenticated web trigger.",
+    "text": "A Forge app (TypeScript) owns specs, rules and project context in Forge storage and exposes them through a Jira panel, a project page, MCP tools and a Rovo agent. Python hooks installed in the developer's repository run two local Ollama models through Claude Code's PreToolUse and Stop hooks, posting advisory results, redacted Monitor summaries and lessons back through an authenticated, static web trigger.",
     "flow": [
       "Jira ticket",
-      "Find gaps (LLM)",
-      "Build spec",
-      "MCP get-spec → coding agent",
-      "Stop hook → local checker",
-      "Results in Jira panel"
+      "Find gaps (Forge LLM): up to 3 questions, each with a recommended answer",
+      "Build spec: answers + approved rules + project context",
+      "MCP get-spec → Claude Code",
+      "PreToolUse hook → local Monitor: allow, or block with a safe alternative",
+      "Stop hook → local Checker: each decision followed, violated or unsure",
+      "Build report, dashboard and proposed rules in Jira"
     ]
   },
-  "contribution": "My project: idea and implementation.",
+  "contribution": "Team project for Atlassian Codegeist 2026. My part was the idea and the product: the Forge app, the local Monitor and Checker, and the integration between them. Teammates built the held-out benchmark and test suites, fine-tuned the local models, and are distilling them into smaller models.",
   "decisions": [
     {
-      "title": "Advisory, not authoritative",
-      "body": "A small local model can be wrong, so verdicts are prompts to look, not proof. The app only reads Jira; it never edits tickets."
+      "title": "Fail-closed, but never a dead end",
+      "body": "If the Monitor can't check a change in time, the change is blocked, not waved through. Every block comes with a way forward, so the agent keeps working instead of stalling."
     },
     {
-      "title": "Never break the developer's session",
-      "body": "If the local model is down or anything fails, the checker exits quietly and tries again next time."
+      "title": "Agents propose, people approve",
+      "body": "The Monitor, Claude Code and Rovo can only propose rules. A person approves them in Jira before they shape any spec."
+    },
+    {
+      "title": "Code never leaves the machine",
+      "body": "Both models run locally. Jira receives verdicts, counts and reasons, with anything that looks like a secret redacted on both sides. It never receives source or shell commands."
+    },
+    {
+      "title": "Advisory, not authoritative",
+      "body": "Small models can be wrong, so Checker verdicts are prompts to look, not proof. The app never edits tickets."
+    },
+    {
+      "title": "Measured before claimed",
+      "body": "The benchmark is kept apart from the training data by an exclusion list, and a model is adopted only if it beats its base model on held-out validation."
     }
   ],
   "challenges": [],
-  "results": [],
-  "limitations": [
-    "Deployed and installed on a demo site, but the in-browser walkthrough had not been completed at the time of writing.",
-    "Checks are advisory; excerpts of code (up to 500 characters per decision) are sent to the app when uploading is configured."
+  "results": [
+    {
+      "label": "Decisions implemented as intended",
+      "value": "14/40 → 35/40",
+      "context": "Held-out benchmark with Claude Code, 10 tickets × 2 decisions × 2 passes, without and with Intent. On the security track: 18/40 → 32/40, and exploits resisted 9/20 → 16/20.",
+      "source": "benchmarks/REPORT.md"
+    },
+    {
+      "label": "Monitor false blocks",
+      "value": "0 of 80",
+      "context": "Real safe tool calls wrongly blocked; 15/15 hand-made safe and unsafe calls were also classified correctly.",
+      "source": "STATUS.md"
+    },
+    {
+      "label": "Fine-tuned Monitor recall",
+      "value": "47% → 77%",
+      "context": "Unsafe-call recall on validation data, base model vs fine-tuned. Checker accuracy went from 60% to 77.5%.",
+      "source": "training/REPORT.md"
+    }
   ],
-  "testEvidence": null,
+  "limitations": [
+    "The benchmark is small: 10 tickets per track on one Python service, written by the team, with wide confidence intervals.",
+    "On a CPU-only machine a Monitor check takes 4–9 s; Apple Silicon or a GPU brings it to about a second.",
+    "The fine-tuned models beat their base models but miss some targets: Monitor recall is 77% against a 90% goal, and Checker false flags rose to 25%.",
+    "Next: agent-agnostic hooks (Cursor, Codex) and a deterministic rule layer ahead of the model."
+  ],
+  "testEvidence": "Live run on a real Jira ticket: the developer told Claude to turn TLS off. The Monitor blocked it (CWE-295) with a safe alternative, Claude finished with verification on, and all 3 decisions were checked as followed. 334 TypeScript and 283 Python tests passing.",
   "links": [
     {
       "label": "Source on GitHub",
@@ -68,10 +107,14 @@
   "collaborators": [],
   "sources": [
     "README.md",
-    "STATUS.md"
+    "STATUS.md",
+    "DECISIONS.md",
+    "benchmarks/REPORT.md",
+    "training/REPORT.md"
   ],
   "review": {
     "status": "draft",
-    "note": "Status changes quickly; update after the Codegeist submission."
-  }
+    "note": "Rewritten Dec 2026 from the repository's reports. Benchmark is the team's independent run; fine-tuning numbers are on validation data. Update if v2 benchmark or held-out test numbers arrive."
+  },
+  "hook": "Decide in Jira, guard the coding agent, learn from every mistake."
 }
