@@ -107,7 +107,7 @@ test.describe("navigation", () => {
 test.describe("home", () => {
   test("bio links to Perimeter and the gallery shows six projects", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("Hi, I'm Ratul.");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("I study math and machine learning");
     await expect(page.getByRole("heading", { level: 1 }).getByRole("link", { name: "Perimeter" })).toHaveAttribute("href", "/perimeter");
     await expect(page.locator("#selected-work article")).toHaveCount(6);
   });
@@ -184,4 +184,24 @@ test("no page scrolls sideways on a phone", async ({ page }) => {
     const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
     expect(sw, path).toBeLessThanOrEqual(cw);
   }
+});
+
+test.describe("portrait intro", () => {
+  test.use({ contextOptions: { reducedMotion: "no-preference" } });
+  test("plays once, lands beside the name, and never replays in the same visit", async ({ page }) => {
+    await page.goto("/");
+    const intro = page.locator("#portrait-intro");
+    await expect(intro).toBeVisible();
+    await expect(intro).toContainText("Hi, I'm Ratul, an AI researcher/engineer and co-founder of Perimeter.", { timeout: 4000 });
+    await expect(intro).toBeHidden({ timeout: 6000 });
+    await expect(page.locator("header [data-intro-avatar]")).toBeVisible();
+    await page.reload();
+    await expect(intro).toBeHidden();
+  });
+  test("a key press skips it", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("#portrait-intro")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#portrait-intro")).toBeHidden({ timeout: 2000 });
+  });
 });

@@ -1,3 +1,4 @@
+import { PortraitIntro } from "@/components/home/PortraitIntro";
 import Image from "next/image";
 import Link from "next/link";
 import { HeroStage } from "@/components/nexus/HeroStage";
@@ -51,6 +52,7 @@ export default function Home() {
 
   return (
     <>
+      <PortraitIntro />
       <section className={`page ${styles.hero}`} aria-labelledby="hero-title">
         <div className={styles.intro}>
           <h1 id="hero-title" className={styles.bio}>

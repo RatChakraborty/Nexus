@@ -7,7 +7,8 @@ export default defineConfig({
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? "github" : "list",
-  use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "off" },
+  // Reduced motion skips the home-page portrait intro; its own test turns motion back on.
+  use: { baseURL: `http://127.0.0.1:${PORT}`, trace: "off", contextOptions: { reducedMotion: "reduce" } },
   projects: [
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "mobile", use: { ...devices["Pixel 7"] } },

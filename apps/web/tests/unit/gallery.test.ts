@@ -52,7 +52,7 @@ describe("work gallery", () => {
   });
 
   it("opens the home page with a bio that names Perimeter, so it can link there", () => {
-    expect(profile.headline).toMatch(/^Hi, I'm Ratul\./);
+    expect(profile.headline).toMatch(/^I study math and machine learning at Carnegie Mellon/);
     expect(profile.headline).toContain("Perimeter");
   });
 });

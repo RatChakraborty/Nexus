@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -39,6 +40,7 @@ export function Header() {
     <header className={styles.header}>
       <div className={`page ${styles.inner}`}>
         <Link href="/" className={styles.name} aria-current={pathname === "/" ? "page" : undefined}>
+          <Image src="/portrait/ratul-avatar.png" alt="" width={36} height={36} unoptimized className={styles.avatar} data-intro-avatar />
           {profile.name}
         </Link>
         <button type="button" className={styles.menuBtn} aria-expanded={open} aria-controls="site-nav" onClick={() => setOpenOn(open ? null : pathname)}>
