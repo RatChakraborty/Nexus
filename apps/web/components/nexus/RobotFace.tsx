@@ -96,25 +96,20 @@ export function RobotFace({ state, level = 0, followPointer = false, className, 
       <circle className={styles.ring} cx="100" cy="102" r={92 + lv * 6} fill="none" stroke="var(--robot-blue)" strokeWidth="2" opacity={state === "listening" ? 0.25 + lv * 0.6 : 0} />
 
       <g className={styles.head}>
-        {/* side discs */}
         <circle cx="19" cy="106" r="15" fill={`url(#shell-${uid})`} stroke="#d4d0c3" strokeWidth="1" />
         <circle cx="19" cy="106" r="7" fill="none" stroke="var(--robot-blue)" strokeWidth="2.5" className={styles.disc} />
         <circle cx="181" cy="106" r="15" fill={`url(#shell-${uid})`} stroke="#d4d0c3" strokeWidth="1" />
         <circle cx="181" cy="106" r="7" fill="none" stroke="var(--robot-blue)" strokeWidth="2.5" className={styles.disc} />
 
-        {/* shell */}
         <rect x="26" y="30" width="148" height="146" rx="64" fill={`url(#shell-${uid})`} stroke="#d4d0c3" strokeWidth="1" />
         <path d="M60 44 Q100 30 140 44" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity="0.9" />
 
-        {/* faceplate */}
         <ellipse cx="100" cy="106" rx="61" ry="50" fill={`url(#face-${uid})`} />
         <ellipse cx="78" cy="78" rx="24" ry="9" fill="#fff" opacity="0.08" transform="rotate(-18 78 78)" />
 
-        {/* cheeks */}
         <ellipse className={styles.cheek} cx="60" cy="124" rx="8.5" ry="4.2" fill="var(--peach)" />
         <ellipse className={styles.cheek} cx="140" cy="124" rx="8.5" ry="4.2" fill="var(--peach)" />
 
-        {/* eyes */}
         <g filter={`url(#glow-${uid})`} fill="#e3f4f8" stroke="#e3f4f8">
           <g transform={`translate(${g.x} ${g.y})`} className={styles.gaze}>
             {eyesOpen ? (
@@ -148,7 +143,6 @@ export function RobotFace({ state, level = 0, followPointer = false, className, 
               </g>
             )}
           </g>
-          {/* mouth */}
           {state === "speaking" ? (
             <ellipse cx="100" cy="132" rx={6 + lv * 2} ry={mouthRy} stroke="none" />
           ) : state === "happy" || state === "idle" ? (

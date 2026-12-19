@@ -3,7 +3,7 @@
   "title": "I.N.S.I.G.H.T.",
   "summary": "An edge-computed navigation headset for visually impaired people in cities, combining a custom CNN, YOLOv3 and LiDAR/ultrasonic sensing, with spoken guidance from a fine-tuned LLaMA model.",
   "status": "completed",
-  "statusNote": "Prototype · Top 100 worldwide, Blue Ocean Student Entrepreneur Competition",
+  "statusNote": "Prototype / Top 100 worldwide, Blue Ocean Student Entrepreneur Competition",
   "featured": false,
   "order": 9,
   "updated": "2025-11",

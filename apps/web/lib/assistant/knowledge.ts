@@ -60,7 +60,7 @@ export function buildKnowledge(): string {
       `Problem: ${p.problem}`,
       `Approach:\n${bullet(p.approach)}`,
     ];
-    if (p.architecture) lines.push(`Architecture: ${p.architecture.text} Flow: ${p.architecture.flow.join(" → ")}`);
+    if (p.architecture) lines.push(`Architecture: ${p.architecture.text}${p.architecture.flow ? ` Flow: ${p.architecture.flow.join(" → ")}` : ""}`);
     lines.push(`Personal contribution: ${p.contribution ? aboutOwner(p.contribution) : "not stated in the approved material"}`);
     if (p.collaborators.length) lines.push(`Collaborators: ${p.collaborators.join(", ")}`);
     if (p.decisions.length) lines.push(`Engineering decisions:\n${bullet(p.decisions.map((d) => `${d.title}: ${d.body}`))}`);

@@ -218,12 +218,12 @@ function listTitles(items: Project[]) {
 }
 
 const archText = (p: Project) =>
-  p.architecture ? `${p.title}, in short: ${p.architecture.flow.join(", then ")}. ${p.architecture.text}` : `${p.title}: ${p.approach[0]}`;
+  p.architecture ? `${p.title}, in short: ${p.architecture.flow ? `${p.architecture.flow.join(", then ")}. ` : ""}${p.architecture.text}` : `${p.title}: ${p.approach[0]}`;
 const resultsText = (p: Project) =>
   p.results.length ? `${p.title} results: ${p.results.map((r) => `${r.label}, ${r.value}`).join("; ")}. Each one has its measurement context on the page.` : `${p.title} has no quantitative results published.`;
 const limitsText = (p: Project) =>
   p.limitations.length ? `Limitations of ${p.title}: ${aboutOwner(p.limitations.slice(0, 3).join(" "))}` : `No limitations are recorded for ${p.title}.`;
-// Notes and labels keep their capitals: they hold names ("Halo Competition entries · Dec 2026").
+// Notes and labels keep their capitals: they hold names ("Halo Competition entries / Dec 2026").
 const statusText = (p: Project) => `${STATUS_LABEL[p.status]}${p.statusNote ? ` (${p.statusNote})` : ""}`;
 
 function compareText(a: Project, b: Project): string {

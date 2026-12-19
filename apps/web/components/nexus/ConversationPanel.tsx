@@ -74,7 +74,7 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
           <p className={styles.panelStatus} role="status" aria-live="polite">
             <span className={styles.panelTitle}>NEXUS</span>{" "}
             {voice === "requesting" ? "is waiting for microphone permission…" : STATUS_TEXT[avatar].toLowerCase()}
-            {lastMode === "device" ? " · answered on this device" : ""}
+            {lastMode === "device" ? " / answered on this device" : ""}
           </p>
           <div className={styles.panelTools}>
             {avatar === "speaking" || pending ? (
@@ -127,7 +127,7 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
                   ) : null}
                   {t.results?.map((r) => (
                     <span key={r.id} className={styles.result} data-ok={r.ok}>
-                      {" · "}
+                      {" / "}
                       {r.ok ? "" : "couldn\u2019t: "}
                       {r.detail}
                     </span>
@@ -178,7 +178,7 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
             <DeviceModelControl />
             <NaturalVoiceControl />
             <p className={styles.settingsFoot}>
-              <Link href="/privacy">Privacy</Link> ·{" "}
+              <Link href="/privacy">Privacy</Link> /{" "}
               <button type="button" className={styles.linkBtn} onClick={endSession}>
                 End session
               </button>

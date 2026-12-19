@@ -184,7 +184,7 @@ export function StochasticDemo({ repoHref }: { repoHref: string | null }) {
       <p className={styles.codeLink}>
         {repoHref ? (
           <>
-            Simulator source: <a href={repoHref}>stochastic_inference_engine/dynamics/sdes.py</a> ·{" "}
+            Simulator source: <a href={repoHref}>stochastic_inference_engine/dynamics/sdes.py</a> /{" "}
           </>
         ) : null}
         Service: <code>services/simulation-api</code> in this site&apos;s repository.
@@ -205,7 +205,7 @@ function Results({ result, ran }: { result: SimulationResult; ran: SimulationPar
   return (
     <div className={styles.results} data-demo-results>
       <p className={styles.runMeta}>
-        Computed live by {result.provenance.library} v{result.provenance.version} in {result.provenance.computeMs.toFixed(0)} ms · {ran.model === "gbm" ? "GBM" : "Merton"} · seed {ran.seed} · {ran.paths} paths × {ran.steps} steps
+        Computed live by {result.provenance.library} v{result.provenance.version} in {result.provenance.computeMs.toFixed(0)} ms / {ran.model === "gbm" ? "GBM" : "Merton"} / seed {ran.seed} / {ran.paths} paths × {ran.steps} steps
       </p>
       <div className={styles.charts}>
         <PathChart time={result.timeGrid} paths={result.paths} expected={expected} />

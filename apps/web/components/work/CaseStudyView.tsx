@@ -9,7 +9,9 @@ import { profile, projectHref, workProjects } from "@/lib/content/registry";
 import type { Project } from "@/lib/content/schema";
 import styles from "./CaseStudy.module.css";
 
-function repoHref(project: { links: { kind: string; href: string }[] }, path: string) {
+function repoHref(project: { links: { kind: string; href: string }[]; linkSources?: boolean }, path: string) {
+  // Only a bare file path can be linked; notes such as "My résumé (Dec 2026)" stay as text.
+  if (project.linkSources === false || /\s/.test(path.trim())) return null;
   const repo = project.links.find((l) => l.kind === "repository")?.href;
   if (!repo || !repo.startsWith("https://github.com/")) return null;
   return `${repo.replace(/\/$/, "")}/blob/HEAD/${path.replace(/^\//, "")}`.replace(/\/blob\/HEAD\/(.*)\/$/, "/tree/HEAD/$1");
@@ -51,11 +53,11 @@ export function CaseStudyView({
       <SectionHighlighter />
       <header id="overview" className={styles.header}>
         <p className="eyebrow">
-          <Link href={crumb.href}>{crumb.label}</Link> / {p.categories.join(" · ")}
+          <Link href={crumb.href}>{crumb.label}</Link> / {p.title}
         </p>
         <h1 className={styles.title}>{p.title}</h1>
         <p className={styles.summary}>{p.summary}</p>
-        <ProjectMeta project={p} showTech={false} />
+        <ProjectMeta project={p} showTech={false} showCategories />
         <ul className={styles.links}>
           {p.links.map((l) => (
             <li key={l.href}>
@@ -124,9 +126,9 @@ export function CaseStudyView({
 
           {p.architecture ? (
             <section id="architecture" className={styles.section}>
-              <h2>Architecture &amp; data flow</h2>
+              <h2>{p.architecture.flow ? <>Architecture &amp; data flow</> : "Architecture"}</h2>
               <p>{p.architecture.text}</p>
-              <FlowDiagram steps={p.architecture.flow} label={`${p.title}: stages in order${p.links.some((l) => l.kind === "repository") ? ", as documented in the repository" : ""}.`} />
+              {p.architecture.flow ? <FlowDiagram steps={p.architecture.flow} label={`${p.title}: stages in order${p.links.some((l) => l.kind === "repository") ? ", as documented in the repository" : ""}.`} /> : null}
             </section>
           ) : null}
 
@@ -218,6 +220,15 @@ export function CaseStudyView({
               })}
             </p>
           </section>
+
+          {p.cta ? (
+            <section className={styles.cta} aria-label={`Try ${p.title}`}>
+              <p>{p.cta.text}</p>
+              <Link href={p.cta.href} className="btn btn-primary">
+                {p.cta.label}
+              </Link>
+            </section>
+          ) : null}
 
           <nav className={styles.next} aria-label="Next project">
             <span className="eyebrow">Next</span>

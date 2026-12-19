@@ -3,7 +3,7 @@
   "title": "MarketBugs",
   "summary": "A preregistered study of whether pooling evidence from several small-model specialists helps locate the buggy function in a repository. The answer was no, and the study says so.",
   "status": "completed",
-  "statusNote": "Research paper · null result",
+  "statusNote": "Research paper / null result",
   "featured": false,
   "order": 5,
   "updated": "2026-11",

@@ -3,7 +3,7 @@
   "title": "Intent",
   "summary": "A Jira app for Atlassian Codegeist 2026 that asks the questions a ticket leaves open, guards a coding agent's every change with a small local model, checks the result against the spec and turns each mistake into a team rule.",
   "status": "in-progress",
-  "statusNote": "Atlassian Codegeist 2026 entry · Dec 2026",
+  "statusNote": "Atlassian Codegeist 2026 entry / Dec 2026",
   "featured": false,
   "order": 13,
   "updated": "2026-12",
@@ -34,16 +34,7 @@
     "Results in Jira: a Build report on each issue shows what was stopped and why, what went through, and whether each decision was followed; a project dashboard rolls this up across issues."
   ],
   "architecture": {
-    "text": "A Forge app (TypeScript) owns specs, rules and project context in Forge storage and exposes them through a Jira panel, a project page, MCP tools and a Rovo agent. Python hooks installed in the developer's repository run two local Ollama models through Claude Code's PreToolUse and Stop hooks, posting advisory results, redacted Monitor summaries and lessons back through an authenticated, static web trigger.",
-    "flow": [
-      "Jira ticket",
-      "Find gaps (Forge LLM): up to 3 questions, each with a recommended answer",
-      "Build spec: answers + approved rules + project context",
-      "MCP get-spec → Claude Code",
-      "PreToolUse hook → local Monitor: allow, or block with a safe alternative",
-      "Stop hook → local Checker: each decision followed, violated or unsure",
-      "Build report, dashboard and proposed rules in Jira"
-    ]
+    "text": "Intent runs in two places: a Forge app inside Jira that holds specs, rules and project context, and two small models on the developer's own machine that check the coding agent's work. Jira only receives verdicts, counts and reasons, with anything that looks like a secret redacted. Source code and shell commands never leave the machine."
   },
   "contribution": "Team project for Atlassian Codegeist 2026. My part was the idea and the product: the Forge app, the local Monitor and Checker, and the integration between them. Teammates built the held-out benchmark and test suites, fine-tuned the local models, and are distilling them into smaller models.",
   "decisions": [
@@ -116,5 +107,11 @@
     "status": "draft",
     "note": "Rewritten Dec 2026 from the repository's reports. Benchmark is the team's independent run; fine-tuning numbers are on validation data. Update if v2 benchmark or held-out test numbers arrive."
   },
-  "hook": "Decide in Jira, guard the coding agent, learn from every mistake."
+  "hook": "Decide in Jira, guard the coding agent, learn from every mistake.",
+  "linkSources": false,
+  "cta": {
+    "text": "Want to try Intent on your team?",
+    "label": "Get in touch →",
+    "href": "/contact"
+  }
 }

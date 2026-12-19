@@ -54,7 +54,7 @@ export function ResumeView({ track }: { track: ResumeTrack }) {
               <li key={e.id}>
                 <p className={styles.entryTitle}>{e.institution}</p>
                 <p className={styles.entryMeta}>
-                  {e.degree} · {e.period}
+                  {e.degree} / {e.period}
                 </p>
                 {e.notes.map((n) => (
                   <p key={n}>{n}</p>
@@ -121,7 +121,7 @@ export function ResumeView({ track }: { track: ResumeTrack }) {
       </section>
 
       <p className={styles.noPrint}>
-        <Link href="/work">All projects →</Link> · <Link href="/contact">Get in touch →</Link>
+        <Link href="/work">All projects →</Link> / <Link href="/contact">Get in touch →</Link>
       </p>
     </div>
   );

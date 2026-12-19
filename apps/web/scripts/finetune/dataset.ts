@@ -44,6 +44,7 @@ export function limitationsTarget(p: Project, v: number): string {
 
 export function architectureTarget(p: Project, v: number): string {
   if (!p.architecture) return `${p.title}, in brief: ${dot(p.approach[0])}`;
+  if (!p.architecture.flow) return `Here's how ${p.title} works. ${dot(p.architecture.text)}`;
   const flow = `In order: ${p.architecture.flow.join(", then ")}.`;
   return v % 2 ? `Here's how ${p.title} works. ${dot(p.architecture.text)} ${flow}` : `${p.title} works in steps. ${flow} ${dot(p.architecture.text)}`;
 }

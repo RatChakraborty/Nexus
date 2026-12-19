@@ -148,7 +148,7 @@ export function speakable(text: string): string {
   t = t.replace(new RegExp(`(?<![\\w.])${NUM}`, "g"), (n) => numberWords(n.replace(/[.,]$/, "")) + (/[.,]$/.test(n) ? n.at(-1) : ""));
   // Symbols: said, or turned into pauses.
   t = t.replace(/\s*&\s*/g, " and ").replace(/\s*\+\s*/g, " plus ").replace(/\s*=\s*/g, " equals ");
-  t = t.replace(/\s*[·•|]\s*/g, ", ").replace(/\s+[—–-]\s+/g, ", ").replace(/[“”"«»]/g, "");
+  t = t.replace(/\s*[·•|]\s*/g, ", ").replace(/\s+\/\s+/g, ", ").replace(/\s+[—–-]\s+/g, ", ").replace(/[“”"«»]/g, "");
   t = t.replace(/\s*\(\s*/g, ", ").replace(/\s*\)\s*(?=[.,;:!?])/g, "").replace(/\s*\)\s*/g, ", ");
   t = t.replace(/[↗↘↑↓★☆]/g, "");
   t = t.replace(/\uE000([a-z])\uE001/g, (_, c: string) => kept[c.charCodeAt(0) - 97]);

@@ -3,7 +3,7 @@
   "title": "FrontEndSLM",
   "summary": "Reproducible experiments with two 4B models: a UI Architect that writes React interfaces and a multimodal Design Critic that reviews the rendered result.",
   "status": "experimental",
-  "statusNote": "Ongoing experiments · reliability not yet sufficient",
+  "statusNote": "Ongoing experiments / reliability not yet sufficient",
   "featured": false,
   "order": 7,
   "updated": "2026-11",

@@ -51,7 +51,7 @@ export const projectSchema = z
     problem: z.string().min(1),
     approach: z.array(z.string()).min(1),
     architecture: z
-      .object({ text: z.string(), flow: z.array(z.string()).min(2) })
+      .object({ text: z.string(), flow: z.array(z.string()).min(2).optional() })
       .nullable(),
     contribution: z.string().nullable(),
     decisions: z.array(z.object({ title: z.string(), body: z.string() })),
@@ -73,6 +73,10 @@ export const projectSchema = z
       .nullable(),
     collaborators: z.array(z.string()),
     sources: z.array(z.string()),
+    /** False shows source files as plain text, e.g. when they are not on the repository's main branch. */
+    linkSources: z.boolean().default(true),
+    /** An invitation shown at the end of the case study, pointing to a page on this site. */
+    cta: z.object({ text: z.string().min(5), label: z.string().min(2), href: z.string().regex(/^\/[\w-]*$/) }).optional(),
     review: reviewSchema,
   })
   .strict();

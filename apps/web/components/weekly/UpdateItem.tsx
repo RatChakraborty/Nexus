@@ -12,7 +12,7 @@ export function UpdateItem({ u, level = 2 }: { u: Update; level?: 2 | 3 }) {
   return (
     <li id={u.id} className={own.item}>
       <p className={styles.entryMeta}>
-        <time dateTime={u.date}>{formatDate(u.date)}</time> · {KIND_LABEL[u.kind]}
+        <time dateTime={u.date}>{formatDate(u.date)}</time> / {KIND_LABEL[u.kind]}
       </p>
       <Title className={styles.entryTitle}>{u.title}</Title>
       <p className={own.summary}>{u.summary}</p>

@@ -3,7 +3,7 @@ import { Tuner } from "@/components/radio/Tuner";
 import { radio } from "@/lib/content/registry";
 import styles from "../page.module.css";
 
-export const metadata: Metadata = { title: "Radio", description: "A curated listening room.", alternates: { canonical: "/radio" } };
+export const metadata: Metadata = { title: "Radio", description: "Albums and soundtracks I keep coming back to, with Spotify links.", alternates: { canonical: "/radio" } };
 
 export default function Radio() {
   return (
@@ -18,7 +18,7 @@ export default function Radio() {
         <Tuner stations={radio.stations} />
       ) : (
         <div className="prose">
-          <p className={styles.pending}>Nothing on air yet: the station list is still being curated. Check back soon.</p>
+          <p className={styles.pending}>Nothing on air yet: the station list isn\u2019t ready yet.</p>
         </div>
       )}
       {radio.spotifyProfile ? (

@@ -1,5 +1,5 @@
 {
-  "intro": "EXAMPLE DATA — not the owner's diary. Shown only when NEXUS_PREVIEW_FIXTURES=1 to preview the design.",
+  "intro": "EXAMPLE DATA: not the owner's diary. Shown only when NEXUS_PREVIEW_FIXTURES=1 to preview the design.",
   "letterboxdUsername": null,
   "nowScreening": "example-film-a",
   "favorites": ["example-film-a", "example-film-b", "example-film-c"],

@@ -3,7 +3,7 @@
   "title": "Pact",
   "summary": "AI agents negotiate a contract; a trusted host makes sure they cannot overspend, expose private limits, change approved terms or pay without human consent.",
   "status": "experimental",
-  "statusNote": "Public demo · sandbox payments only",
+  "statusNote": "Public demo / sandbox payments only",
   "featured": false,
   "order": 4,
   "updated": "2026-11",
@@ -67,7 +67,7 @@
     },
     {
       "label": "Advisory critic",
-      "value": "6/6 · 7/8",
+      "value": "6/6 and 7/8",
       "context": "Contradictions flagged 6/6; legitimate proposals passed 7/8 (one false escalation). Small fixed evaluation.",
       "source": "docs/EVALUATION.md"
     },

@@ -49,7 +49,7 @@ export function inKind(p: Pick<Project, "kinds">, kind: Kind): boolean {
 
 /** A short label from the first two categories. */
 export function tagOf(p: Pick<Project, "categories">): string {
-  return p.categories.slice(0, 2).join(" · ");
+  return p.categories.slice(0, 2).join(" / ");
 }
 
 export function oneLine(p: Pick<Project, "hook" | "summary">): string {

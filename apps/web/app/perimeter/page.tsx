@@ -21,7 +21,7 @@ export default function PerimeterPageView() {
       <header id="overview" className={styles.hero}>
         <div className={styles.brand}>
           <PerimeterLogo size={64} />
-          <p className="eyebrow">Start-up · Agentic security</p>
+          <p className="eyebrow">Start-up / Agentic security</p>
         </div>
         <h1>Perimeter</h1>
         <p className={styles.tagline}>{pp.tagline}</p>

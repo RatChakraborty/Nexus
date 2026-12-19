@@ -3,7 +3,7 @@
   "title": "Shrinking NEXUS's on-device model",
   "summary": "A research project on making the model behind this site's assistant small enough to download in a browser: knowledge distillation into a 360M-parameter model, then quantization, cutting the vocabulary and pruning, each checked against a frozen test.",
   "status": "in-progress",
-  "statusNote": "Research project · model chosen, further fine-tuning planned",
+  "statusNote": "Research project / model chosen, further fine-tuning planned",
   "featured": false,
   "order": 16,
   "updated": "2026-12",

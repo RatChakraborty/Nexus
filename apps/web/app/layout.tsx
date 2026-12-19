@@ -15,7 +15,7 @@ const plexMono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: { default: `${profile.name}`, template: `%s · ${profile.name}` },
+  title: { default: `${profile.name}`, template: `%s / ${profile.name}` },
   description: profileDescription,
   alternates: { canonical: "/" },
   openGraph: { type: "website", siteName: profile.name, title: profile.name, description: profileDescription, url: "/" },

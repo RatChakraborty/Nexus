@@ -3,7 +3,7 @@
   "title": "Unsupervised molecular embeddings",
   "summary": "A published paper on learning molecular embeddings without labels to find emergent patterns across 328k molecules, with natural-language querying of predicted properties.",
   "status": "completed",
-  "statusNote": "Paper · published October 2023",
+  "statusNote": "Paper / published October 2023",
   "featured": false,
   "order": 11,
   "updated": "2023-10",

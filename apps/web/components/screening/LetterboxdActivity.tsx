@@ -45,7 +45,7 @@ export function LetterboxdActivity() {
                 <span className={styles.logMeta}>
                   <Stars rating={e.rating} />
                   {e.liked ? <span aria-label="liked"> ♥</span> : null}
-                  {e.rewatch ? <span> · rewatch</span> : null}
+                  {e.rewatch ? <span> / rewatch</span> : null}
                 </span>
                 {e.watched ? <span className={styles.logMeta}>{shortDate(e.watched)}</span> : null}
               </figcaption>

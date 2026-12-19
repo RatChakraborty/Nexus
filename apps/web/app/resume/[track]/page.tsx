@@ -12,7 +12,7 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ track: string }> }): Promise<Metadata> {
   const { track } = await params;
   const t = getResumeTrack(track);
-  return t ? { title: `Résumé · ${t.label}`, description: `${t.label} résumé for ${profile.name}.`, alternates: { canonical: `/resume/${t.id}` } } : {};
+  return t ? { title: `${t.label} résumé`, description: `${t.label} résumé for ${profile.name}.`, alternates: { canonical: `/resume/${t.id}` } } : {};
 }
 
 export default async function ResumeTrackPage({ params }: { params: Promise<{ track: string }> }) {

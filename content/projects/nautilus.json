@@ -4,7 +4,7 @@
   "summary": "Agentic failure investigation and evidence-based controller engineering for simulated underwater robots.",
   "hook": "Finding out why simulated underwater robots go off course, with evidence for every fix.",
   "status": "experimental",
-  "statusNote": "Hackathon research prototype · simulation only",
+  "statusNote": "Hackathon research prototype / simulation only",
   "featured": true,
   "order": 3,
   "updated": "2026-11",
@@ -59,7 +59,7 @@
   ],
   "results": [
     {
-      "label": "Case B · bounded integral revision",
+      "label": "Case B / bounded integral revision",
       "value": "0.994 m → 0.410 m (−59%)",
       "context": "Mean RMS tracking error, host-proposed deterministic controller revision; 8/8 predeclared development gates passed; held-out mean improvement about 0.493 m. Simulated, not Muse-proposed.",
       "source": "frontend/public/evidence/case-b-studio-trial.json"
@@ -71,13 +71,13 @@
       "source": "My résumé (Dec 2026)"
     },
     {
-      "label": "Case C · aggressive lookahead rejected",
+      "label": "Case C / aggressive lookahead rejected",
       "value": "5.02 m vs 2.68 m",
       "context": "RMS error of a 14 m lookahead candidate versus the 7 m baseline in the first development scenario; the candidate lost on all three. Recorded historical study.",
       "source": "frontend/public/evidence/case-c-lookahead-14m.json"
     },
     {
-      "label": "Case A · ambiguous drift",
+      "label": "Case A / ambiguous drift",
       "value": "No forced answer",
       "context": "Five declared hypotheses fit; the passive protocol reports kind=ambiguous, selected=null.",
       "source": "frontend/public/evidence/case-a-passive-fits.json"

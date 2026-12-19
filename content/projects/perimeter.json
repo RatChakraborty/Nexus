@@ -3,7 +3,7 @@
   "title": "Perimeter",
   "summary": "An agentic security start-up. Small game-theoretic RL micro-agents sit between an AI agent and the tools it calls, inspect every step, and stop unsafe actions before they execute.",
   "status": "in-progress",
-  "statusNote": "Start-up · co-founded August 2026 · supported by CMU's Foundry program",
+  "statusNote": "Start-up / co-founded August 2026 / supported by CMU's Foundry program",
   "featured": false,
   "order": 4,
   "updated": "2026-11",

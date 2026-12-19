@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { bioParagraphs, experience, profile, profileDescription } from "@/lib/content/registry";
+import { bioParagraphs, experience, profile } from "@/lib/content/registry";
 import styles from "../page.module.css";
 
-export const metadata: Metadata = { title: "About", description: profileDescription, alternates: { canonical: "/about" } };
+export const metadata: Metadata = { title: "About", description: "Where I study, what I work on and what I do outside of it.", alternates: { canonical: "/about" } };
 
 export default function About() {
   return (
@@ -25,7 +25,7 @@ export default function About() {
 
       <section className={styles.grid} aria-labelledby="interests">
         <h2 id="interests">Interests</h2>
-        <p className="prose">{profile.interests.join(" · ")}</p>
+        <p className="prose">{profile.interests.join(" / ")}</p>
       </section>
 
       <section className={styles.grid} aria-labelledby="experience-title" id="experience">
@@ -61,7 +61,7 @@ export default function About() {
               <li key={e.id}>
                 <p className={styles.entryTitle}>{e.institution}</p>
                 <p className={styles.entryMeta}>
-                  {e.degree} · {e.period}
+                  {e.degree} / {e.period}
                 </p>
                 {e.notes.map((n) => (
                   <p key={n}>{n}</p>

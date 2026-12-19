@@ -3,7 +3,7 @@
   "title": "Benchmarking models for real-time ASL translation",
   "summary": "A benchmark of five neural architectures for translating isolated American Sign Language gestures into control sequences for prosthetics, presented at SCCUR 2025.",
   "status": "completed",
-  "statusNote": "Research project · presented at SCCUR 2025",
+  "statusNote": "Research project / presented at SCCUR 2025",
   "featured": false,
   "order": 10,
   "updated": "2025-06",

@@ -154,6 +154,20 @@
   font-size: 0.88rem;
   color: var(--ink-soft);
 }
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  border-top: 1px solid var(--rule);
+  padding: 1.75rem 0;
+  margin-bottom: 1rem;
+}
+.cta p {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+}
 .next {
   display: flex;
   flex-direction: column;
