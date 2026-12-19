@@ -9,7 +9,6 @@ const req = (url: string, body: unknown, ip = "1.2.3.4") =>
 
 beforeEach(() => {
   _resetForTests();
-  delete process.env.ANTHROPIC_API_KEY;
   delete process.env.SIMULATION_API_URL;
 });
 afterEach(() => vi.unstubAllGlobals());

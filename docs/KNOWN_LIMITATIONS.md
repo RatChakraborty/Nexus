@@ -1,7 +1,7 @@
 # Known limitations
 
 Verified locally (not on Vercel): production build, all pages, the local assistant, action dispatch and the live
-demo against the real library. Not verified: the Claude model path (no API key was available), voice in real
+demo against the real library. Not verified: voice in real
 browsers with a real microphone, and any Vercel deployment.
 
 - **Content**: facts now come from the owner's résumé; open items (PDF, email, teammate credits) are in `CONTENT_REVIEW.md`.

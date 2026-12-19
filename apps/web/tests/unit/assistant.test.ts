@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toEnvelopes } from "@/lib/assistant/claude";
 import { buildKnowledge } from "@/lib/assistant/knowledge";
 import { localRespond } from "@/lib/assistant/local";
-import { SYSTEM_PROMPT } from "@/lib/assistant/prompt";
 
 const ask = (text: string, pathname = "/", history: { role: "user" | "assistant"; text: string }[] = []) =>
   localRespond({ messages: [...history, { role: "user", text }], pathname, actionResults: [] });
@@ -105,32 +103,7 @@ describe("local responder", () => {
   });
 });
 
-describe("model output mapping", () => {
-  const blank = { route: null, slug: null, track: null, section: null, params: null };
-  it("keeps valid actions and drops invalid ones", () => {
-    const env = toEnvelopes(
-      [
-        { ...blank, type: "open_project", slug: "pact" },
-        { ...blank, type: "open_project", slug: "nonexistent" },
-        { ...blank, type: "configure_demo", params: { model: "gbm", mu: null, sigma: 5, horizon: null, steps: null, paths: null, seed: null, jump_lambda: null, jump_mu: null, jump_sigma: null } },
-        { ...blank, type: "configure_demo", params: { model: "merton", mu: 0.1, sigma: null, horizon: null, steps: null, paths: null, seed: null, jump_lambda: null, jump_mu: null, jump_sigma: null } },
-      ],
-      "req1",
-    );
-    expect(env.map((e) => e.action.type)).toEqual(["open_project", "configure_demo"]);
-    expect(env[1].action).toEqual({ type: "configure_demo", demo: "stochastic-simulation", params: { model: "merton", mu: 0.1 } });
-  });
-  it("passes a résumé track through and drops unknown ones", () => {
-    const env = toEnvelopes([{ ...blank, type: "open_resume", track: "ml" }, { ...blank, type: "open_resume" }], "r2");
-    expect(env.map((e) => e.action)).toEqual([{ type: "open_resume", track: "ml" }, { type: "open_resume" }]);
-  });
-  it("caps the number of actions per reply", () => {
-    const many = Array.from({ length: 10 }, () => ({ ...blank, type: "open_resume" as const }));
-    expect(toEnvelopes(many, "r").length).toBe(4);
-  });
-});
-
-describe("prompt grounding", () => {
+describe("knowledge grounding", () => {
   it("includes every public project and no review notes", () => {
     const k = buildKnowledge();
     expect(k).toContain("[source:stochastic-inference-engine]");
@@ -138,10 +111,6 @@ describe("prompt grounding", () => {
     expect(k).toContain("[source:minerva]");
     expect(k).not.toMatch(/\(408\)|498-3371/); // phone number is never published
     expect(k).not.toMatch(/Owner to|owner must|needs-owner/i);
-  });
-  it("is deterministic so it can be cached", () => {
-    expect(SYSTEM_PROMPT).toBe(SYSTEM_PROMPT);
-    expect(SYSTEM_PROMPT).not.toMatch(/\d{4}-\d{2}-\d{2}T/);
   });
   it("answers 'most interesting project' with one project, and lists featured work in whole sentences", () => {
     const pick = ask("What's the most interesting project?");

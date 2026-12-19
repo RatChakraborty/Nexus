@@ -8,8 +8,7 @@
 | `nexus-web` | https://nexus-web-delta-wheat.vercel.app | `SIMULATION_API_URL`, `SIMULATION_SHARED_SECRET` (sensitive) |
 | `nexus-sim` | https://nexus-sim-eight.vercel.app | `SIMULATION_SHARED_SECRET` (sensitive) |
 
-Not set (by choice, for now): `ANTHROPIC_API_KEY` (the assistant uses the local grounded responder),
-`NEXT_PUBLIC_SITE_URL` (falls back to the Vercel production URL until a domain is chosen).
+Not set (by choice, for now): `NEXT_PUBLIC_SITE_URL` (falls back to the Vercel production URL until a domain is chosen).
 
 First-deploy check: both health URLs OK; every page 200; 11 Letterboxd posters load; the live demo computed
 200 × 252 paths in 15 ms; the assistant navigates; the on-device model downloads from Hugging Face and answers
@@ -34,11 +33,7 @@ Environment variables (Production and Preview). All are optional; see `apps/web/
 
 | Name | Purpose | Secret |
 |---|---|---|
-| `ANTHROPIC_API_KEY` | Enables the model-backed assistant | yes |
-| `NEXUS_MODEL` | Model id, default `claude-opus-5-5` | no |
 | `ASSISTANT_RATE_PER_MINUTE` / `ASSISTANT_RATE_PER_HOUR` | Per-IP limits (defaults 8 / 60) | no |
-| `ASSISTANT_DAILY_MODEL_CAP` | Model calls per instance per day before falling back to the local responder (default 400) | no |
-| `ASSISTANT_DISABLE_MODEL` | `1` = kill switch, local responder only | no |
 | `SIMULATION_API_URL` | Base URL of `nexus-sim`, no trailing slash | no |
 | `SIMULATION_SHARED_SECRET` | Must equal the value on `nexus-sim` | yes |
 | `DEMO_RATE_PER_MINUTE` | Per-IP demo runs (default 10) | no |
@@ -81,18 +76,15 @@ Risks to check on the first deploy:
 
 ## Cost controls
 
-- Assistant: per-IP minute/hour limits, a per-instance daily model cap, a 600-character input limit, at most
-  16 turns of history, low effort, and a cached system prompt. `ASSISTANT_DISABLE_MODEL=1` turns the model off
-  without a redeploy of code (redeploy to apply env changes).
-- Also set a monthly spend limit on the Anthropic Console workspace that owns the key. The in-app limits are
-  in-memory per serverless instance, so they're a brake, not a hard budget.
+- Assistant: answers come only from the local responder (no paid model API), with per-IP minute/hour limits,
+  a 600-character input limit and at most 16 turns of history. The optional on-device model runs in the
+  visitor's browser, so it costs the site nothing.
 - Demo: per-IP limit, a 100,000-cell budget per run (paths × steps), 2 concurrent runs per instance, 8 s timeout.
 
 ## Rollback
 
 Vercel → project → Deployments → pick the last good deployment → **Promote to Production**. Environment
-variable changes need a redeploy to take effect. To shed load fast: set `ASSISTANT_DISABLE_MODEL=1` and/or
-remove `SIMULATION_API_URL`, then redeploy. The static site, résumé and contact keep working either way.
+variable changes need a redeploy to take effect. To shed load fast: remove `SIMULATION_API_URL`, then redeploy. The static site, résumé and contact keep working either way.
 
 ## Health checks
 

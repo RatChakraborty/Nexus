@@ -1,6 +1,6 @@
 /**
  * Builds the approved, public knowledge the assistant may use. Everything here
- * comes from the validated content registry; nothing else reaches the model.
+ * comes from the validated content registry; nothing else reaches a visitor.
  */
 import { experience, films, perimeterPage, profile, projectHref, projects, radio, resumes, STATUS_LABEL, formatDate, formatMonth, updates } from "@/lib/content/registry";
 import { aboutOwner } from "./third-person";
@@ -34,7 +34,7 @@ function bullet(items: string[]) {
   return items.map((i) => `  - ${i}`).join("\n");
 }
 
-/** A compact, deterministic text rendering of the public registry (stable for prompt caching). */
+/** A compact, deterministic text rendering of the public registry (deterministic). */
 export function buildKnowledge(): string {
   const parts: string[] = [];
   parts.push(

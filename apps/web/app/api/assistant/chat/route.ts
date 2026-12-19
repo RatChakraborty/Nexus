@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { actionEnvelopeSchema } from "@/lib/actions/schema";
-import { isModelConfigured, modelRespond } from "@/lib/assistant/claude";
 import { localRespond } from "@/lib/assistant/local";
 import { clientKey, take } from "@/lib/assistant/rate-limit";
 import { chatRequestSchema, type ChatResponse } from "@/lib/assistant/types";
@@ -10,8 +9,6 @@ export const maxDuration = 30;
 
 const PER_MINUTE = Number(process.env.ASSISTANT_RATE_PER_MINUTE || 8);
 const PER_HOUR = Number(process.env.ASSISTANT_RATE_PER_HOUR || 60);
-/** Model calls per instance per day; beyond this the local responder answers. */
-const DAILY_MODEL_CAP = Number(process.env.ASSISTANT_DAILY_MODEL_CAP || 400);
 
 export async function POST(request: Request) {
   const length = Number(request.headers.get("content-length") || 0);
@@ -35,20 +32,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_request", message: parsed.error.issues[0]?.message }, { status: 400 });
   }
 
-  const requestId = `r${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
-  let response: ChatResponse;
-  const useModel = process.env.ASSISTANT_DISABLE_MODEL !== "1" && isModelConfigured() && take("chat:model:day", DAILY_MODEL_CAP, 86_400_000).ok;
-  if (useModel) {
-    try {
-      response = await modelRespond(parsed.data, requestId);
-    } catch (err) {
-      // Never log conversation content; log only the failure class.
-      console.error("assistant model call failed:", (err as Error).name);
-      response = localRespond(parsed.data);
-    }
-  } else {
-    response = localRespond(parsed.data);
-  }
+  // Answers come only from the local, keyword-based responder over approved site content.
+  const response: ChatResponse = localRespond(parsed.data);
 
   // Defence in depth: only schema-valid actions leave the server.
   response.actions = response.actions.filter((a) => actionEnvelopeSchema.safeParse(a).success);

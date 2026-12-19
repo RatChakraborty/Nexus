@@ -14,9 +14,9 @@ export default function Privacy() {
       <div className="prose">
         <h2>Talking to NEXUS</h2>
         <p>
-          Typed or spoken questions are sent to this site&apos;s server to produce a reply. When a language model is configured, the question,
-          the recent conversation and the page you are on are forwarded to that model provider (currently Anthropic) to generate the answer. The
-          site does not store conversations or log their contents.
+          Typed or spoken questions are sent to this site&apos;s server, which answers from the site&apos;s own approved content. They are not
+          sent to any AI company. If you turn on the on-device model, it runs entirely in your browser. The site does not store conversations
+          or log their contents.
         </p>
         <p>
           Voice input uses your browser&apos;s built-in speech recognition. In some browsers (for example Chrome) that audio is processed by

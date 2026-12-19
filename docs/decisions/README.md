@@ -18,7 +18,11 @@ the assistant read the same registry, so the assistant can't cite anything the s
 because case-study sections are structured (the assistant highlights sections by name) and a CMS adds an
 account and a failure mode for a one-person site.
 
-## 003: Assistant = structured output + typed actions, non-streaming
+## 003: Assistant = structured output + typed actions, non-streaming (Superseded, Dec 2026)
+
+Superseded: the hosted-model path was removed in December 2026 because its use was never approved. The
+assistant now answers only through the local responder (004), optionally reworded on-device (010). The typed
+action contract and double validation below still apply.
 
 The model returns `{reply, sources, actions}` through structured outputs (Zod schema), then every action is
 re-validated server-side and again in the browser before dispatch. Non-streaming keeps validation simple; replies
@@ -26,9 +30,9 @@ are short (low effort, 600-character questions). Stale actions are cancelled if 
 asking; duplicate action ids are ignored; `run_demo` only offers a button. Refusals and API errors fall back to the
 local responder.
 
-## 004: A deterministic local responder as the fallback
+## 004: A deterministic local responder
 
-Without a key, over the daily cap, or on a model error, `lib/assistant/local.ts` answers from the registry with
+`lib/assistant/local.ts` answers from the registry with
 keyword routing. It says "I don't have that" rather than guessing. It also backs the 33-case evaluation set in CI.
 
 ## 005: Browser speech for voice (Provisional)
@@ -40,8 +44,8 @@ speech and any in-flight request. Swapping to a hosted realtime voice later mean
 
 ## 006: In-memory rate limits
 
-Fixed-window counters per serverless instance. Good enough as a brake on Hobby; not a global budget. The real
-spend ceiling is the Anthropic Console workspace limit. If abuse appears, move counters to a KV store.
+Fixed-window counters per serverless instance. Good enough as a brake on Hobby; not a global budget. No paid model API is called, so there is
+no model spend to cap. If abuse appears, move counters to a KV store.
 
 ## 007: Original 2D SVG robot (Provisional)
 

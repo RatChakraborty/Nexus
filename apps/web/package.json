@@ -16,7 +16,6 @@
     "validate:content": "vitest run tests/unit/content.test.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
     "@diffusionstudio/piper-wasm": "^1.0.0",
     "@fontsource/orbitron": "^5.3.1",
     "@fontsource/rajdhani": "^5.3.1",

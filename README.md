@@ -23,18 +23,18 @@ Routes: `/`, `/work`, `/work/[slug]`, `/about`, `/resume`, `/radio`, `/screening
 ```
 browser ──► Next.js pages (static) ──► content/*.json (validated registry)
    │
-   ├─► /api/assistant/chat ──► Claude (if ANTHROPIC_API_KEY) ─┐   reply + sources + typed actions
-   │                       └─► local grounded responder ◄─────┘   (fallback / no key / over cap)
+   ├─► /api/assistant/chat ──► local grounded responder ──► reply + sources + typed actions
+   │        (optional: a small model in the visitor's browser rewords that reply; no hosted model API)
    │        actions are Zod-validated on the server AND again in the browser before dispatch
    │
    ├─► /api/demo/simulate ──► services/simulation-api ──► stochastic-inference-engine (pinned commit)
    └─► /api/films/activity ─► Letterboxd RSS (only if LETTERBOXD_USERNAME is set)
 ```
 
-- **The site works with no keys at all.** Without `ANTHROPIC_API_KEY` the assistant uses a deterministic
-  local responder over the same registry. Without `SIMULATION_API_URL` the demo says it isn't connected and
+- **The site works with no keys at all.** The assistant uses a deterministic local responder over the same
+  registry, and never calls a hosted model API. Without `SIMULATION_API_URL` the demo says it isn't connected and
   computes nothing. Radio and Screening Room show honest empty states until the owner adds content.
-- **The assistant never acts outside its contract.** Model output is mapped onto nine typed actions
+- **The assistant never acts outside its contract.** Replies are mapped onto nine typed actions
   (`navigate`, `open_project`, `highlight_section`, `open_resume`, `open_radio`, `open_screening_room`,
   `show_contact`, `configure_demo`, `run_demo`). Unknown slugs, routes or out-of-range parameters are dropped.
   `run_demo` only offers a button; the visitor presses it.
