@@ -188,20 +188,29 @@ test("no page scrolls sideways on a phone", async ({ page }) => {
 
 test.describe("portrait intro", () => {
   test.use({ contextOptions: { reducedMotion: "no-preference" } });
-  test("plays once, lands beside the name, and never replays in the same visit", async ({ page }) => {
+  test("prints and types once, sweeps into the header on scroll, and comes back on scroll up", async ({ page }) => {
     await page.goto("/");
-    const intro = page.locator("#portrait-intro");
-    await expect(intro).toBeVisible();
-    await expect(intro).toContainText("Hi, I'm Ratul, an AI researcher/engineer and co-founder of Perimeter.", { timeout: 4000 });
-    await expect(intro).toBeHidden({ timeout: 6000 });
-    await expect(page.locator("header [data-intro-avatar]")).toBeVisible();
+    const stage = page.locator("#intro-stage");
+    await expect(stage.locator("canvas")).toBeVisible();
+    await expect(stage.locator("[data-final]").last()).toBeVisible({ timeout: 8000 });
+    await expect(stage.locator("canvas")).toHaveCount(0);
+    const avatar = page.locator("header [data-intro-avatar]");
+    await expect(avatar).toHaveCSS("opacity", "0");
+    await page.mouse.wheel(0, 2000);
+    await expect(avatar).toHaveCSS("opacity", "1");
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(avatar).toHaveCSS("opacity", "0");
+    await expect(stage.getByText("Hi, I'm Ratul, an AI researcher/engineer and co-founder of Perimeter.")).toBeVisible();
     await page.reload();
-    await expect(intro).toBeHidden();
-  });
-  test("a key press skips it", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.locator("#portrait-intro")).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(page.locator("#portrait-intro")).toBeHidden({ timeout: 2000 });
+    await expect(stage.locator("canvas")).toHaveCount(0);
+    // Later arrivals open on the description, with the portrait still above it.
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    await expect(avatar).toHaveCSS("opacity", "1");
+    await page.goto("/about");
+    await page.getByRole("link", { name: "Ratul Chakraborty" }).first().click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect(stage.getByText("Hi, I'm Ratul, an AI researcher/engineer and co-founder of Perimeter.")).toBeInViewport();
   });
 });
