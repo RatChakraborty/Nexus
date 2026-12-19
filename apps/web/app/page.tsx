@@ -80,7 +80,7 @@ export default function Home() {
       <section id="selected-work" className={`page ${styles.section}`} aria-labelledby="selected-title">
         <div className={styles.head}>
           <h2 id="selected-title">
-            Selected <em>work</em>
+            Selected work
           </h2>
           <p>Six projects, each with a case study that keeps the methods, results and limitations.</p>
           <Link href="/work" className={styles.headLink}>
@@ -96,7 +96,7 @@ export default function Home() {
             <div>
               <p className={styles.bandKicker}>Now</p>
               <h2 id="perimeter-title">
-                Co-founding <em>Perimeter</em>
+                Co-founding Perimeter
               </h2>
               <p className={styles.bandText}>{perimeter.summary}</p>
               {profile.current ? <p className={styles.bandNote}>{profile.current.text}</p> : null}
@@ -130,7 +130,7 @@ export default function Home() {
             {cmu ? (
               <li className={`${styles.item} ${styles.lead}`}>
                 <h3>
-                  Convex geometry &amp; <em>machine learning</em>
+                  Convex geometry &amp; machine learning
                 </h3>
                 <span className={styles.year}>now</span>
                 <p>{cmu.highlights[0]}</p>
@@ -161,7 +161,7 @@ export default function Home() {
         <section className={`page ${styles.section}`} aria-labelledby="latest-title">
           <div className={styles.head}>
             <h2 id="latest-title">
-              The <em>latest</em>
+              The latest
             </h2>
             <Link href="/weekly" className={styles.headLink}>
               All weekly projects <span aria-hidden>→</span>
@@ -207,7 +207,7 @@ export default function Home() {
       <section className={`page ${styles.section}`} aria-labelledby="off-title">
         <div className={styles.head}>
           <h2 id="off-title">
-            Off the <em>clock</em>
+            Off the clock
           </h2>
         </div>
         <div className={styles.off}>

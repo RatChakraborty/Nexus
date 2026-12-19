@@ -72,9 +72,6 @@ h3 { font-size: var(--step-1); }
 
 p { margin: 0 0 1em; text-wrap: pretty; }
 
-/* Italic accents in headings carry the rust colour. */
-h1 em, h2 em, h3 em { color: var(--rust); }
-
 a {
   color: var(--rust-ink);
   text-decoration-thickness: 1px;

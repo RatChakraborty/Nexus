@@ -18,7 +18,7 @@ export default function WorkIndex() {
     <div className="page">
       <header className={styles.head}>
         <h1>
-          Selected <em>work</em>
+          Selected work
         </h1>
       </header>
       <WorkBrowser featured={featured} archive={archive} />

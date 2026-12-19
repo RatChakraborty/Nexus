@@ -16,7 +16,7 @@ export default function WeeklyPage() {
       <header className={styles.head}>
         <p className="eyebrow">Weekly</p>
         <h1>
-          Weekly <em>projects</em>
+          Weekly projects
         </h1>
         {weekly.intro ? <p className="lede">{weekly.intro}</p> : null}
       </header>

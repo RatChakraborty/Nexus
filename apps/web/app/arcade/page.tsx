@@ -22,7 +22,7 @@ export default function ArcadePage() {
       <header className={styles.head}>
         <p className="eyebrow">Arcade</p>
         <h1>
-          Play <em>EXODUS</em>
+          Play EXODUS
         </h1>
         <p className="lede">You are a robot fighting your way out of a hostile spacecraft, against three enemies on the way out.</p>
       </header>

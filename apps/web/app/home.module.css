@@ -72,7 +72,6 @@
 }
 .bandKicker { font: 500 0.78rem/1 var(--font-mono); color: #e3a78f; margin: 0 0 1rem; }
 .band h2 { font-size: clamp(2.8rem, 1.6rem + 4vw, 5.4rem); line-height: 0.98; margin: 0 0 1.4rem; }
-.band h2 em { color: #e3a78f; }
 .bandText { font-size: clamp(1.05rem, 1rem + 0.3vw, 1.25rem); color: #e4e0d5; max-width: 32em; }
 .bandNote { color: #b9b5aa; font-size: 0.95rem; max-width: 34em; }
 .bandLinks { display: flex; flex-wrap: wrap; gap: 0.6rem 1.6rem; margin: 1.6rem 0 0; }

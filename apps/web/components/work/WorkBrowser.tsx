@@ -31,7 +31,7 @@ export function WorkBrowser({ featured, archive }: { featured: Project[]; archiv
 
       <section id="archive" className={styles.archive} aria-labelledby="archive-title">
         <h2 id="archive-title">
-          The <em>archive</em>
+          The archive
         </h2>
         <p className={styles.note}>Everything else, from research papers to games.</p>
         {a.length ? (
