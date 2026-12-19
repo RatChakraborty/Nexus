@@ -176,3 +176,12 @@ test("the arcade downloads nothing until Play, then loads the game from this sit
   const frame = page.frameLocator("iframe[title=EXODUS]");
   await expect(frame.locator("#overlay-title")).toHaveText("EXODUS");
 });
+
+test("no page scrolls sideways on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of ["/", "/work", "/about", "/resume", "/nexus", "/weekly", "/contact"]) {
+    await page.goto(path);
+    const [sw, cw] = await page.evaluate(() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+    expect(sw, path).toBeLessThanOrEqual(cw);
+  }
+});
