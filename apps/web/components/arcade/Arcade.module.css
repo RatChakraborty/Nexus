@@ -16,6 +16,8 @@
   align-items: center;
   justify-content: center;
   gap: 1rem;
+  padding: 1.5rem;
+  text-align: center;
   color: #e8ecef;
   background: radial-gradient(ellipse at 50% 40%, #1b2b33 0%, #07090d 70%);
 }
@@ -70,6 +72,7 @@
 }
 .keys kbd {
   font: 500 0.8rem/1.4 var(--font-mono);
+  text-align: center;
   border: 1px solid var(--rule);
   border-radius: 4px;
   padding: 0.05rem 0.4rem;
@@ -78,4 +81,21 @@
   .details {
     grid-template-columns: 1fr;
   }
+}
+
+/* A tall cover on narrow screens, so the title, button and notes never crowd the edges. */
+@media (max-width: 720px) {
+  .cover {
+    aspect-ratio: auto;
+    min-height: 16rem;
+  }
+}
+
+/* Touch-only devices (no hover, coarse pointer) are told the game needs a keyboard. */
+.touchOnly { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .touchOnly { display: inline; }
+  p.touchOnly { display: block; max-width: 22rem; font-size: 0.95rem; color: #e8ecef; }
+  .keyboardOnly { display: none; }
+  .play:global(.btn-primary) { background: transparent; color: #e8ecef; }
 }

@@ -32,10 +32,17 @@ export function ArcadeGame({ src, title }: { src: string; title: string }) {
       ) : (
         <div className={styles.cover}>
           <p className={styles.coverTitle}>{title}</p>
-          <button type="button" className="btn btn-primary" onClick={() => setPlaying(true)}>
-            Play {title}
+          {/* Phones and tablets without a keyboard get told up front; the game can still be loaded there. */}
+          <p className={`${styles.coverNote} ${styles.touchOnly}`}>
+            {title} is played with a keyboard. Open this page on a computer to play.
+          </p>
+          <button type="button" className={`btn btn-primary ${styles.play}`} onClick={() => setPlaying(true)}>
+            <span className={styles.keyboardOnly}>Play {title}</span>
+            <span className={styles.touchOnly}>Load it anyway</span>
           </button>
-          <p className={styles.coverNote}>About 55 MB, downloaded when you press Play. Needs a keyboard.</p>
+          <p className={styles.coverNote}>
+            About 55 MB, downloaded only when you start it.<span className={styles.keyboardOnly}> Needs a keyboard.</span>
+          </p>
         </div>
       )}
     </div>
