@@ -95,7 +95,7 @@
 .about p { margin: 0 0 0.4rem; }
 .about a { color: var(--rust-ink); font-weight: 500; }
 
+/* On a phone the home page stays about Ratul: NEXUS waits as the small robot in the corner until it is tapped. */
 @media (max-width: 860px) {
-  .bubble { align-self: center; margin-left: 0; }
-  .robot { width: min(70%, 15rem); }
+  .stage { display: none; }
 }

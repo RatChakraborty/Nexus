@@ -112,7 +112,8 @@ test.describe("home", () => {
     await expect(page.locator("#selected-work article")).toHaveCount(6);
   });
 
-  test("asking from the home page opens the conversation without starting the microphone", async ({ page }) => {
+  test("asking from the home page opens the conversation without starting the microphone", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the home page's ask box is desktop only");
     await page.goto("/", { waitUntil: "networkidle" });
     await page.getByLabel("Ask NEXUS about the work").fill("What is Perimeter?");
     const ask = page.getByRole("button", { name: "Ask", exact: true });
@@ -134,7 +135,19 @@ test.describe("home", () => {
     await expect(page.locator('[data-nexus-robot][data-presentation="full"]')).toBeVisible();
   });
 
-  test("tells visitors what NEXUS is and links to how it was built", async ({ page }) => {
+  test("on a phone, NEXUS stays the small robot in the corner until it is tapped", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phone layout");
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.getByLabel("Ask NEXUS about the work")).toBeHidden();
+    await expect(page.getByText(/engineered from a small language model/)).toBeHidden();
+    const robot = page.locator("[data-nexus-robot]");
+    await expect(robot).toHaveAttribute("data-presentation", "docked");
+    await robot.click();
+    await expect(page.locator("#nexus-panel")).toBeVisible();
+  });
+
+  test("tells visitors what NEXUS is and links to how it was built", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the home page explains NEXUS on desktop; phones go through the robot");
     await page.goto("/");
     await expect(page.getByText(/engineered from a small language model/)).toBeVisible();
     await page.getByRole("link", { name: /Learn more about how NEXUS was engineered/ }).click();
