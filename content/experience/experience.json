@@ -13,6 +13,17 @@
   ],
   "experience": [
     {
+      "id": "netramind",
+      "organization": "Netramind Innovations",
+      "href": "https://netramindinnovations.com",
+      "title": "Software & ML Engineer",
+      "period": "Dec 2026 – present",
+      "highlights": [
+        "Contributing to the development of AI-based tools for ophthalmic image analysis.",
+        "Optimising the computational efficiency of the company's machine learning models, reducing their memory requirements and inference latency."
+      ]
+    },
+    {
       "id": "perimeter",
       "organization": "Perimeter",
       "title": "Co-founder",

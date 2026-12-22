@@ -2,3 +2,16 @@
   padding: clamp(3rem, 7vw, 5.5rem) 0 clamp(2.5rem, 5vw, 3.5rem);
 }
 .head h1 { font-size: clamp(3.4rem, 1.6rem + 6.4vw, 7.5rem); line-height: 0.92; letter-spacing: -0.035em; margin: 0; }
+
+.roles > h2,
+.selected > h2 { font-size: clamp(2.4rem, 1.6rem + 2.8vw, 4rem); line-height: 1; margin: 0 0 1.5rem; }
+.roles > ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; }
+.roles > ul > li { border-top: 1px solid var(--rule); padding-top: 1.25rem; }
+.roleHead { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 0.3rem 2rem; }
+@media (max-width: 720px) { .roleHead { grid-template-columns: 1fr; } }
+.roleHead h3 { font-size: clamp(1.2rem, 1rem + 0.6vw, 1.5rem); margin: 0; }
+.rolePeriod { font: 500 0.85rem/1.4 var(--font-mono); color: var(--ink-soft); white-space: nowrap; }
+.roleNote { color: var(--ink-soft); margin: 0.3rem 0 0; }
+.roles ul ul { margin: 0.75rem 0 0; padding-left: 1.2rem; max-width: 70ch; }
+.roles ul ul li { margin: 0 0 0.35rem; }
+.selected { margin-top: clamp(4rem, 8vw, 6rem); padding-top: clamp(3rem, 6vw, 4.5rem); border-top: 1px solid var(--rule); }

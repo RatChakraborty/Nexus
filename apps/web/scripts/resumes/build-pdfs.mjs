@@ -53,6 +53,17 @@ ${bullets([
 ])}
 </div>`;
 
+// The CV only (the one-page résumés are supplied by Ratul separately).
+const PROFESSIONAL = `
+<div class="entry">
+<div class="row"><b>Netramind Innovations</b><b>December 2026 - Present</b></div>
+<div class="row"><span>Software &amp; Machine Learning Engineer</span></div>
+${bullets([
+  "Contributing to the development of AI-based tools for ophthalmic image analysis.",
+  "Optimizing the computational efficiency of the company's machine learning models, reducing their memory requirements and inference latency.",
+])}
+</div>`;
+
 function bullets(list) {
   // The bullet is a real character before the text, so extracted text reads "● Formulated …".
   return list.map((b) => `<p class="li"><span class="dot">●</span>${esc(b)}</p>`).join("\n");
@@ -128,6 +139,7 @@ function trackHtml(track) {
 function cvHtml() {
   return doc(`${profile.name} CV`, [
     section("Education", EDUCATION),
+    section("Professional Experience", PROFESSIONAL),
     section("Research Experience", RESEARCH),
     section("Software Project Experience", cv.projects.map(entry).join("\n")),
     section("Papers", cv.papers.map(entry).join("\n")),

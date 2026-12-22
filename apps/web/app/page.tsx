@@ -189,7 +189,7 @@ export default function Home() {
             <li key={e.id}>
               <span className={styles.when}>{e.period}</span>
               <h3>{e.title.replace(/ \(advisor:.*\)$/, "")}</h3>
-              <p>{e.organization}</p>
+              <p>{e.href ? <a href={e.href}>{e.organization}</a> : e.organization}</p>
             </li>
           ))}
           {hackathons.map((e) => (

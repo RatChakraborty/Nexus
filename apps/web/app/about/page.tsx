@@ -36,7 +36,7 @@ export default function About() {
               {experience.experience.map((e) => (
                 <li key={e.id}>
                   <p className={styles.entryTitle}>
-                    {e.title}, {e.organization}
+                    {e.title}, {e.href ? <a href={e.href}>{e.organization}</a> : e.organization}
                   </p>
                   <p className={styles.entryMeta}>{e.period}</p>
                   <ul>

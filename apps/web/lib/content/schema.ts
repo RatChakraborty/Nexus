@@ -110,7 +110,7 @@ export const experienceSchema = z
       z.object({ id: z.string(), institution: z.string(), degree: z.string(), period: z.string(), notes: z.array(z.string()).default([]) }),
     ),
     experience: z.array(
-      z.object({ id: z.string(), organization: z.string(), title: z.string(), period: z.string(), highlights: z.array(z.string()) }),
+      z.object({ id: z.string(), organization: z.string(), href: z.string().url().optional(), title: z.string(), period: z.string(), highlights: z.array(z.string()) }),
     ),
     events: z.array(
       z.object({

@@ -93,6 +93,15 @@ test.describe("navigation", () => {
     await expect(page.getByRole("button", { name: /More/ })).toHaveAttribute("aria-expanded", "false");
   });
 
+  test("work opens with professional experience, newest role first", async ({ page }) => {
+    await page.goto("/work");
+    const roles = page.locator("section[aria-labelledby='roles-title'] h3");
+    await expect(roles).toHaveCount(2);
+    await expect(roles.first()).toContainText("Netramind Innovations");
+    await expect(roles.nth(1)).toContainText("Carnegie Mellon University");
+    await expect(page.getByRole("link", { name: "Netramind Innovations" })).toHaveAttribute("href", "https://netramindinnovations.com");
+  });
+
   test("work filter narrows the gallery and archive", async ({ page }) => {
     await page.goto("/work");
     await page.getByRole("button", { name: "Research", exact: true }).click();
@@ -178,13 +187,15 @@ test.describe("résumé", () => {
 });
 
 
-test("the arcade downloads nothing until Play, then loads the game from this site", async ({ page }) => {
+test("the arcade downloads nothing until Play, then loads the game from this site", async ({ page, isMobile }) => {
   const game: string[] = [];
   page.on("request", (r) => r.url().includes("/arcade/") && game.push(r.url()));
   await page.goto("/arcade");
-  await expect(page.getByRole("button", { name: "Play EXODUS" })).toBeVisible();
+  // Touch-only phones are told the game needs a keyboard and get "Load it anyway" in place of "Play EXODUS".
+  const play = page.getByRole("button", { name: isMobile ? "Load it anyway" : "Play EXODUS" });
+  await expect(play).toBeVisible();
   expect(game.filter((u) => !u.endsWith("/arcade"))).toEqual([]);
-  await page.getByRole("button", { name: "Play EXODUS" }).click();
+  await play.click();
   await expect(page.locator("iframe[title=EXODUS]")).toBeVisible();
   const frame = page.frameLocator("iframe[title=EXODUS]");
   await expect(frame.locator("#overlay-title")).toHaveText("EXODUS");
