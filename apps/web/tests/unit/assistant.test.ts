@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { buildKnowledge } from "@/lib/assistant/knowledge";
 import { localRespond } from "@/lib/assistant/local";
+import { featuredProjects } from "@/lib/content/registry";
 
 const ask = (text: string, pathname = "/", history: { role: "user" | "assistant"; text: string }[] = []) =>
   localRespond({ messages: [...history, { role: "user", text }], pathname, actionResults: [] });
@@ -51,7 +52,8 @@ describe("local responder", () => {
     const titles = featured.sources.map((s) => s.title);
     const hist = [{ role: "user" as const, text: "show me his projects" }, { role: "assistant" as const, text: featured.reply }];
     expect(ask("the second one", "/", hist).actions[0].action).toEqual({ type: "open_project", slug: featured.sources[1].id });
-    expect(ask("open the last one", "/", hist).actions[0].action).toEqual({ type: "open_project", slug: featured.sources.at(-1)!.id });
+    // "The last one" is the last project named in the reply (the source chips stop at four).
+    expect(ask("open the last one", "/", hist).actions[0].action).toEqual({ type: "open_project", slug: featuredProjects.at(-1)!.slug });
     // After a list, "it" is ambiguous: ask instead of guessing.
     expect(ask("tell me more", "/", hist).reply).toMatch(/^Which project do you mean/);
     expect(ask("yes", "/", hist).reply).toContain(titles[0]);

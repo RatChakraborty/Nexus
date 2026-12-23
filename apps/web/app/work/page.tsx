@@ -43,7 +43,7 @@ export default function WorkIndex() {
         </ul>
       </section>
       <section className={styles.selected} aria-labelledby="selected-title">
-        <h2 id="selected-title">Selected work</h2>
+        <h2 id="selected-title">Featured projects</h2>
         <WorkBrowser featured={featured} archive={archive} />
       </section>
     </div>

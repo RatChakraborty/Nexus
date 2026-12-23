@@ -265,7 +265,7 @@ export function localRespond(raw: ChatRequest): ChatResponse {
 
   if (/^\s*(hi|hello|hey|good (morning|afternoon|evening)|yo)\b/.test(q) && q.split(/\s+/).length <= 4) {
     return reply(
-      `Hello! I'm NEXUS. I can show you ${profile.shortName}'s projects, explain how they work, or open the résumé. Featured work includes ${listTitles(featuredProjects)}. Where would you like to start?`,
+      `Hello! I'm NEXUS. I can show you ${profile.shortName}'s projects, explain how they work, or open the résumé. Featured work includes ${listTitles(featuredProjects.slice(0, 3))}. Where would you like to start?`,
       [],
     );
   }
@@ -512,7 +512,7 @@ export function localRespond(raw: ChatRequest): ChatResponse {
   }
 
   return reply(
-    `I don't have anything about that in the approved material, and I'd rather not guess. I can talk about ${listTitles(featuredProjects)}, the background on the About page, or the Radio and Screening Room.`,
+    `I don't have anything about that in the approved material, and I'd rather not guess. I can talk about ${listTitles(featuredProjects.slice(0, 3))}, the background on the About page, or the Radio and Screening Room.`,
     [],
   );
 }

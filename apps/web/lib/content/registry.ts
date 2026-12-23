@@ -2,6 +2,7 @@
  * The canonical, validated public content registry. The website and the
  * assistant both read from here; nothing outside this module is public.
  */
+import { GALLERY } from "@/lib/work/gallery";
 import profileJson from "@content/profile.json";
 import experienceJson from "@content/experience/experience.json";
 import radioJson from "@content/radio/collection.json";
@@ -163,8 +164,8 @@ export function getProject(slug: string): Project | undefined {
 
 /** Projects listed under Work. Those with their own page (Perimeter) live only there. */
 export const workProjects = projects.filter((p) => !p.page);
-/** Selected work: the projects on the home page and at the top of /work, including those with their own page. */
-export const featuredProjects = projects.filter((p) => p.featured);
+/** Featured projects: the six on the home page and on /work, in the order shown there. */
+export const featuredProjects = GALLERY.map((slug) => projects.find((p) => p.slug === slug)).filter((p): p is Project => p !== undefined);
 export const archiveProjects = workProjects.filter((p) => !p.featured);
 
 export const STATUS_LABEL: Record<Project["status"], string> = {

@@ -65,7 +65,7 @@ export default function Home() {
           </h1>
           <p className={styles.actions}>
             <a href="#selected-work" className="btn btn-primary">
-              See selected work
+              See featured projects
             </a>
             <Link href="/resume">Résumé</Link>
             {github ? (
@@ -82,7 +82,7 @@ export default function Home() {
       <section id="selected-work" className={`page ${styles.section}`} aria-labelledby="selected-title">
         <div className={styles.head}>
           <h2 id="selected-title">
-            Selected work
+            Featured projects
           </h2>
           <p>Six projects, each with a case study that keeps the methods, results and limitations.</p>
           <Link href="/work" className={styles.headLink}>

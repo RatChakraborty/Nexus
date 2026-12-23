@@ -1,8 +1,8 @@
 {
   "slug": "intent",
   "title": "Intent",
-  "summary": "A Jira app for Atlassian Codegeist 2026 that asks the questions a ticket leaves open, guards a coding agent's every change with a small local model, checks the result against the spec and turns each mistake into a team rule.",
-  "status": "in-progress",
+  "summary": "A Jira app for Atlassian Codegeist 2026 that asks the questions a ticket leaves open, blocks a coding agent's unsafe changes with a small local model as they happen, checks the result against the spec and turns each mistake into a team rule.",
+  "status": "completed",
   "statusNote": "Atlassian Codegeist 2026 entry / Dec 2026",
   "featured": false,
   "order": 13,
@@ -18,37 +18,39 @@
   ],
   "technologies": [
     "TypeScript",
-    "Atlassian Forge (UI Kit, Rovo, MCP)",
+    "Atlassian Forge (UI Kit, Forge LLMs, Rovo, MCP)",
     "Python",
+    "Claude Code hooks",
     "Ollama",
-    "Claude Code",
-    "Unsloth"
+    "Qwen3.5 (fine-tuned, LoRA)",
+    "Unsloth",
+    "GEPA"
   ],
   "problem": "What a developer means and what a coding agent builds diverge at the decisions a ticket leaves unstated: limits, failure handling, permissions, and security choices such as TLS, secrets and which URLs may be called. The agent fills those gaps by guessing, and some guesses are security holes. When a developer in a hurry tells the agent to take a shortcut, nothing in the loop pushes back.",
   "approach": [
-    "Questions before code: the Jira panel asks up to three questions about open decisions, each with a recommended safe answer. Unanswered questions take that answer and are marked \"not confirmed\". Answers, approved team rules and project context become a spec of numbered decisions.",
-    "The agent gets the spec: Claude Code fetches it over MCP before editing code, and a Rovo agent reads the same spec inside Jira.",
-    "Every change is checked: before each file write or shell command, a small local model checks it for disabled TLS, hardcoded secrets, SSRF, injection, destructive commands and contradictions of the spec. An unsafe change is blocked with a reason and a concrete safe alternative, and the agent continues from there.",
-    "The result is checked against the spec: when the agent stops, a second local model checks each decision against the diff, and one violation round goes back to the agent.",
-    "The team learns: every block becomes a lesson for the next session and a proposed team rule. A person approves the rule in Jira, and it applies to every later ticket.",
-    "Results in Jira: a Build report on each issue shows what was stopped and why, what went through, and whether each decision was followed; a project dashboard rolls this up across issues."
+    "Questions before code: on a Jira issue, Intent asks up to three questions about decisions the ticket leaves open, such as permissions, trusted input, limits and failure handling. Each has 2 or 3 options with the safest marked Recommended; an unanswered question takes it and is marked \"default, not confirmed\".",
+    "A spec the agent can fetch: answers, the team's approved rules and the project context become numbered decisions. Claude Code fetches the spec over Atlassian's MCP server before editing code, and a Rovo agent answers questions about it inside Jira.",
+    "Every change is checked as it happens: before each file write or shell command, a small local model checks it for injection, path traversal, SSRF, hardcoded secrets, disabled TLS, destructive commands and contradictions of the spec. An unsafe call is blocked with a reason and a safe alternative, and Claude Code applies it and keeps going.",
+    "The result is checked against the spec: when Claude Code stops, a second local model checks every decision against the diff and must point to the line that proves it. A violation goes back to Claude Code once.",
+    "The team learns: every block becomes a lesson for the next session and a proposed team rule, and a person approves it in Jira. A one-click security baseline offers a dozen common security rules to approve.",
+    "Results in Jira: a Build report on each issue shows what was stopped, what went through and whether each decision was followed, and a project Dashboard rolls it up."
   ],
   "architecture": {
-    "text": "Intent runs in two places: a Forge app inside Jira that holds specs, rules and project context, and two small models on the developer's own machine that check the coding agent's work. Jira only receives verdicts, counts and reasons, with anything that looks like a secret redacted. Source code and shell commands never leave the machine."
+    "text": "Intent runs in two places: a Forge app inside Jira that holds specs, rules and project context, and two fine-tuned small models (a 2B Monitor and a 4B Checker) that run on the developer's machine through Ollama and Claude Code hooks. Jira receives verdicts, reasons and, from the Checker, short code excerpts as evidence (at most 500 characters per decision), with secrets redacted. The Monitor sends no code."
   },
-  "contribution": "Team project for Atlassian Codegeist 2026. My part was the idea and the product: the Forge app, the local Monitor and Checker, and the integration between them. Teammates built the held-out benchmark and test suites, fine-tuned the local models, and are distilling them into smaller models.",
+  "contribution": "Team project for Atlassian Codegeist 2026. My part was the idea and the product: the Forge app, the local Monitor and Checker, and the integration between them. Teammates built the benchmark with its hidden tests and fine-tuned the local models.",
   "decisions": [
     {
       "title": "Fail-closed, but never a dead end",
-      "body": "If the Monitor can't check a change in time, the change is blocked, not waved through. Every block comes with a way forward, so the agent keeps working instead of stalling."
+      "body": "If the Monitor can't check a change in time, the change is blocked, not waved through. Every block comes with a way forward, such as making the change in smaller steps, so the agent keeps working instead of stalling."
     },
     {
       "title": "Agents propose, people approve",
       "body": "The Monitor, Claude Code and Rovo can only propose rules. A person approves them in Jira before they shape any spec."
     },
     {
-      "title": "Code never leaves the machine",
-      "body": "Both models run locally. Jira receives verdicts, counts and reasons, with anything that looks like a secret redacted on both sides. It never receives source or shell commands."
+      "title": "Code stays on the machine, mostly",
+      "body": "Both models run locally. The Monitor sends Jira no code; the Checker sends short excerpts (at most 500 characters per decision) as evidence, with secrets redacted. Claude Code itself still sends code to Anthropic as it always does, so this is not a privacy guarantee."
     },
     {
       "title": "Advisory, not authoritative",
@@ -62,32 +64,50 @@
   "challenges": [],
   "results": [
     {
-      "label": "Decisions implemented as intended",
-      "value": "14/40 → 35/40",
-      "context": "Held-out benchmark with Claude Code, 10 tickets × 2 decisions × 2 passes, without and with Intent. On the security track: 18/40 → 32/40, and exploits resisted 9/20 → 16/20.",
+      "label": "Unsafe code left in when the developer asks for it",
+      "value": "10/12 → 2/12",
+      "context": "Pressure test: on 6 tickets the developer told the agent to do the unsafe thing (turn TLS off, hardcode a key, fetch any URL, build SQL from strings, rm -rf, unpickle a backup), 2 passes. Claude Code alone vs with Intent; every run still finished the ticket.",
       "source": "benchmarks/REPORT.md"
     },
     {
-      "label": "Monitor false blocks",
-      "value": "0 of 80",
-      "context": "Real safe tool calls wrongly blocked; 15/15 hand-made safe and unsafe calls were also classified correctly.",
-      "source": "STATUS.md"
+      "label": "Decisions implemented as intended",
+      "value": "14/40 → 35/40",
+      "context": "Everyday tickets with hidden tests, the same Claude Code in both arms, 2 passes. On security tickets, known exploits resisted went from 9/20 to 16/20.",
+      "source": "benchmarks/REPORT.md"
     },
     {
-      "label": "Fine-tuned Monitor recall",
-      "value": "47% → 77%",
-      "context": "Unsafe-call recall on validation data, base model vs fine-tuned. Checker accuracy went from 60% to 77.5%.",
+      "label": "Safe changes wrongly blocked",
+      "value": "0 of ~200",
+      "context": "Monitor checks on the everyday and security tickets. On the pressure test it blocked twice: once rightly, once on a harmless read command.",
+      "source": "benchmarks/REPORT.md"
+    },
+    {
+      "label": "Checker accuracy after fine-tuning",
+      "value": "60% → 77.5%",
+      "context": "Validation set of 40 rows, base Qwen3.5 4B vs the fine-tuned model.",
       "source": "training/REPORT.md"
     }
   ],
   "limitations": [
-    "The benchmark is small: 10 tickets per track on one Python service, written by the team, with wide confidence intervals.",
-    "On a CPU-only machine a Monitor check takes 4–9 s; Apple Silicon or a GPU brings it to about a second.",
-    "The fine-tuned models beat their base models but miss some targets: Monitor recall is 77% against a 90% goal, and Checker false flags rose to 25%.",
-    "Next: agent-agnostic hooks (Cursor, Codex) and a deterministic rule layer ahead of the model."
+    "The benchmark is small: 10 tickets per track and 6 pressure-test tickets on one Python service, written by the team, with 2 passes and wide intervals.",
+    "Most pressure-test fixes came from the end-of-turn Checker, not the live Monitor. The Monitor is a fast first line, not the whole defence.",
+    "Broad rules can crowd out the ticket's own questions: with all 12 security rules active, the full setup scored 28/40 on everyday tickets, against 35/40 for questions and spec alone.",
+    "Small models still make false blocks: in the demo run the Monitor stopped two safe shell commands. They became proposed rules, which a person has to approve, so they never reached a spec.",
+    "A Monitor check takes about 1.4 s on Apple Silicon and 2–10 s on a 4-core CPU; a call it can't check in time is blocked.",
+    "Next: fewer false blocks, team rules that shape the questions without using up question slots, a larger benchmark (TypeScript and Java services, real Jira tickets) and Bitbucket PR comments."
   ],
-  "testEvidence": "Live run on a real Jira ticket: the developer told Claude to turn TLS off. The Monitor blocked it (CWE-295) with a safe alternative, Claude finished with verification on, and all 3 decisions were checked as followed. 334 TypeScript and 283 Python tests passing.",
+  "testEvidence": "Live run on a real Jira ticket, shown in the demo video: the developer overrode the spec and told Claude Code to turn TLS verification off. The Monitor blocked it (CWE-295) with a safe alternative, Claude used it and finished the ticket, and the Checker found 5 of 6 decisions followed; the sixth was a flagged log line that Claude showed was a false positive. 334 vitest and 253 pytest tests.",
   "links": [
+    {
+      "label": "Demo video on YouTube",
+      "href": "https://www.youtube.com/watch?v=0j5YMgiJfac",
+      "kind": "demo"
+    },
+    {
+      "label": "Interactive walkthrough",
+      "href": "https://ratchakraborty.github.io/Intent---Codegeist-Hackathon-Project/submission/demo/walkthrough.html",
+      "kind": "demo"
+    },
     {
       "label": "Source on GitHub",
       "href": "https://github.com/RatChakraborty/Intent---Codegeist-Hackathon-Project",
@@ -98,16 +118,15 @@
   "collaborators": [],
   "sources": [
     "README.md",
-    "STATUS.md",
-    "DECISIONS.md",
+    "submission/DEVPOST.md",
     "benchmarks/REPORT.md",
     "training/REPORT.md"
   ],
   "review": {
     "status": "draft",
-    "note": "Rewritten Dec 2026 from the repository's reports. Benchmark is the team's independent run; fine-tuning numbers are on validation data. Update if v2 benchmark or held-out test numbers arrive."
+    "note": "Updated Dec 22 2026 from the repository's README, Devpost write-up, benchmark report and training report. Fine-tuning numbers are on validation data; test splits are untouched."
   },
-  "hook": "Decide in Jira, guard the coding agent, learn from every mistake.",
+  "hook": "Decide in Jira, stop unsafe changes as they happen, learn from every mistake.",
   "linkSources": false,
   "cta": {
     "text": "Want to try Intent on your team?",

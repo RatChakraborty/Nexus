@@ -18,9 +18,9 @@
       "projectSlug": "intent",
       "bullets": [
         "Led the idea and product for a team Atlassian Codegeist 2026 entry: a Forge app (TypeScript) that asks up to three questions about the open decisions in a Jira ticket, each with a recommended safe answer, and turns answers, approved team rules and project context into a spec of numbered decisions served to Claude Code over MCP and to a Rovo agent.",
-        "Built a local Monitor that checks every file write and shell command through Claude Code hooks and a small Ollama model, blocking disabled TLS, hardcoded secrets, SSRF, injection and destructive commands with a reason and a safe alternative, and a local Checker that verifies each decision against the final diff.",
-        "Turned every block into a lesson and a proposed team rule approved by a person in Jira, with Build reports per issue and a project dashboard; code never leaves the developer's machine.",
-        "On the team's held-out benchmark (10 tickets × 2 decisions × 2 passes), decisions implemented as intended rose from 14/40 to 35/40 with Intent; the Monitor wrongly blocked 0 of 80 real safe tool calls."
+        "Built a local Monitor that checks every file write and shell command through Claude Code hooks and a fine-tuned small Ollama model, blocking disabled TLS, hardcoded secrets, SSRF, injection and destructive commands with a reason and a safe alternative, and a local Checker that verifies each decision against the final diff.",
+        "Turned every block into a lesson and a proposed team rule approved by a person in Jira, with Build reports per issue and a project dashboard; the Monitor sends no code, and the Checker sends only short evidence excerpts.",
+        "On the team's benchmark with hidden tests, unsafe code left in when the developer asked for it fell from 10/12 runs to 2/12, decisions implemented as intended rose from 14/40 to 35/40, and the Monitor wrongly blocked 0 of about 200 safe changes."
       ]
     },
     {
