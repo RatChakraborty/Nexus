@@ -17,6 +17,8 @@ export function Companion() {
   const router = useRouter();
   const reduce = useReducedMotion();
   const first = useRef(true);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
 
   const avatar = useNexus((s) => s.avatar);
   const level = useNexus((s) => s.level);
@@ -63,6 +65,13 @@ export function Companion() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // Closing the conversation removes whatever had focus in it. Hand focus to the robot (or the pill that replaces
+  // it) so keyboard and screen-reader visitors aren't sent back to the top of the page.
+  useEffect(() => {
+    if (wasOpen.current && !panelOpen && document.activeElement === document.body) trigger.current?.focus({ preventScroll: true });
+    wasOpen.current = panelOpen;
+  }, [panelOpen]);
+
   // With the conversation open, the robot docks beside it (as on every page) rather than covering it in the hero.
   // The home page always shows its robot; "Hide NEXUS" only collapses the docked one.
   const full = pathname === "/" && hero !== null && heroVisible && !panelOpen;
@@ -81,11 +90,12 @@ export function Companion() {
   return (
     <>
       {collapsed ? (
-        <button type="button" className={styles.pill} onClick={() => useNexus.setState({ presentation: "docked" })} aria-label="Show NEXUS companion">
+        <button ref={trigger} type="button" className={styles.pill} onClick={() => useNexus.setState({ presentation: "docked" })} aria-label="Show NEXUS companion">
           <span className={styles.pillDot} aria-hidden /> NEXUS
         </button>
       ) : (
         <motion.button
+          ref={trigger}
           type="button"
           layout
           transition={reduce ? { duration: 0 } : { type: "spring", stiffness: 140, damping: 22, mass: 0.9 }}
