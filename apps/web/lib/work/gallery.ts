@@ -33,6 +33,12 @@ export const VISUALS: Record<string, Visual> = {
   perimeter: { src: "/work/perimeter.png", width: 2200, height: 1238, alt: "Cover of the Perimeter pitch deck", mat: "paper" },
 };
 
+/** The gallery image as a link-preview image, for the projects that have one. */
+export function shareImages(slug: string): { url: string; width: number; height: number; alt: string }[] {
+  const v = VISUALS[slug];
+  return v ? [{ url: v.src, width: v.width, height: v.height, alt: v.alt }] : [];
+}
+
 /** What would make a good image, shown until the owner supplies one. */
 export const VISUAL_WANTED: Record<string, string> = {};
 
