@@ -18,8 +18,10 @@ export const metadata: Metadata = {
   title: { default: `${profile.name}`, template: `%s / ${profile.name}` },
   description: profileDescription,
   alternates: { canonical: "/" },
-  openGraph: { type: "website", siteName: profile.name, title: profile.name, description: profileDescription, url: "/" },
-  twitter: { card: "summary_large_image", title: profile.name, description: profileDescription },
+  // No title, description or url here: a page without its own would inherit them, and share as the home page.
+  // Next fills in each page's own title and description.
+  openGraph: { type: "website", siteName: profile.name },
+  twitter: { card: "summary_large_image" },
 };
 
 export const viewport: Viewport = { themeColor: "#f4f1e9", width: "device-width", initialScale: 1 };
