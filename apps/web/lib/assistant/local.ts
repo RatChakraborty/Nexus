@@ -285,16 +285,17 @@ export function localRespond(raw: ChatRequest): ChatResponse {
     return reply(whichOne(listedBefore.map((p) => p.title), "project"), listedBefore.map((p) => p.slug));
   }
 
-  if (has(q, ["resume", "r sum", " cv", "curriculum"]) || q.trim() === "cv") {
-    const track = has(q, ["swe", "software", "engineer", "full stack", "full-stack", "backend", "frontend"])
+  // Whole words: "your summary" isn't "résumé" ("r sum" once accents are dropped), nor is "available" a lab.
+  if (/\b(resumes?|r sum|cvs?|curriculum)\b/.test(q)) {
+    const track = /\b(swe|software|engineer\w*|full[ -]stack|backend|frontend)\b/.test(q)
       ? "swe"
-      : has(q, [" ml", "machine learning", " ai ", "ai role", "data scien"])
+      : /\b(ml|machine learning|ai|data scien\w*)\b/.test(q)
         ? "ml"
-        : has(q, ["research", "phd", "lab"])
+        : /\b(research\w*|phd|labs?)\b/.test(q)
           ? "research"
           : undefined;
     const t = track ? resumes.tracks.find((x) => x.id === track) : undefined;
-    const versions = resumes.tracks.map((x) => x.label.toLowerCase()).join(", ");
+    const versions = listAnd(resumes.tracks.filter((x) => x !== t).map((x) => x.label.toLowerCase()));
     return reply(
       t
         ? `Opening the ${t.label.toLowerCase()} version of the résumé. There are also ${versions} versions; switch between them at the top of the page.`
@@ -303,7 +304,7 @@ export function localRespond(raw: ChatRequest): ChatResponse {
       [t ? { type: "open_resume", track: t.id } : { type: "open_resume" }],
     );
   }
-  if (has(q, ["contact", "email", "reach", "get in touch", "linkedin", "hire"])) {
+  if (has(q, ["contact", "email", "get in touch", "linkedin"]) || /\bhire[ds]?\b|\breach (out|him|her|them|you|ratul)\b|\bto reach\W*$/.test(q)) {
     const [preferred, ...other] = profile.emails;
     const email = preferred ? ` The best way is email: ${preferred}${other.length ? ` (preferred), or ${listAnd(other)}` : ""}.` : "";
     return reply(`Here's how to get in touch.${email} ${profile.shortName} is also on ${listAnd(profile.links.map((l) => l.label))}.`, ["contact"], [{ type: "show_contact" }]);
