@@ -3,6 +3,7 @@ import { PerimeterDemo } from "@/components/perimeter/PerimeterDemo";
 import { PerimeterLogo } from "@/components/perimeter/PerimeterLogo";
 import { SectionHighlighter } from "@/components/work/SectionHighlighter";
 import { getProject, perimeterPage as pp } from "@/lib/content/registry";
+import { shareImages } from "@/lib/work/gallery";
 import styles from "@/components/perimeter/Perimeter.module.css";
 
 const project = getProject("perimeter");
@@ -11,7 +12,7 @@ export const metadata: Metadata = {
   title: "Perimeter",
   description: project?.summary ?? pp.tagline,
   alternates: { canonical: "/perimeter" },
-  openGraph: { title: "Perimeter", description: pp.tagline, url: "/perimeter", type: "article" },
+  openGraph: { title: "Perimeter", description: pp.tagline, url: "/perimeter", type: "article", images: shareImages("perimeter") },
 };
 
 export default function PerimeterPageView() {
