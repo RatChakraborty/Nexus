@@ -57,9 +57,13 @@ export default function Privacy() {
           </p>
         ) : null}
         <h2>Local storage</h2>
-        <p>The site remembers, in your browser&apos;s local storage, that you have seen the introduction and whether you turned on the on-device model or the natural voice. Nothing else.</p>
+        <p>
+          The site remembers, in your browser&apos;s local storage, that you have seen NEXUS wake up, whether you turned on the on-device model or
+          the natural voice, and whether you said not now to the on-device model. Session storage, which the browser clears when you close the
+          tab, records that the portrait introduction has played. Nothing else.
+        </p>
         <h2>Abuse limits</h2>
-        <p>To keep costs bounded, the server counts requests per network address for a few minutes. These counters are kept in memory only.</p>
+        <p>To keep costs bounded, the server counts requests per network address, over a minute and over an hour. These counters are kept in memory only.</p>
       </div>
     </div>
   );
