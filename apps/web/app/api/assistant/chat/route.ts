@@ -3,6 +3,7 @@ import { actionEnvelopeSchema } from "@/lib/actions/schema";
 import { localRespond } from "@/lib/assistant/local";
 import { clientKey, take } from "@/lib/assistant/rate-limit";
 import { chatRequestSchema, type ChatResponse } from "@/lib/assistant/types";
+import { readJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -10,10 +11,9 @@ export const maxDuration = 30;
 const PER_MINUTE = Number(process.env.ASSISTANT_RATE_PER_MINUTE || 8);
 const PER_HOUR = Number(process.env.ASSISTANT_RATE_PER_HOUR || 60);
 
-export async function POST(request: Request) {
-  const length = Number(request.headers.get("content-length") || 0);
-  if (length > 24_000) return NextResponse.json({ error: "too_large" }, { status: 413 });
+const MAX_BODY_BYTES = 24_000;
 
+export async function POST(request: Request) {
   const key = clientKey(request.headers);
   const minute = take(`chat:m:${key}`, PER_MINUTE, 60_000);
   const hour = take(`chat:h:${key}`, PER_HOUR, 3_600_000);
@@ -21,13 +21,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "retry-after": String(Math.max(minute.retryAfter, hour.retryAfter)) } });
   }
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
-  }
-  const parsed = chatRequestSchema.safeParse(body);
+  const body = await readJson(request, MAX_BODY_BYTES);
+  if (!body.ok) return NextResponse.json({ error: body.error }, { status: body.error === "too_large" ? 413 : 400 });
+  const parsed = chatRequestSchema.safeParse(body.value);
   if (!parsed.success) {
     return NextResponse.json({ error: "invalid_request", message: parsed.error.issues[0]?.message }, { status: 400 });
   }

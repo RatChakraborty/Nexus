@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { clientKey, take } from "@/lib/assistant/rate-limit";
 import { simulationParamsSchema, simulationResultSchema } from "@/lib/demo/params";
+import { readJson } from "@/lib/request-body";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
 
 const PER_MINUTE = Number(process.env.DEMO_RATE_PER_MINUTE || 10);
+
+/** The eleven parameters take about 200 bytes. */
+const MAX_BODY_BYTES = 2_000;
 
 /** Validates parameters, applies quotas, and forwards to the bounded Python simulation service. */
 export async function POST(request: Request) {
@@ -16,13 +20,9 @@ export async function POST(request: Request) {
   const limit = take(`demo:${key}`, PER_MINUTE, 60_000);
   if (!limit.ok) return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "retry-after": String(limit.retryAfter) } });
 
-  let body: unknown;
-  try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "invalid_json" }, { status: 400 });
-  }
-  const parsed = simulationParamsSchema.safeParse(body);
+  const body = await readJson(request, MAX_BODY_BYTES);
+  if (!body.ok) return NextResponse.json({ error: body.error }, { status: body.error === "too_large" ? 413 : 400 });
+  const parsed = simulationParamsSchema.safeParse(body.value);
   if (!parsed.success) {
     return NextResponse.json({ error: "invalid_parameters", message: parsed.error.issues[0]?.message }, { status: 422 });
   }
