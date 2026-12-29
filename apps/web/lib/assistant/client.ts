@@ -244,14 +244,17 @@ export async function startVoice() {
     return;
   }
   conversational = true;
+  const session = v();
   try {
-    if (!v().isOpen) {
+    if (!session.isOpen) {
       useNexus.setState({ voice: "requesting" });
-      await v().open();
+      await session.open();
+      if (voice !== session) return; // turned off while the browser was asking
     }
     useNexus.setState({ voice: "ready" });
     startListening();
   } catch {
+    if (voice !== session) return;
     conversational = false;
     useNexus.setState({ voice: "denied", avatar: "idle" });
     useNexus.getState().push({

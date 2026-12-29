@@ -69,11 +69,15 @@ export class VoiceSession {
   private raf = 0;
   private recognition: RecognitionLike | null = null;
   private utterance: SpeechSynthesisUtterance | null = null;
+  private closed = false;
 
   /** Ask for the microphone. Only called after a deliberate visitor gesture. */
   async open(): Promise<void> {
     if (this.stream) return;
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    // The visitor may have cancelled while the browser was still asking for permission.
+    if (this.closed) stream.getTracks().forEach((t) => t.stop());
+    else this.stream = stream;
   }
 
   get isOpen() {
@@ -179,6 +183,7 @@ export class VoiceSession {
 
   /** Release everything: no microphone capture survives this. */
   close() {
+    this.closed = true;
     this.stopListening();
     this.cancelSpeech();
     this.source?.disconnect();
