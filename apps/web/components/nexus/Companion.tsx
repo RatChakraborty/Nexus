@@ -30,11 +30,20 @@ export function Companion() {
 
   // Returning visitors skip the dormant intro; first-time visitors see NEXUS wake up.
   useEffect(() => {
-    const seen = window.localStorage.getItem(INTRO_KEY) === "1";
+    let seen = false;
+    try {
+      seen = window.localStorage.getItem(INTRO_KEY) === "1";
+    } catch {
+      /* storage can be blocked; the intro then plays on each visit */
+    }
     const t = window.setTimeout(
       () => {
         if (useNexus.getState().avatar === "dormant") useNexus.setState({ avatar: "idle" });
-        window.localStorage.setItem(INTRO_KEY, "1");
+        try {
+          window.localStorage.setItem(INTRO_KEY, "1");
+        } catch {
+          /* as above */
+        }
       },
       seen ? 0 : 1400,
     );
