@@ -15,7 +15,8 @@ const FIELDS: Field[] = [
   { key: "sigma", label: "Volatility σ", step: 0.01, hint: "annual diffusion volatility", format: pct },
   { key: "horizon", label: "Horizon", step: 0.25, hint: "years", format: (v) => `${v} y` },
   { key: "steps", label: "Steps", step: 12, hint: "time steps on the grid" },
-  { key: "paths", label: "Paths", step: 10, hint: "simulated trajectories" },
+  // A step of 10 counts from the minimum of 1, so 200 and 500 would fall between two stops.
+  { key: "paths", label: "Paths", step: 1, hint: "simulated trajectories" },
 ];
 const JUMP_FIELDS: Field[] = [
   { key: "jump_lambda", label: "Jump rate λ", step: 0.1, hint: "expected jumps per year" },
