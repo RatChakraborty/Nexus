@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { clientKey, take } from "@/lib/assistant/rate-limit";
+import { clientKey, limitFromEnv, take } from "@/lib/assistant/rate-limit";
 import { simulationParamsSchema, simulationResultSchema } from "@/lib/demo/params";
 
 export const runtime = "nodejs";
 export const maxDuration = 20;
 
-const PER_MINUTE = Number(process.env.DEMO_RATE_PER_MINUTE || 10);
+const PER_MINUTE = limitFromEnv(process.env.DEMO_RATE_PER_MINUTE, 10);
 
 /** Validates parameters, applies quotas, and forwards to the bounded Python simulation service. */
 export async function POST(request: Request) {

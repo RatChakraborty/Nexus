@@ -20,6 +20,12 @@ export function take(key: string, limit: number, windowMs: number, now = Date.no
   return { ok: true, retryAfter: 0 };
 }
 
+/** A limit from the environment. An empty, zero or malformed value gives the default, since a NaN limit never blocks anyone. */
+export function limitFromEnv(value: string | undefined, fallback: number): number {
+  const n = Number(value);
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+}
+
 export function clientKey(headers: Headers): string {
   const fwd = headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   return fwd || headers.get("x-real-ip") || "anonymous";

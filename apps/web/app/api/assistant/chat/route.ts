@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 import { actionEnvelopeSchema } from "@/lib/actions/schema";
 import { localRespond } from "@/lib/assistant/local";
-import { clientKey, take } from "@/lib/assistant/rate-limit";
+import { clientKey, limitFromEnv, take } from "@/lib/assistant/rate-limit";
 import { chatRequestSchema, type ChatResponse } from "@/lib/assistant/types";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const PER_MINUTE = Number(process.env.ASSISTANT_RATE_PER_MINUTE || 8);
-const PER_HOUR = Number(process.env.ASSISTANT_RATE_PER_HOUR || 60);
+const PER_MINUTE = limitFromEnv(process.env.ASSISTANT_RATE_PER_MINUTE, 8);
+const PER_HOUR = limitFromEnv(process.env.ASSISTANT_RATE_PER_HOUR, 60);
 
 export async function POST(request: Request) {
   const length = Number(request.headers.get("content-length") || 0);
@@ -16,7 +16,8 @@ export async function POST(request: Request) {
 
   const key = clientKey(request.headers);
   const minute = take(`chat:m:${key}`, PER_MINUTE, 60_000);
-  const hour = take(`chat:h:${key}`, PER_HOUR, 3_600_000);
+  // A question refused by the minute limit was never answered, so it doesn't use up the hour.
+  const hour = minute.ok ? take(`chat:h:${key}`, PER_HOUR, 3_600_000) : { ok: true, retryAfter: 0 };
   if (!minute.ok || !hour.ok) {
     return NextResponse.json({ error: "rate_limited" }, { status: 429, headers: { "retry-after": String(Math.max(minute.retryAfter, hour.retryAfter)) } });
   }
