@@ -95,6 +95,7 @@ export function ConversationPanel({ heroMode = false }: { heroMode?: boolean }) 
               className={styles.iconBtn}
               onClick={() => {
                 interrupt();
+                stopVoice();
                 useNexus.setState({ panelOpen: false, presentation: "collapsed" });
               }}
               title="Hide NEXUS"
