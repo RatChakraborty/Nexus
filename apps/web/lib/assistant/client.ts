@@ -38,9 +38,17 @@ function voiceSettled(ms: number): Promise<void> {
   });
 }
 
+let replyInTurn = 0;
+/** Stop speaking, and forget a reply that is still waiting for the natural voice to load. */
+function hush() {
+  replyInTurn++;
+  voice?.cancelSpeech();
+}
+
 function say(text: string) {
+  const turn = ++replyInTurn;
   if (useNexus.getState().naturalVoice === "loading" && useNexus.getState().speakReplies) {
-    void voiceSettled(15000).then(() => sayNow(text));
+    void voiceSettled(15000).then(() => turn === replyInTurn && sayNow(text));
     return;
   }
   sayNow(text);
@@ -94,7 +102,7 @@ export async function sendMessage(text: string, ctx: Ctx) {
   if (!trimmed) return;
   const store = useNexus.getState();
   // Barge-in: a new question cancels speech and any in-flight request.
-  v().cancelSpeech();
+  hush();
   controller?.abort();
   controller = new AbortController();
   const signal = controller.signal;
@@ -291,7 +299,7 @@ export function startListening() {
 
 /** Interrupt whatever NEXUS is saying. */
 export function interrupt() {
-  v().cancelSpeech();
+  hush();
   controller?.abort();
   useNexus.setState({ avatar: "idle", level: 0, pending: false });
 }
@@ -299,9 +307,11 @@ export function interrupt() {
 /** Turn off voice entirely and release the microphone. */
 export function stopVoice() {
   conversational = false;
+  hush();
   voice?.close();
   voice = null;
-  useNexus.setState({ voice: "off", level: 0, avatar: useNexus.getState().avatar === "listening" ? "idle" : useNexus.getState().avatar });
+  const { avatar } = useNexus.getState();
+  useNexus.setState({ voice: "off", level: 0, avatar: avatar === "listening" || avatar === "speaking" ? "idle" : avatar });
 }
 
 /** End the session: stop audio and microphone, clear the conversation. */
@@ -313,6 +323,6 @@ export function endSession() {
 }
 
 export function setSpeakReplies(on: boolean) {
-  if (!on) v().cancelSpeech();
+  if (!on) hush();
   useNexus.setState({ speakReplies: on, avatar: on ? useNexus.getState().avatar : useNexus.getState().avatar === "speaking" ? "idle" : useNexus.getState().avatar });
 }
