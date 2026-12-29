@@ -11,22 +11,23 @@ import { aboutOwner } from "./third-person";
 import { correctTypos } from "./typos";
 import type { ChatRequest, ChatResponse } from "./types";
 
+/** Whole words, singular or plural. A trailing * marks a stem: "negotiat*" also matches "negotiation". */
 const ALIASES: Record<string, string[]> = {
-  "stochastic-inference-engine": ["stochastic", "simulation", "simulate", "monte carlo", "gbm", "brownian", "merton", "jump", "sde", "calibration", "mcmc", "quant", "finance", "inference engine", "demo"],
-  nautilus: ["nautilus", "robot", "robotics", "underwater", "auv", "vehicle", "controller", "muse", "meta hackathon", "fault"],
-  pact: ["pact", "commerce", "negotiat", "paypal", "payment", "contract", "agreement", "buyer", "seller"],
-  marketbugs: ["marketbugs", "market bugs", "bug", "debug", "fault localization", "localisation", "gemma", "preregist", "null result"],
-  frontendslm: ["frontendslm", "front end slm", "frontend", "ui architect", "design critic", "qwen", "slm", "small model", "small language model", "language model", "interface generation"],
+  "stochastic-inference-engine": ["stochastic", "simulat*", "monte carlo", "gbm", "brownian", "merton", "jump", "sde", "calibrat*", "mcmc", "quant", "quantitative", "finance", "inference engine", "demo"],
+  nautilus: ["nautilus", "robot*", "underwater", "auv", "vehicle", "controller", "muse", "meta hackathon", "fault"],
+  pact: ["pact", "commerce", "ecommerce", "negotiat*", "paypal", "payment", "contract", "agreement", "buyer", "seller"],
+  marketbugs: ["marketbugs", "market bugs", "bug", "debug*", "fault localization", "localisation", "gemma*", "preregist*", "null result"],
+  frontendslm: ["frontendslm", "front end slm", "frontend", "ui architect", "design critic", "qwen*", "slm", "small model", "small language model", "language model", "interface generation"],
   intent: ["intent", "jira", "forge", "codegeist", "atlassian", "spec", "claude code"],
   "assembly-snake": ["assembly", "snake", "emulator"],
-  exodus: ["exodus", "15-112", "15 112", "112", "term project", "video game", "game", "fighting", "fighter", "markov", "enemies", "enemy", "opponent", "sentinel", "overseer", "scout", "spacecraft"],
+  exodus: ["exodus", "15-112", "15 112", "112", "term project", "video game", "videogame", "game", "fighting", "fighter", "markov", "enemies", "enemy", "opponent", "sentinel", "overseer", "scout", "spacecraft"],
   minerva: ["minerva", "minverva", "multi-agent", "multi agent", "manager model", "specialist", "lora", "full-stack", "full stack", "software engineering system"],
-  insight: ["insight", "i n s i g h t", "headset", "visually impaired", "blind", "assistive", "navigation", "yolo", "lidar", "blue ocean", "entrepreneur"],
-  "asl-translation-benchmark": ["asl", "sign language", "prosthe", "sccur", "gesture"],
-  "molecular-embeddings": ["molecul", "chemi", "smiles", "simclr", "published", "publication", "paper"],
-  "greek-linguistic-evolution": ["greek", "linguistic", "language evolution", "word2vec", "corpus"],
-  perimeter: ["perimeter", "start-up", "startup", "start up", "company", "founder", "foundry", "agentic security", "ai security", "pitch deck", "deck", "investor"],
-  nexus: ["nexus", "this site", "this website", "website", "built you", "how do you work", "how were you", "on-device", "on device", "in the browser", "in my browser", "your model", "smollm", "distill", "compress", "quantiz", "about yourself", "who made you", "your voice"],
+  insight: ["insight", "i n s i g h t", "headset", "visually impaired", "blind", "assistive", "navigation", "yolo*", "lidar", "blue ocean", "entrepreneur*"],
+  "asl-translation-benchmark": ["asl", "sign language", "prosthe*", "sccur", "gesture"],
+  "molecular-embeddings": ["molecul*", "chemi*", "smiles", "simclr", "published", "publication", "paper"],
+  "greek-linguistic-evolution": ["greek", "linguistic*", "language evolution", "word2vec", "corpus"],
+  perimeter: ["perimeter", "start-up", "startup", "start up", "company", "founder", "cofounder", "foundry", "agentic security", "ai security", "pitch deck", "deck", "investor"],
+  nexus: ["nexus", "this site", "this website", "website", "built you", "how do you work", "how were you", "on-device", "on device", "in the browser", "in my browser", "your model", "smollm", "distill*", "compress*", "quantiz*", "about yourself", "who made you", "your voice"],
 };
 
 const FILM_WORDS = ["film", "movie", "cinema", "letterboxd", "screening", "watch", "director", "flick"];
@@ -105,14 +106,31 @@ function has(text: string, words: string[]) {
 /** "Hi NEXUS, what is Nautilus?" addresses the guide; it isn't a question about the NEXUS project. */
 const VOCATIVE = /^\s*(?:(?:hi|hey|hello|ok|okay|so|yo)\s+)?nexus\s*[,:!-]+\s*|\s*,\s*nexus\s*(?=[?.!]*\s*$)/gi;
 
+/** Whether a project's name appears between word breaks. */
+const hasName = (q: string, name: string) => ` ${q.replace(/\s+/g, " ")} `.includes(` ${name} `);
+
+const aliasPatterns = new Map<string, RegExp>();
+/** Whether the question uses an alias as a word of its own: "pact" is not in "impact", nor "spec" in "special". */
+function hasAlias(q: string, alias: string): boolean {
+  let re = aliasPatterns.get(alias);
+  if (!re) {
+    const body = alias.replace(/\*$/, "");
+    // A project's name has no plural: "insights" isn't I.N.S.I.G.H.T.
+    const plural = projects.some((p) => p.slug === alias) ? "" : "s?";
+    re = new RegExp(`(?<![a-z0-9])${body}${alias.endsWith("*") ? "" : `${plural}(?![a-z0-9])`}`);
+    aliasPatterns.set(alias, re);
+  }
+  return re.test(q);
+}
+
 export function scoreProjects(query: string): { project: Project; score: number }[] {
   const q = norm(query.replace(VOCATIVE, " "));
   const tokens = new Set(q.split(/\s+/).filter((t) => t.length > 2));
   return projects
     .map((project) => {
       let score = 0;
-      if (q.includes(project.title.toLowerCase()) || q.includes(project.slug.replace(/-/g, " "))) score += 8;
-      for (const alias of ALIASES[project.slug] ?? []) if (q.includes(alias)) score += alias.includes(" ") ? 4 : 3;
+      if (hasName(q, project.title.toLowerCase()) || hasName(q, project.slug.replace(/-/g, " "))) score += 8;
+      for (const alias of ALIASES[project.slug] ?? []) if (hasAlias(q, alias)) score += alias.includes(" ") ? 4 : 3;
       for (const tech of project.technologies) if (tokens.has(tech.toLowerCase())) score += 1;
       for (const cat of project.categories) if (q.includes(cat.toLowerCase())) score += 1.5;
       return { project, score };
