@@ -3,7 +3,7 @@
 import { motion, useReducedMotion } from "motion/react";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { bindContext, greet, interrupt } from "@/lib/assistant/client";
+import { bindContext, greet, interrupt, stopVoice } from "@/lib/assistant/client";
 import { profile } from "@/lib/content/registry";
 import { useNexus } from "@/lib/store";
 import { ConversationPanel } from "./ConversationPanel";
@@ -56,7 +56,8 @@ export function Companion() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       const s = useNexus.getState();
-      if (s.avatar === "speaking" || s.pending || s.avatar === "listening") interrupt();
+      if (s.avatar === "speaking" || s.pending) interrupt();
+      else if (s.voice === "ready" || s.voice === "requesting") stopVoice();
       else if (s.panelOpen) useNexus.setState({ panelOpen: false });
     };
     window.addEventListener("keydown", onKey);
