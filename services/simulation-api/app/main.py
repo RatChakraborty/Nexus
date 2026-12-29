@@ -26,6 +26,12 @@ if ALLOWED_ORIGINS:
 _slots = asyncio.Semaphore(MAX_CONCURRENT)
 
 
+def _release_slot(work: asyncio.Future) -> None:
+    _slots.release()
+    if not work.cancelled():
+        work.exception()  # read it, so a run that fails after its timeout is not logged as an unhandled error
+
+
 @app.exception_handler(RequestValidationError)
 async def _validation_error(_: Request, exc: RequestValidationError):
     issues = [{"field": ".".join(str(p) for p in e["loc"][1:]), "message": e["msg"]} for e in exc.errors()]
@@ -47,11 +53,14 @@ async def simulate(req: SimulationRequest, x_nexus_key: str | None = Header(defa
         raise HTTPException(status_code=401, detail="unauthorized")
     if _slots.locked():
         raise HTTPException(status_code=503, detail="busy")
-    async with _slots:
-        try:
-            return await asyncio.wait_for(asyncio.to_thread(run, req), timeout=TIMEOUT_SECONDS)
-        except asyncio.TimeoutError:
-            raise HTTPException(status_code=504, detail="timeout")
-        except (ValueError, FloatingPointError) as exc:
-            # The library rejected the parameters or overflowed; report, never fabricate.
-            raise HTTPException(status_code=422, detail=f"simulation_failed: {exc}")
+    await _slots.acquire()
+    work = asyncio.ensure_future(asyncio.to_thread(run, req))
+    # A thread cannot be cancelled, so a run that times out goes on computing. It holds its slot until it ends.
+    work.add_done_callback(_release_slot)
+    try:
+        return await asyncio.wait_for(asyncio.shield(work), timeout=TIMEOUT_SECONDS)
+    except asyncio.TimeoutError:
+        raise HTTPException(status_code=504, detail="timeout")
+    except (ValueError, FloatingPointError) as exc:
+        # The library rejected the parameters or overflowed; report, never fabricate.
+        raise HTTPException(status_code=422, detail=f"simulation_failed: {exc}")
